@@ -19,7 +19,7 @@
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="../css/style.css" />
   <style>
-    .tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem; max-width: 1150px; margin: 0 auto; }
+    .tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 1.5rem; max-width: 1150px; margin: 0 auto; }
     .tool-card {
       background: white; border: 1px solid var(--border); border-radius: var(--radius-md);
       padding: 1.6rem 1.75rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 0.8rem;
@@ -74,7 +74,6 @@
     <li><a href="forest-tools.html" class="active">Forest Tool</a></li>
     <li><a href="ai-advisor.html">AI Advisor</a></li>
     <li><a href="publications.html">Publications</a></li>
-    <li><a href="workshops.html">Workshops</a></li>
     <li><a href="news.html">News</a></li>
     <li><a href="team.html">Team</a></li>
   </ul>
@@ -136,7 +135,7 @@
         </div>
         <p>ForestVoxel maps forest attributes from LiDAR point clouds and provides various built-in default models.</p>
         <img class="t-shot" src="../assets/ForestVoxel_Window.jpg" alt="ForestVoxel application window" />
-        <div class="t-contact">Not available online. To request access, email <a href="mailto:xinyuan.wei@maine.edu?subject=ForestVoxel%20access%20request">xinyuan.wei@maine.edu</a>.</div>
+        <div class="t-contact">Not available online. To request access, email <a href="mailto:xinyuan.wei@ag.tamu.edu?subject=ForestVoxel%20access%20request">xinyuan.wei@ag.tamu.edu</a>.</div>
         <div class="tool-links">
           <button class="btn btn-primary btn-sm" data-request="ForestVoxel">✉ Request access</button>
         </div>
@@ -148,14 +147,16 @@
           <img class="t-logo" src="../assets/FIALab.png" alt="FIALab logo" />
           <div>
             <h3>FIALab</h3>
-            <div class="t-meta">Desktop application <span class="t-badge offline">By request</span></div>
+            <div class="t-meta">Desktop application <span class="t-badge online">Free download</span></div>
           </div>
         </div>
-        <p>FIALab processes U.S. Forest Inventory and Analysis (FIA) data, including analysis, visualization, and modeling.</p>
+        <p>FIALab is a free desktop application for analyzing, mapping, and modeling forest attributes from the U.S. Forest Inventory and Analysis (FIA) database, with no installation or coding required. Its seven modules cover plot-level analysis of forest structure, composition, and biomass; point mapping of plot attributes; wall-to-wall interpolation; tree growth and allometry; forest health and disturbance assessment; climate data acquisition and climate-forest analysis; and design-based forest carbon estimation.</p>
         <img class="t-shot" src="../assets/FIALab_Window.jpg" alt="FIALab application window" />
-        <div class="t-contact">Not available online. To request access, email <a href="mailto:xinyuan.wei@maine.edu?subject=FIALab%20access%20request">xinyuan.wei@maine.edu</a>.</div>
+        <p style="font-size:0.82rem;color:var(--text-light);line-height:1.6;margin:0;">Zhao, J., Wei, X., Hayes, D., Daigneault, A., &amp; Weiskittel, A. (2026). FIALab: an application for analyzing, mapping, and modeling forest attributes from the U.S. Forest Inventory and Analysis database. <em>Environmental Modelling &amp; Software</em>, 206, 107183.</p>
+        <div class="t-contact">Free to download from Zenodo (CC BY 4.0). The Windows version is a single .exe file, with nothing to install.</div>
         <div class="tool-links">
-          <button class="btn btn-primary btn-sm" data-request="FIALab">✉ Request access</button>
+          <a class="btn btn-primary btn-sm" href="https://zenodo.org/records/23571234" target="_blank" rel="noopener">⬇ Download from Zenodo</a>
+          <a class="btn btn-dark btn-sm" href="https://doi.org/10.1016/j.envsoft.2026.107183" target="_blank" rel="noopener">📄 Read the paper</a>
         </div>
       </div>
 
@@ -179,9 +180,9 @@
     <span class="cm-close" data-cmclose>✕</span>
     <h3>Request access</h3>
     <p>To request <b id="cm-tool">this tool</b>, please email:</p>
-    <div class="cm-email" id="cm-email">xinyuan.wei@maine.edu</div>
+    <div class="cm-email" id="cm-email">xinyuan.wei@ag.tamu.edu</div>
     <div class="cm-actions">
-      <a class="btn btn-primary btn-sm" id="cm-mailto" href="mailto:xinyuan.wei@maine.edu">✉ Open email app</a>
+      <a class="btn btn-primary btn-sm" id="cm-mailto" href="mailto:xinyuan.wei@ag.tamu.edu">✉ Open email app</a>
       <button class="btn btn-dark btn-sm" id="cm-copy" type="button">📋 Copy email</button>
     </div>
     <div class="cm-hint" id="cm-hint"></div>
@@ -190,7 +191,7 @@
 
 <script>
 (function(){
-  var EMAIL = 'xinyuan.wei@maine.edu';
+  var EMAIL = 'xinyuan.wei@ag.tamu.edu';
 
   // --- screenshot lightbox ---
   var lb = document.getElementById('lightbox');

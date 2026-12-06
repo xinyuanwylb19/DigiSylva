@@ -1,0 +1,4 @@
+# local settings of the Claude desktop app and Python caches: not part of the website
+.claude/
+__pycache__/
+*.pyc

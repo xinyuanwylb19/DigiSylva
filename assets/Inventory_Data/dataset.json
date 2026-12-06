@@ -1,0 +1,38 @@
+{
+  "doi": "10.7910/DVN/A3EUOQ",
+  "title": "DigiSylva",
+  "authors": [
+    "Wei, Xinyuan",
+    "Hayes, Daniel",
+    "Ma, Lei",
+    "Daniels, Grant",
+    "Owen, Archibald",
+    "Zhao, Jianheng",
+    "Sandilands, David",
+    "Katel, Shambhu",
+    "Hurtt, George",
+    "Weiskittel, Aaron",
+    "White, Joanne",
+    "Chenye Zhang"
+  ],
+  "publisher": "Harvard Dataverse",
+  "version": "3.0",
+  "released": "2026-11-30",
+  "published": "2026-04-27",
+  "license": "CC0 1.0",
+  "tables": {
+    "plot": {
+      "file": "DigiSylva_Plot_Data.csv",
+      "id": 14246578,
+      "md5": "1a20c3e9a08b2a81e09575f722c0f323",
+      "bytes": 400615
+    },
+    "tree": {
+      "file": "DigiSylva_Tree_Data.csv",
+      "id": 14485663,
+      "md5": "070957ea7ca9ab54a5e8fda7f50fc957",
+      "bytes": 3314673
+    }
+  },
+  "retrieved": "2026-12-04"
+}

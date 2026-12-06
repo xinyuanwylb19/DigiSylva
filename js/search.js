@@ -10,22 +10,22 @@ const SEARCH_INDEX = [
     snippet: "An integrated platform for forest monitoring, biomass estimation, and ecosystem intelligence across Maine and the Northeastern U.S."
   },
   {
-    title: "Forest Map - AGB and CHM Viewer",
+    title: "Forest Map - Maine Biomass and Volume Maps",
     url: "forest-map.html",
-    keywords: ["forest map","AGB","CHM","LiDAR","Howland","aboveground biomass","canopy height","overlay","leaflet","layer","year","download","tif"],
-    snippet: "Interactive visualization of aboveground biomass (AGB) and canopy height (CHM) with multi-year time series at Howland Research Forest."
+    keywords: ["forest map","AGB","volume","stem volume","LiDAR","ALS","airborne laser scanning","Maine","aboveground biomass","Zenodo","GeoTIFF","statistics","time series","layer","year","download","tif"],
+    snippet: "Annual 15 m maps of forest aboveground biomass (AGB) and stem volume for Maine, 2012-2024, read live from Zenodo, with point and area analysis."
   },
   {
     title: "Forest Inventory - Field Plots",
     url: "forest-inventory.html",
-    keywords: ["forest inventory","plots","field plots","trees","biomass","AGB","volume","DBH","species","stem map","tree map","LiDAR","Howland","TPH"],
-    snippet: "188 field inventory plots across Maine with biomass and volume time series, LiDAR structure metrics, and per-plot tree maps."
+    keywords: ["forest inventory","plots","field plots","trees","snags","biomass","AGB","carbon","volume","DBH","species","stem map","tree map","LiDAR","ALS","airborne laser scanning","dataset","Harvard Dataverse","Howland","Demeritt","Penobscot","Schoodic","Western Maine","TPH"],
+    snippet: "Field inventory plots across Maine from the DigiSylva dataset on Harvard Dataverse: tree measurements, biomass carbon and stem volume by year, airborne laser scanning metrics, and per-plot tree maps."
   },
   {
     title: "Forest Tool - Tools and Software",
     url: "forest-tools.html",
-    keywords: ["forest tools","wood products carbon tracker","WPSC","PyFIA","FIA","software","calculator","carbon","github"],
-    snippet: "DigiSylva team tools: the Wood Products Carbon Tracker and the PyFIA Python package for U.S. Forest Inventory and Analysis data."
+    keywords: ["forest tools","wood products carbon tracker","WPSC","PyFIA","FIALab","ForestVoxel","FIA","software","desktop application","download","Zenodo","calculator","carbon","mapping","github"],
+    snippet: "DigiSylva team tools: the Wood Products Carbon Tracker, the PyFIA Python package, ForestVoxel, and FIALab, a free desktop application for U.S. Forest Inventory and Analysis data."
   },
   {
     title: "Forest Explorer - USDA National Agriculture Imagery Program (NAIP)",
@@ -54,14 +54,20 @@ const SEARCH_INDEX = [
   {
     title: "Team - Xinyuan Wei",
     url: "team.html",
-    keywords: ["Xinyuan Wei","researcher","PyFIA","LiDAR","carbon","biomass","Oak Ridge","assistant professor","dissolved organic carbon"],
-    snippet: "Assistant Research Professor, School of Forest Resources, University of Maine. Forest carbon dynamics, airborne LiDAR, PyFIA developer."
+    keywords: ["Xinyuan Wei","team member","Texas A&M University","Texas A&M AgriLife Research","researcher","PyFIA","LiDAR","carbon","biomass","Oak Ridge","assistant professor","dissolved organic carbon"],
+    snippet: "Texas A&M University, Texas A&M AgriLife Research. Forest carbon dynamics, airborne LiDAR, PyFIA developer."
   },
   {
     title: "Team - Daniel Hayes",
     url: "team.html",
-    keywords: ["Daniel Hayes","professor","carbon cycling","AmeriFlux","ecosystem modeling","flux","Howland","land atmosphere"],
-    snippet: "Professor studying terrestrial carbon cycling and land-atmosphere interactions; co-investigator on DigiSylva initiatives."
+    keywords: ["Daniel Hayes","team member","University of Maine","professor","carbon cycling","AmeriFlux","ecosystem modeling","flux","Howland","land atmosphere"],
+    snippet: "Professor studying terrestrial carbon cycling and land-atmosphere interactions; DigiSylva team member."
+  },
+  {
+    title: "Team - Members, Collaborators, and Students",
+    url: "team.html",
+    keywords: ["team","team members","collaborators","students","funding","Xinyuan Wei","Daniel Hayes","Lei Ma","Zhongqian Cheng","Aaron Weiskittel","Jianheng Zhao","Kathleen Savage","Adam Daigneault","Chris Woodall","Benjamin Poulter","David Sandilands","Tony Guay","Shambhu Katel","Grant Daniels","Archibald Owen","Chenye Zhang","Shuyu Zhang"],
+    snippet: "The team members, collaborators, and students behind DigiSylva, and the grants that fund it."
   },
   {
     title: "Team - Aaron Weiskittel",
@@ -74,6 +80,48 @@ const SEARCH_INDEX = [
     url: "publications.html",
     keywords: ["PyFIA","FIA","forest inventory analysis","carbon balance management","2025","python package","open source"],
     snippet: "PyFIA: An open-source Python package for analyzing U.S. Forest Inventory and Analysis data. Carbon Balance and Management, 2025."
+  },
+  {
+    title: "Publications - WPsC Tracker (2026)",
+    url: "publications.html",
+    keywords: ["WPsC Tracker","wood products carbon","carbon tracking","web-based tool","Forestry","2026"],
+    snippet: "WPsC Tracker: an interactive web-based tool for wood products carbon tracking. Forestry: An International Journal of Forest Research, 2026."
+  },
+  {
+    title: "Publications - DigiSylva Dataset (2026)",
+    url: "publications.html",
+    keywords: ["DigiSylva","dataset","plot-level","field inventory","airborne laser scanning","ALS","boreal-temperate ecotone","Earth System Science Data","ESSD","preprint","2026"],
+    snippet: "DigiSylva: a plot-level dataset of forest attributes integrating field and airborne laser scanning measurements. Earth System Science Data Discussions (preprint), 2026."
+  },
+  {
+    title: "Publications - Recreation in Forest Parks (2026)",
+    url: "publications.html",
+    keywords: ["agent-based modeling","recreation","recreational service","forest parks","climate","vegetation stressors","Trees Forests and People","2026"],
+    snippet: "A spatial agent-based modeling approach for assessing recreational service delivery in forest parks under climate and vegetation stressors. Trees, Forests and People, 2026."
+  },
+  {
+    title: "Publications - Post-fire Biomass Recovery (2026)",
+    url: "publications.html",
+    keywords: ["fire","wildfire","post-fire","pre-fire forest type","aboveground biomass","recovery","boreal forests","Canadian Journal of Forest Research","2026"],
+    snippet: "Pre-fire forest type as an integrated indicator of long-term post-fire aboveground biomass recovery in boreal forests. Canadian Journal of Forest Research, 2026."
+  },
+  {
+    title: "Publications - FIALab (2026)",
+    url: "publications.html",
+    keywords: ["FIALab","FIA","forest inventory analysis","application","mapping","modeling","Environmental Modelling & Software","2026"],
+    snippet: "FIALab: an application for analyzing, mapping, and modeling forest attributes from the U.S. Forest Inventory and Analysis database. Environmental Modelling & Software, 2026."
+  },
+  {
+    title: "Publications - Climate Refugia for Coastal Spruce-Fir Forests (2026)",
+    url: "publications.html",
+    keywords: ["climate refugia","spruce-fir","coastal forests","Gulf of Maine","Global Ecology and Conservation","2026"],
+    snippet: "Identifying potential climate refugia for coastal spruce-fir forests along the Gulf of Maine. Global Ecology and Conservation, 2026."
+  },
+  {
+    title: "Publications - Carbon Accumulation in Mature Forests (2026)",
+    url: "publications.html",
+    keywords: ["mature forests","carbon accumulation","carbon sink","satellite observations","Nature Ecology & Evolution","2026"],
+    snippet: "Widespread carbon accumulation in mature forests remains underestimated by satellite observations. Nature Ecology & Evolution, 2026."
   },
   {
     title: "Publications - Biomass and LiDAR Research",
@@ -100,14 +148,8 @@ const SEARCH_INDEX = [
     snippet: "Latest from DigiSylva - new publications, platform updates, data releases, and upcoming events."
   },
   {
-    title: "Workshops - Events",
-    url: "workshops.html",
-    keywords: ["workshops","events","forest carbon workshop","Orono","training","outreach"],
-    snippet: "DigiSylva workshops and events, including the Forest Carbon Workshop in Orono, Maine."
-  },
-  {
     title: "Howland Research Forest",
-    url: "forest-map.html",
+    url: "forest-prediction.html",
     keywords: ["Howland","AmeriFlux","US-Ho1","Penobscot","carbon flux","LiDAR monitoring","Maine","spruce","fir","hardwood"],
     snippet: "Howland Research Forest, Howland ME - AmeriFlux eddy covariance site US-Ho1. Primary LiDAR monitoring site for DigiSylva (2012-2025)."
   },

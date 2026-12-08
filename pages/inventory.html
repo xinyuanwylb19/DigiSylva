@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Forest Inventory - DigiSylva</title>
+  <title>Inventory - DigiSylva</title>
   <meta name="description" content="Explore the DigiSylva forest inventory plots across Maine: tree measurements, biomass carbon, stem volume, airborne laser scanning metrics, and per-plot tree maps, from the open dataset on Harvard Dataverse." />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://digisylva.com/pages/forest-inventory.html" />
+  <link rel="canonical" href="https://digisylva.com/pages/inventory.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DigiSylva" />
-  <meta property="og:title" content="Forest Inventory - DigiSylva" />
+  <meta property="og:title" content="Inventory - DigiSylva" />
   <meta property="og:description" content="Explore the DigiSylva forest inventory plots across Maine: tree measurements, biomass carbon, stem volume, airborne laser scanning metrics, and per-plot tree maps, from the open dataset on Harvard Dataverse." />
-  <meta property="og:url" content="https://digisylva.com/pages/forest-inventory.html" />
-  <meta property="og:image" content="https://digisylva.com/assets/DigiSylva_logo_full.png" />
+  <meta property="og:url" content="https://digisylva.com/pages/inventory.html" />
+  <meta property="og:image" content="https://digisylva.com/assets/images/DigiSylva_logo_full.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/png" href="../assets/favicon.png" />
-  <link rel="icon" href="../assets/favicon.ico" sizes="any" />
-  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png" />
+  <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -147,32 +147,30 @@
 </head>
 <body>
 
-<!-- NAVBAR -->
+<!-- Navigation -->
 <nav class="navbar">
   <a class="nav-brand" href="../index.html">
-    <img src="../assets/DigiSylva_mark.png" alt="" class="brand-mark" />
+    <img src="../assets/images/DigiSylva_mark.png" alt="" class="brand-mark" />
     <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
   </a>
   <ul class="nav-links">
     <li><a href="../index.html">Home</a></li>
-    <li><a href="forest-explorer.html">Forest Explorer</a></li>
-    <li><a href="forest-inventory.html" class="active">Forest Inventory</a></li>
-    <li><a href="forest-map.html">Forest Map</a></li>
-    <li><a href="forest-prediction.html">Forest Prediction</a></li>
-    <li><a href="forest-health.html">Forest Health</a></li>
-    <li><a href="forest-tools.html">Forest Tool</a></li>
+    <li><a href="explorer.html">Explorer</a></li>
+    <li><a href="inventory.html" class="active" aria-current="page">Inventory</a></li>
+    <li><a href="map.html">Map</a></li>
+    <li><a href="prediction.html">Prediction</a></li>
+    <li><a href="risk.html">Risk</a></li>
+    <li><a href="tool.html">Tool</a></li>
     <li><a href="ai-advisor.html">AI Advisor</a></li>
-    <li><a href="publications.html">Publications</a></li>
-    <li><a href="news.html">News</a></li>
-    <li><a href="team.html">Team</a></li>
+    <li><a href="team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" onclick="openSearch()" title="Search (Ctrl+K)">🔍 Search</button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 Search</button>
 </nav>
 
 <!-- Page Header -->
 <div class="page-header">
-  <div>
-    <h1>Forest Inventory</h1>
+  <div class="page-header-inner">
+    <h1>Inventory</h1>
     <p>Field plots with accurate locations, tree measurements, and airborne laser scanning metrics</p>
   </div>
 </div>
@@ -232,16 +230,24 @@
 </div>
 <div class="tm-tip" id="tm-tip"></div>
 
+<footer>
+  <div class="footer-inner">
+    <div class="footer-bottom">
+      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/08/2026.</span>
+    </div>
+  </div>
+</footer>
+
 <script>
 (function () {
 'use strict';
 
 /* ============================================================================
-   DigiSylva Forest Inventory
+   DigiSylva Inventory
    ----------------------------------------------------------------------------
    This page shows the plot table and the tree table of the DigiSylva dataset on
    Harvard Dataverse. A copy of the two tables is stored with the site in
-   assets/Inventory_Data (written by update_inventory_data.py and described by
+   assets/data/inventory (written by update_inventory_data.py and described by
    dataset.json there). Each time the page opens it asks Harvard Dataverse for
    the current version of the record: the stored copy is used while it is the
    current one, and when the record holds newer tables (or the copy is missing)
@@ -253,7 +259,7 @@
 const DATASET = {
   doi: '10.7910/DVN/A3EUOQ',
   server: 'https://dataverse.harvard.edu',
-  local: '../assets/Inventory_Data/',                                       // the copy stored with the site
+  local: '../assets/data/inventory/',                                       // the copy stored with the site
   manifest: 'dataset.json',
   tables: { plot: 'DigiSylva_Plot_Data', tree: 'DigiSylva_Tree_Data' },     // file names, without extension
   utmZone: 19                                                               // Northing, Easting: NAD83 / UTM zone 19N (EPSG 26919)
@@ -1246,14 +1252,6 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 </script>
 
-<footer>
-  <div class="footer-inner">
-    <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 07/04/2026.</span>
-    </div>
-  </div>
-</footer>
-
-<script src="../js/search.js"></script>
+<script src="../js/site.js"></script>
 </body>
 </html>

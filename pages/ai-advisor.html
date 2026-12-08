@@ -12,11 +12,11 @@
   <meta property="og:title" content="AI Advisor - DigiSylva" />
   <meta property="og:description" content="Ask science-based questions about forest carbon, biomass, canopy height, and management with the DigiSylva AI Advisor." />
   <meta property="og:url" content="https://digisylva.com/pages/ai-advisor.html" />
-  <meta property="og:image" content="https://digisylva.com/assets/DigiSylva_logo_full.png" />
+  <meta property="og:image" content="https://digisylva.com/assets/images/DigiSylva_logo_full.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/png" href="../assets/favicon.png" />
-  <link rel="icon" href="../assets/favicon.ico" sizes="any" />
-  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png" />
+  <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
   <link rel="stylesheet" href="../css/style.css" />
   <style>
     .advisor-layout {
@@ -63,32 +63,30 @@
 </head>
 <body>
 
-<!-- NAVBAR -->
+<!-- Navigation -->
 <nav class="navbar">
   <a class="nav-brand" href="../index.html">
-    <img src="../assets/DigiSylva_mark.png" alt="" class="brand-mark" />
+    <img src="../assets/images/DigiSylva_mark.png" alt="" class="brand-mark" />
     <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
   </a>
   <ul class="nav-links">
     <li><a href="../index.html">Home</a></li>
-    <li><a href="forest-explorer.html">Forest Explorer</a></li>
-    <li><a href="forest-inventory.html">Forest Inventory</a></li>
-    <li><a href="forest-map.html">Forest Map</a></li>
-    <li><a href="forest-prediction.html">Forest Prediction</a></li>
-    <li><a href="forest-health.html">Forest Health</a></li>
-    <li><a href="forest-tools.html">Forest Tool</a></li>
-    <li><a href="ai-advisor.html" class="active">AI Advisor</a></li>
-    <li><a href="publications.html">Publications</a></li>
-    <li><a href="news.html">News</a></li>
-    <li><a href="team.html">Team</a></li>
+    <li><a href="explorer.html">Explorer</a></li>
+    <li><a href="inventory.html">Inventory</a></li>
+    <li><a href="map.html">Map</a></li>
+    <li><a href="prediction.html">Prediction</a></li>
+    <li><a href="risk.html">Risk</a></li>
+    <li><a href="tool.html">Tool</a></li>
+    <li><a href="ai-advisor.html" class="active" aria-current="page">AI Advisor</a></li>
+    <li><a href="team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" onclick="openSearch()" title="Search (Ctrl+K)">🔍 Search</button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 Search</button>
 </nav>
 
 <div class="page-wrapper">
   <div class="page-header">
     <div class="page-header-inner">
-      <h1>Forest AI Advisor</h1>
+      <h1>AI Advisor</h1>
       <p>Science-based answers on forest ecosystems</p>
     </div>
   </div>
@@ -186,6 +184,14 @@
     </div>
   </div>
 </div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-bottom">
+      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/08/2026.</span>
+    </div>
+  </div>
+</footer>
 
 <script>
 // Knowledge base for the advisor
@@ -409,9 +415,9 @@ function askQuestion(q) {
     } else {
       addMessage('bot', `That's a great question! While I don't have a specific answer ready for "${q}" in my knowledge base, I can suggest:
 
-- Checking our **Publications** page for peer-reviewed research from the DigiSylva team
-- Exploring the **Forest Map** to visually investigate the data
-- Contacting our team via the **Team** page for expert guidance
+- Checking the **Publications** tab of the **Team Info** page for peer-reviewed research from the DigiSylva team
+- Exploring the **Map** page to visually investigate the data
+- Contacting our team through the **Team Info** page for expert guidance
 
 Is there anything else I can help you with about forest biomass, canopy height, or northeastern forest ecosystems?`);
     }
@@ -419,14 +425,6 @@ Is there anything else I can help you with about forest biomass, canopy height, 
 }
 </script>
 
-<footer>
-  <div class="footer-inner">
-    <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 07/04/2026.</span>
-    </div>
-  </div>
-</footer>
-
-<script src="../js/search.js"></script>
+<script src="../js/site.js"></script>
 </body>
 </html>

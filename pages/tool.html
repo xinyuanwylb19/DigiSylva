@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tool - DigiSylva</title>
+  <meta name="description" content="Tools and software from DigiSylva: Wood Products Carbon Tracker, PyFIA, FIALab, and ForestVoxel." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://digisylva.com/pages/tool.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DigiSylva" />
+  <meta property="og:title" content="Tool - DigiSylva" />
+  <meta property="og:description" content="Tools and software from DigiSylva: Wood Products Carbon Tracker, PyFIA, FIALab, and ForestVoxel." />
+  <meta property="og:url" content="https://digisylva.com/pages/tool.html" />
+  <meta property="og:image" content="https://digisylva.com/assets/images/DigiSylva_logo_full.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png" />
+  <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    /* Four cards of the same size: two per row, one per row on narrow screens */
+    .tool-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr;
+      gap: 1.5rem; max-width: 1100px; margin: 0 auto;
+    }
+    .tool-card {
+      background: white; border: 1px solid var(--border); border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm); overflow: hidden; display: flex; flex-direction: column;
+      transition: box-shadow var(--transition), transform var(--transition);
+    }
+    .tool-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+    /* Cover: the tool's logo, or a screenshot of the application */
+    .t-cover {
+      position: relative; height: 210px; flex-shrink: 0; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #f1f8f3 0%, #dcefe3 100%); border-bottom: 1px solid var(--border);
+    }
+    .t-cover-logo {
+      max-height: 150px; max-width: 70%; object-fit: contain;
+      background: white; border-radius: 18px; padding: 12px; box-shadow: var(--shadow-sm);
+    }
+    .t-shot { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; cursor: zoom-in; }
+    .t-shot:focus-visible { outline: 3px solid var(--green-bright); outline-offset: -3px; }
+    .t-mark {
+      position: absolute; left: 14px; bottom: 14px; width: 52px; height: 52px; object-fit: contain;
+      background: white; border-radius: 12px; padding: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.18); pointer-events: none;
+    }
+
+    /* Text and buttons; the buttons sit at the bottom of every card */
+    .t-body { flex: 1; display: flex; flex-direction: column; gap: 0.75rem; padding: 1.4rem 1.6rem 1.5rem; }
+    .tool-card h3 { color: var(--green-dark); font-family: 'Inter', sans-serif; font-size: 1.15rem; margin: 0; }
+    .t-meta { font-size: 0.78rem; color: var(--green-mid); font-weight: 600; margin-top: 0.2rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .t-badge { display: inline-block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.15rem 0.55rem; border-radius: 100px; }
+    .t-badge.online { background: var(--green-pale); color: var(--green-mid); }
+    .t-badge.offline { background: #fff3e0; color: #c9721c; }
+    .t-desc { font-size: 0.9rem; color: var(--text-mid); line-height: 1.65; margin: 0; }
+    .t-cite { font-size: 0.8rem; color: var(--text-light); line-height: 1.6; margin: 0; }
+    .t-contact { font-size: 0.85rem; color: var(--text-mid); background: var(--green-pale); border-radius: 8px; padding: 0.65rem 0.85rem; line-height: 1.6; margin: 0; }
+    .t-contact a { color: var(--green-mid); font-weight: 600; }
+    .tool-links { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: auto; padding-top: 0.25rem; }
+
+    /* Screenshot viewer */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 3000; padding: 2rem; cursor: zoom-out; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95%; max-height: 92%; border-radius: 8px; box-shadow: 0 12px 44px rgba(0,0,0,0.55); }
+    .lightbox .lb-close { position: absolute; top: 16px; right: 26px; color: #fff; font-size: 2rem; line-height: 1; cursor: pointer; }
+
+    /* Request-access dialog */
+    .contact-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 3000; padding: 1.5rem; }
+    .contact-modal.open { display: flex; }
+    .cm-box { position: relative; background: #fff; border-radius: 14px; padding: 1.6rem 1.8rem; max-width: 430px; width: 100%; box-shadow: 0 14px 44px rgba(0,0,0,0.3); }
+    .cm-box h3 { margin: 0 0 0.6rem; color: var(--green-dark); font-family: 'Inter', sans-serif; }
+    .cm-box p { font-size: 0.9rem; color: var(--text-mid); margin: 0 0 0.6rem; line-height: 1.6; }
+    .cm-email { font-weight: 700; color: var(--green-dark); font-size: 1.05rem; background: var(--green-pale); border-radius: 8px; padding: 0.6rem 0.8rem; text-align: center; margin-bottom: 0.9rem; word-break: break-all; }
+    .cm-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .cm-close { position: absolute; top: 0.8rem; right: 1rem; cursor: pointer; color: var(--text-light); font-size: 1.2rem; line-height: 1; background: none; border: none; padding: 0; }
+    .cm-hint { font-size: 0.78rem; color: var(--green-mid); min-height: 1em; margin-top: 0.5rem; }
+
+    @media (max-width: 860px) {
+      .tool-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .t-cover { height: 180px; }
+      .t-body { padding: 1.2rem 1.25rem 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar">
+  <a class="nav-brand" href="../index.html">
+    <img src="../assets/images/DigiSylva_mark.png" alt="" class="brand-mark" />
+    <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="explorer.html">Explorer</a></li>
+    <li><a href="inventory.html">Inventory</a></li>
+    <li><a href="map.html">Map</a></li>
+    <li><a href="prediction.html">Prediction</a></li>
+    <li><a href="risk.html">Risk</a></li>
+    <li><a href="tool.html" class="active" aria-current="page">Tool</a></li>
+    <li><a href="ai-advisor.html">AI Advisor</a></li>
+    <li><a href="team-info.html">Team Info</a></li>
+  </ul>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 Search</button>
+</nav>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <div class="page-header-inner">
+      <h1>Tool</h1>
+      <p>Tools and software</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="tool-grid">
+
+      <!-- Wood Products Carbon Tracker -->
+      <article class="tool-card">
+        <div class="t-cover">
+          <img class="t-cover-logo" src="../assets/images/WPsCT.png" alt="Wood Products Carbon Tracker logo" />
+        </div>
+        <div class="t-body">
+          <div>
+            <h3>Wood Products Carbon Tracker</h3>
+            <div class="t-meta">Interactive web tool <span class="t-badge online">Online</span></div>
+          </div>
+          <p class="t-desc">Estimate and track carbon stored in harvested wood products over time, supporting stakeholder collaboration and forest-products decision-making.</p>
+          <p class="t-cite">Wei, X., Zhao, J., Hayes, D. J., Daigneault, A., &amp; Zhu, H. (2023). A life cycle and product type based estimator for quantifying the carbon stored in wood products. <em>Carbon Balance and Management</em>, 18(1), 1.</p>
+          <div class="tool-links">
+            <a class="btn btn-primary btn-sm" href="https://wpsctracker.org/" target="_blank" rel="noopener">🔗 Open tool</a>
+            <a class="btn btn-dark btn-sm" href="https://doi.org/10.1186/s13021-022-00220-y" target="_blank" rel="noopener">📄 Read the paper</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- PyFIA -->
+      <article class="tool-card">
+        <div class="t-cover">
+          <img class="t-cover-logo" src="../assets/images/PyFIA.png" alt="PyFIA logo" />
+        </div>
+        <div class="t-body">
+          <div>
+            <h3>PyFIA</h3>
+            <div class="t-meta">Open-source Python program <span class="t-badge online">Online</span></div>
+          </div>
+          <p class="t-desc">Analyze and visualize the U.S. Forest Inventory and Analysis (FIA) database, lowering the barrier to forest science for researchers and practitioners.</p>
+          <p class="t-cite">Wei, X., Hayes, D., McHale, G., Zhao, J., Weiskittel, A., &amp; Daigneault, A. (2026). PyFIA: analyzing and visualizing forest attributes using the United States Forest Inventory and Analysis database. <em>Carbon Balance and Management</em>, 21(1), 18.</p>
+          <div class="tool-links">
+            <a class="btn btn-primary btn-sm" href="https://github.com/xinyuanwylb19/PyFIA" target="_blank" rel="noopener">🔗 GitHub / tool</a>
+            <a class="btn btn-dark btn-sm" href="https://doi.org/10.1186/s13021-025-00364-7" target="_blank" rel="noopener">📄 Read the paper</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- FIALab -->
+      <article class="tool-card">
+        <div class="t-cover">
+          <img class="t-shot" src="../assets/images/FIALab_Window.jpg" alt="FIALab application window" tabindex="0" role="button" title="Click to enlarge" />
+          <img class="t-mark" src="../assets/images/FIALab.png" alt="" />
+        </div>
+        <div class="t-body">
+          <div>
+            <h3>FIALab</h3>
+            <div class="t-meta">Desktop application <span class="t-badge online">Online</span></div>
+          </div>
+          <p class="t-desc">A desktop application to analyze, map, and model forest attributes from the U.S. Forest Inventory and Analysis (FIA) database, with no coding required.</p>
+          <p class="t-cite">Zhao, J., Wei, X., Hayes, D., Daigneault, A., &amp; Weiskittel, A. (2026). FIALab: an application for analyzing, mapping, and modeling forest attributes from the U.S. Forest Inventory and Analysis database. <em>Environmental Modelling &amp; Software</em>, 206, 107183.</p>
+          <div class="tool-links">
+            <a class="btn btn-primary btn-sm" href="https://zenodo.org/records/23571234" target="_blank" rel="noopener">⬇ Download</a>
+            <a class="btn btn-dark btn-sm" href="https://doi.org/10.1016/j.envsoft.2026.107183" target="_blank" rel="noopener">📄 Read the paper</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- ForestVoxel -->
+      <article class="tool-card">
+        <div class="t-cover">
+          <img class="t-shot" src="../assets/images/ForestVoxel_Window.jpg" alt="ForestVoxel application window" tabindex="0" role="button" title="Click to enlarge" />
+          <img class="t-mark" src="../assets/images/ForestVoxel.png" alt="" />
+        </div>
+        <div class="t-body">
+          <div>
+            <h3>ForestVoxel</h3>
+            <div class="t-meta">Desktop application <span class="t-badge offline">By request</span></div>
+          </div>
+          <p class="t-desc">ForestVoxel maps forest attributes from LiDAR point clouds and provides various built-in default models.</p>
+          <p class="t-contact">Not available online. To request access, email <a href="mailto:xinyuan.wei@ag.tamu.edu?subject=ForestVoxel%20access%20request">xinyuan.wei@ag.tamu.edu</a>.</p>
+          <div class="tool-links">
+            <button class="btn btn-primary btn-sm" type="button" data-request="ForestVoxel">✉ Request access</button>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</div><!-- page-wrapper -->
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-bottom">
+      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/08/2026.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Screenshot viewer -->
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Screenshot"><span class="lb-close" aria-hidden="true">✕</span><img src="" alt="" /></div>
+
+<!-- Request-access dialog -->
+<div class="contact-modal" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+  <div class="cm-box">
+    <button class="cm-close" type="button" aria-label="Close" data-cmclose>✕</button>
+    <h3 id="cm-title">Request access</h3>
+    <p>To request <b id="cm-tool">this tool</b>, please email:</p>
+    <div class="cm-email" id="cm-email">xinyuan.wei@ag.tamu.edu</div>
+    <div class="cm-actions">
+      <a class="btn btn-primary btn-sm" id="cm-mailto" href="mailto:xinyuan.wei@ag.tamu.edu">✉ Open email app</a>
+      <button class="btn btn-dark btn-sm" id="cm-copy" type="button">📋 Copy email</button>
+    </div>
+    <div class="cm-hint" id="cm-hint"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+const EMAIL = 'xinyuan.wei@ag.tamu.edu';
+
+/* ---- Screenshot viewer ---- */
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = lightbox.querySelector('img');
+function openLightbox(img) {
+  lightboxImg.src = img.src;
+  lightboxImg.alt = img.alt;
+  lightbox.classList.add('open');
+}
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  lightboxImg.src = '';
+}
+document.querySelectorAll('.t-shot').forEach(function (img) {
+  img.addEventListener('click', function () { openLightbox(img); });
+  img.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(img); }
+  });
+});
+lightbox.addEventListener('click', closeLightbox);
+
+/* ---- Request-access dialog ---- */
+const modal = document.getElementById('contact-modal');
+const modalTool = document.getElementById('cm-tool');
+const modalMailto = document.getElementById('cm-mailto');
+const modalHint = document.getElementById('cm-hint');
+function openModal(tool) {
+  modalTool.textContent = tool;
+  modalMailto.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(tool + ' access request');
+  modalHint.textContent = '';
+  modal.classList.add('open');
+}
+function closeModal() { modal.classList.remove('open'); }
+document.querySelectorAll('[data-request]').forEach(function (btn) {
+  btn.addEventListener('click', function () { openModal(btn.dataset.request); });
+});
+modal.querySelector('[data-cmclose]').addEventListener('click', closeModal);
+modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { closeModal(); closeLightbox(); }
+});
+
+document.getElementById('cm-copy').addEventListener('click', function () {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(EMAIL).then(
+      function () { modalHint.textContent = 'Email copied to clipboard.'; },
+      function () { modalHint.textContent = 'Copy failed. Please copy the address manually.'; }
+    );
+  } else {
+    modalHint.textContent = 'Please copy the address manually.';
+  }
+});
+})();
+</script>
+<script src="../js/site.js"></script>
+</body>
+</html>

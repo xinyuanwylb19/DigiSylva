@@ -1,179 +1,194 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Forest Explorer - USDA National Agriculture Imagery Program (NAIP)</title>
-  <meta name="description" content="Browse and download USDA NAIP aerial imagery and USGS 3DEP LiDAR (elevation, canopy height, and point clouds) on the DigiSylva Forest Explorer." />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explorer - DigiSylva</title>
+  <meta name="description" content="Browse and download USDA NAIP aerial imagery and USGS 3DEP LiDAR (elevation, canopy height, and point clouds) on the DigiSylva Explorer." />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://digisylva.com/pages/forest-explorer.html" />
+  <link rel="canonical" href="https://digisylva.com/pages/explorer.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DigiSylva" />
-  <meta property="og:title" content="Forest Explorer - USDA National Agriculture Imagery Program (NAIP)" />
-  <meta property="og:description" content="Browse and download USDA NAIP aerial imagery and USGS 3DEP LiDAR (elevation, canopy height, and point clouds) on the DigiSylva Forest Explorer." />
-  <meta property="og:url" content="https://digisylva.com/pages/forest-explorer.html" />
-  <meta property="og:image" content="https://digisylva.com/assets/DigiSylva_logo_full.png" />
+  <meta property="og:title" content="Explorer - DigiSylva" />
+  <meta property="og:description" content="Browse and download USDA NAIP aerial imagery and USGS 3DEP LiDAR (elevation, canopy height, and point clouds) on the DigiSylva Explorer." />
+  <meta property="og:url" content="https://digisylva.com/pages/explorer.html" />
+  <meta property="og:image" content="https://digisylva.com/assets/images/DigiSylva_logo_full.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/png" href="../assets/favicon.png" />
-  <link rel="icon" href="../assets/favicon.ico" sizes="any" />
-  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap');
-  :root {
-    --bg: #0c1a13; --panel: #17392b; --panel2: #204a39; --line: #2e5b47;
-    --text: #e8eef4; --muted: #a9c4b6; --accent: #4da3ff; --accent2: #37c978;
-    --warn: #ffb020; --danger: #ff6b6b;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
-  body { display: flex; flex-direction: column; }
-  #app { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-  /* DigiSylva shared top navigation (matches the site navbar) */
-  .ds-nav { display: flex; align-items: center; height: 64px; background: #1b4332; padding: 0 2rem; flex-shrink: 0; box-shadow: 0 2px 12px rgba(0,0,0,.25); }
-  .ds-brand { display: flex; align-items: center; gap: .5rem; margin-right: 2rem; text-decoration: none; flex-shrink: 0; }
-  .ds-brand-mark { height: 40px; width: auto; margin-right: 8px; }
-  .ds-brand .digisylva-logo { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; letter-spacing: .02em; line-height: 1; font-size: 1.3rem; }
-  .ds-brand .d-digi { color: #6cb5ff; }
-  .ds-brand .d-s { color: #52b788; }
-  .ds-brand .d-y { color: #5cbf90; }
-  .ds-brand .d-l { color: #6ac79b; }
-  .ds-brand .d-v { color: #7ed0a8; }
-  .ds-brand .d-a { color: #95d5b2; }
-  .ds-links { display: flex; align-items: center; gap: .25rem; list-style: none; margin: 0; padding: 0; flex: 1; }
-  .ds-links a { display: block; padding: .45rem .85rem; color: rgba(255,255,255,.82); font-size: .875rem; font-weight: 500; border-radius: 6px; text-decoration: none; white-space: nowrap; }
-  .ds-links a:hover { background: rgba(255,255,255,.12); color: #fff; }
-  .ds-links a.active { background: #52b788; color: #1b4332; font-weight: 600; }
-  .ds-search { margin-left: auto; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 6px; color: rgba(255,255,255,.85); cursor: pointer; padding: .35rem .85rem; font-size: .8rem; font-weight: 500; white-space: nowrap; display: flex; align-items: center; gap: .35rem; flex-shrink: 0; }
-  .ds-search:hover { background: rgba(255,255,255,.22); color: #fff; }
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png" />
+  <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap');
+    :root {
+      --bg: #0c1a13; --panel: #17392b; --panel2: #204a39; --line: #2e5b47;
+      --text: #e8eef4; --muted: #a9c4b6; --accent: #4da3ff; --accent2: #37c978;
+      --warn: #ffb020; --danger: #ff6b6b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    body { display: flex; flex-direction: column; }
+    #app { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    /* DigiSylva navigation bar and footer: the same as css/style.css on the other pages */
+    .ds-nav { display: flex; align-items: center; height: 64px; background: #1b4332; padding: 0 2rem; flex-shrink: 0; box-shadow: 0 2px 12px rgba(0,0,0,.25); font-family: 'Inter', sans-serif; }
+    .ds-brand { display: flex; align-items: center; gap: .5rem; margin-right: 2rem; text-decoration: none; flex-shrink: 0; }
+    .ds-brand-mark { height: 40px; width: auto; display: block; }
+    .ds-brand .digisylva-logo { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; letter-spacing: .02em; line-height: 1; font-size: 1.3rem; }
+    .ds-brand .d-digi { color: #6cb5ff; }
+    .ds-brand .d-s { color: #52b788; }
+    .ds-brand .d-y { color: #5cbf90; }
+    .ds-brand .d-l { color: #6ac79b; }
+    .ds-brand .d-v { color: #7ed0a8; }
+    .ds-brand .d-a { color: #95d5b2; }
+    .ds-links { display: flex; align-items: center; gap: .25rem; list-style: none; margin: 0; padding: 0; flex: 1; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .ds-links::-webkit-scrollbar { display: none; }
+    .ds-links a { display: block; padding: .45rem .85rem; color: rgba(255,255,255,.82); font-size: .875rem; font-weight: 500; border-radius: 6px; text-decoration: none; white-space: nowrap; }
+    .ds-links a:hover { background: rgba(255,255,255,.12); color: #fff; }
+    .ds-links a.active { background: #52b788; color: #1b4332; font-weight: 600; }
+    .ds-search { margin-left: auto; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 6px; color: rgba(255,255,255,.85); cursor: pointer; padding: .35rem .85rem; font-size: .8rem; font-weight: 500; white-space: nowrap; display: flex; align-items: center; gap: .35rem; flex-shrink: 0; }
+    .ds-search:hover { background: rgba(255,255,255,.22); color: #fff; }
+    .ds-footer { background: #1b4332; color: rgba(255,255,255,.72); padding: .9rem 1.5rem; text-align: center; font-family: 'Inter', sans-serif; font-size: .8rem; flex-shrink: 0; }
 
-  header {
-    display: flex; align-items: center; gap: 12px; padding: 10px 16px;
-    background: var(--panel); border-bottom: 1px solid var(--line); z-index: 1000;
-  }
-  header h1 { font-size: 17px; font-weight: 600; white-space: nowrap; }
-  header h1 span { color: var(--accent); }
-  header .sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
-  #searchWrap { position: relative; margin-left: auto; width: 320px; max-width: 40vw; }
-  #searchBox {
-    width: 100%; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line);
-    background: var(--panel2); color: var(--text); font-size: 13px; outline: none;
-  }
-  #searchBox:focus { border-color: var(--accent); }
-  #searchResults {
-    position: absolute; top: 36px; left: 0; right: 0; background: var(--panel2);
-    border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: none;
-    max-height: 260px; overflow-y: auto; box-shadow: 0 8px 24px rgba(0,0,0,.5); z-index: 2000;
-  }
-  #searchResults div { padding: 8px 12px; font-size: 12.5px; cursor: pointer; border-bottom: 1px solid var(--line); }
-  #searchResults div:hover { background: var(--panel); }
+    header {
+      display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+      background: var(--panel); border-bottom: 1px solid var(--line); z-index: 1000;
+    }
+    header h1 { font-size: 17px; font-weight: 600; white-space: nowrap; }
+    header .sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    #searchWrap { position: relative; margin-left: auto; width: 320px; max-width: 40vw; }
+    #searchBox {
+      width: 100%; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line);
+      background: var(--panel2); color: var(--text); font-size: 13px; outline: none;
+    }
+    #searchBox:focus { border-color: var(--accent); }
+    #searchResults {
+      position: absolute; top: 36px; left: 0; right: 0; background: var(--panel2);
+      border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: none;
+      max-height: 260px; overflow-y: auto; box-shadow: 0 8px 24px rgba(0,0,0,.5); z-index: 2000;
+    }
+    #searchResults div { padding: 8px 12px; font-size: 12.5px; cursor: pointer; border-bottom: 1px solid var(--line); }
+    #searchResults div:hover { background: var(--panel); }
 
-  #main { display: flex; flex: 1; min-height: 0; }
-  #sidebar {
-    width: 330px; min-width: 330px; background: var(--panel); border-right: 1px solid var(--line);
-    display: flex; flex-direction: column; overflow-y: auto;
-  }
-  .section { padding: 14px 16px; border-bottom: 1px solid var(--line); }
-  .section h2 { font-size: 11px; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
-  .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-  .row:last-child { margin-bottom: 0; }
-  .row label { font-size: 13px; min-width: 52px; color: var(--text); }
-  select, input[type=range] {
-    flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line);
-    background: var(--panel2); color: var(--text); font-size: 13px;
-  }
-  .seg { display: flex; flex: 1; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-  .seg button {
-    flex: 1; padding: 6px 0; background: var(--panel2); color: var(--muted);
-    border: none; cursor: pointer; font-size: 12.5px;
-  }
-  .seg button.active { background: var(--accent); color: #05233f; font-weight: 600; }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
-    padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel2);
-    color: var(--text); font-size: 13px; cursor: pointer; transition: background .15s;
-  }
-  .btn:hover { background: #2b3c4e; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #05233f; font-weight: 600; }
-  .btn.primary:hover { background: #6cb5ff; }
-  .btn.green { background: var(--accent2); border-color: var(--accent2); color: #052b16; font-weight: 600; }
-  .btn.green:hover { background: #52dd90; }
-  .btn.small { width: auto; padding: 4px 9px; font-size: 12px; }
-  .btn:disabled { opacity: .5; cursor: not-allowed; }
-  .hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+    #main { display: flex; flex: 1; min-height: 0; }
+    #sidebar {
+      width: 330px; min-width: 330px; background: var(--panel); border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; overflow-y: auto;
+    }
+    .section { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    .section h2 { font-size: 11px; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
+    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .row:last-child { margin-bottom: 0; }
+    .row label { font-size: 13px; min-width: 52px; color: var(--text); }
+    select, input[type=range] {
+      flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line);
+      background: var(--panel2); color: var(--text); font-size: 13px;
+    }
+    .seg { display: flex; flex: 1; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    .seg button {
+      flex: 1; padding: 6px 0; background: var(--panel2); color: var(--muted);
+      border: none; cursor: pointer; font-size: 12.5px;
+    }
+    .seg button.active { background: var(--accent); color: #05233f; font-weight: 600; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+      padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel2);
+      color: var(--text); font-size: 13px; cursor: pointer; transition: background .15s;
+    }
+    .btn:hover { background: #2b3c4e; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #05233f; font-weight: 600; }
+    .btn.primary:hover { background: #6cb5ff; }
+    .btn.green { background: var(--accent2); border-color: var(--accent2); color: #052b16; font-weight: 600; }
+    .btn.green:hover { background: #52dd90; }
+    .btn.small { width: auto; padding: 4px 9px; font-size: 12px; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
 
-  #status {
-    font-size: 12px; color: var(--warn); padding: 0 16px; min-height: 0;
-  }
-  #status:not(:empty) { padding: 8px 16px; }
+    #status {
+      font-size: 12px; color: var(--warn); padding: 0 16px; min-height: 0;
+    }
+    #status:not(:empty) { padding: 8px 16px; }
 
-  #results { flex: 1; }
-  #resultsHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-  #resultsHead h2 { margin-bottom: 0; }
-  #sceneCount { font-size: 11.5px; color: var(--accent); }
-  .scene {
-    background: var(--panel2); border: 1px solid var(--line); border-radius: 8px;
-    padding: 9px 11px; margin-bottom: 8px; font-size: 12.5px;
-  }
-  .scene:hover { border-color: var(--accent); }
-  .scene .sid { font-family: Consolas, monospace; font-size: 11px; color: var(--accent); word-break: break-all; }
-  .scene .meta { color: var(--muted); margin: 4px 0 7px; font-size: 11.5px; }
-  .scene .acts { display: flex; gap: 6px; }
-  .empty { color: var(--muted); font-size: 12.5px; text-align: center; padding: 18px 8px; line-height: 1.5; }
+    #results { flex: 1; }
+    #resultsHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    #resultsHead h2 { margin-bottom: 0; }
+    #sceneCount { font-size: 11.5px; color: var(--accent); }
+    .scene {
+      background: var(--panel2); border: 1px solid var(--line); border-radius: 8px;
+      padding: 9px 11px; margin-bottom: 8px; font-size: 12.5px;
+    }
+    .scene:hover { border-color: var(--accent); }
+    .scene .sid { font-family: Consolas, monospace; font-size: 11px; color: var(--accent); word-break: break-all; }
+    .scene .meta { color: var(--muted); margin: 4px 0 7px; font-size: 11.5px; }
+    .scene .acts { display: flex; gap: 6px; }
+    .empty { color: var(--muted); font-size: 12.5px; text-align: center; padding: 18px 8px; line-height: 1.5; }
 
-  #map { flex: 1; background: #0b0e13; }
-  .leaflet-container { font: inherit; }
-  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel2); color: var(--text); }
-  .leaflet-popup-content { font-size: 12.5px; line-height: 1.5; margin: 12px 14px; }
-  .leaflet-popup-content a { color: var(--accent); }
-  .pop-sid { font-family: Consolas, monospace; font-size: 11px; color: var(--accent); word-break: break-all; }
-  .leaflet-bar a { background-color: var(--panel2); color: var(--text); border-bottom-color: var(--line); }
-  .leaflet-bar a:hover { background-color: var(--panel); }
-  /* Draw/measure toolbar: keep light background so the sprite icons stay visible */
-  .leaflet-draw-toolbar a { background-color: #f4f6f8; }
-  .leaflet-draw-toolbar a:hover { background-color: #ffffff; }
+    #map { flex: 1; background: #0b0e13; }
+    .leaflet-container { font: inherit; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel2); color: var(--text); }
+    .leaflet-popup-content { font-size: 12.5px; line-height: 1.5; margin: 12px 14px; }
+    .leaflet-popup-content a { color: var(--accent); }
+    .pop-sid { font-family: Consolas, monospace; font-size: 11px; color: var(--accent); word-break: break-all; }
+    .leaflet-bar a { background-color: var(--panel2); color: var(--text); border-bottom-color: var(--line); }
+    .leaflet-bar a:hover { background-color: var(--panel); }
+    /* Draw/measure toolbar: keep light background so the sprite icons stay visible */
+    .leaflet-draw-toolbar a { background-color: #f4f6f8; }
+    .leaflet-draw-toolbar a:hover { background-color: #ffffff; }
 
-  #loader {
-    position: absolute; top: 76px; left: 50%; transform: translateX(-50%); z-index: 1500;
-    background: var(--panel2); border: 1px solid var(--accent); color: var(--text);
-    padding: 7px 16px; border-radius: 20px; font-size: 12.5px; display: none;
-    box-shadow: 0 4px 16px rgba(0,0,0,.4);
-  }
-  #loader.on { display: block; }
-  .spin {
-    display: inline-block; width: 11px; height: 11px; border: 2px solid var(--accent);
-    border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite;
-    vertical-align: -1px; margin-right: 7px;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (max-width: 760px) {
-    #main { flex-direction: column; }
-    #sidebar { width: 100%; min-width: 0; max-height: 45%; order: 2; }
-  }
-</style>
+    #loader {
+      position: absolute; top: 76px; left: 50%; transform: translateX(-50%); z-index: 1500;
+      background: var(--panel2); border: 1px solid var(--accent); color: var(--text);
+      padding: 7px 16px; border-radius: 20px; font-size: 12.5px; display: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,.4);
+    }
+    #loader.on { display: block; }
+    .spin {
+      display: inline-block; width: 11px; height: 11px; border: 2px solid var(--accent);
+      border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite;
+      vertical-align: -1px; margin-right: 7px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 1280px) {
+      .ds-nav { padding: 0 1rem; }
+      .ds-brand { margin-right: 1rem; }
+      .ds-links { gap: .1rem; }
+      .ds-links a { padding: .4rem .55rem; font-size: .8rem; }
+      .ds-search { padding: .3rem .6rem; font-size: .75rem; }
+    }
+    @media (max-width: 1040px) {
+      .ds-links a { padding: .35rem .45rem; font-size: .75rem; }
+      .ds-brand-mark { height: 32px; }
+      .ds-brand .digisylva-logo { font-size: 1.1rem; }
+    }
+    @media (max-width: 760px) {
+      #main { flex-direction: column; }
+      #sidebar { width: 100%; min-width: 0; max-height: 45%; order: 2; }
+    }
+  </style>
 </head>
 <body>
+<!-- Navigation -->
 <nav class="ds-nav">
-  <a class="ds-brand" href="../index.html"><img src="../assets/DigiSylva_mark.png" alt="" class="ds-brand-mark" /><span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span></a>
+  <a class="ds-brand" href="../index.html">
+    <img src="../assets/images/DigiSylva_mark.png" alt="" class="ds-brand-mark" />
+    <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
+  </a>
   <ul class="ds-links">
     <li><a href="../index.html">Home</a></li>
-    <li><a href="forest-explorer.html" class="active">Forest Explorer</a></li>
-    <li><a href="forest-inventory.html">Forest Inventory</a></li>
-    <li><a href="forest-map.html">Forest Map</a></li>
-    <li><a href="forest-prediction.html">Forest Prediction</a></li>
-    <li><a href="forest-health.html">Forest Health</a></li>
-    <li><a href="forest-tools.html">Forest Tool</a></li>
+    <li><a href="explorer.html" class="active" aria-current="page">Explorer</a></li>
+    <li><a href="inventory.html">Inventory</a></li>
+    <li><a href="map.html">Map</a></li>
+    <li><a href="prediction.html">Prediction</a></li>
+    <li><a href="risk.html">Risk</a></li>
+    <li><a href="tool.html">Tool</a></li>
     <li><a href="ai-advisor.html">AI Advisor</a></li>
-    <li><a href="publications.html">Publications</a></li>
-    <li><a href="news.html">News</a></li>
-    <li><a href="team.html">Team</a></li>
+    <li><a href="team-info.html">Team Info</a></li>
   </ul>
-  <button class="ds-search" onclick="document.getElementById('searchBox').focus()" title="Search address or place">🔍 Search</button>
+  <button class="ds-search" type="button" title="Search address or place">🔍 Search</button>
 </nav>
 <div id="app">
   <header>
-    <h1>Forest <span>Explorer</span></h1>
+    <h1>Explorer</h1>
     <div class="sub">USGS 3D Elevation Program (3DEP) and USDA National Agriculture Imagery Program (NAIP)</div>
     <div id="searchWrap">
       <input id="searchBox" type="text" placeholder="Search address or place… (press Enter)" autocomplete="off">
@@ -233,6 +248,10 @@
   </div>
 </div>
 <div id="loader"><span class="spin"></span><span id="loaderText">Loading…</span></div>
+
+<footer class="ds-footer">
+  <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/08/2026.</span>
+</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
@@ -829,12 +848,11 @@ document.addEventListener('click', (e) => {
 });
 
 /* ================= Init ================= */
+/* the Search button in the menu bar finds a place on this page */
+document.querySelector('.ds-search').addEventListener('click', () => $('searchBox').focus());
 applySourceUI();
 updateNaipLayer();
 </script>
 
-<footer style="background:#1b4332;color:rgba(255,255,255,0.72);padding:0.9rem 1.5rem;text-align:center;font-size:0.8rem;flex-shrink:0;">
-  <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 07/04/2026.</span>
-</footer>
 </body>
 </html>

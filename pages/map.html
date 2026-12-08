@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Forest Map - DigiSylva</title>
+  <title>Map - DigiSylva</title>
   <meta name="description" content="Interactive DigiSylva maps of annual forest aboveground biomass and stem volume for Maine (2012-2024) at 15 m resolution, read live from the Zenodo dataset, with point and area analysis." />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://digisylva.com/pages/forest-map.html" />
+  <link rel="canonical" href="https://digisylva.com/pages/map.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DigiSylva" />
-  <meta property="og:title" content="Forest Map - DigiSylva" />
+  <meta property="og:title" content="Map - DigiSylva" />
   <meta property="og:description" content="Interactive DigiSylva maps of annual forest aboveground biomass and stem volume for Maine (2012-2024) at 15 m resolution, read live from the Zenodo dataset, with point and area analysis." />
-  <meta property="og:url" content="https://digisylva.com/pages/forest-map.html" />
-  <meta property="og:image" content="https://digisylva.com/assets/DigiSylva_logo_full.png" />
+  <meta property="og:url" content="https://digisylva.com/pages/map.html" />
+  <meta property="og:image" content="https://digisylva.com/assets/images/DigiSylva_logo_full.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/png" href="../assets/favicon.png" />
-  <link rel="icon" href="../assets/favicon.ico" sizes="any" />
-  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png" />
+  <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
   <link rel="stylesheet" href="../css/style.css" />
   <!-- Leaflet + drawing tools -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -143,32 +143,30 @@
 </head>
 <body>
 
-<!-- NAVBAR -->
+<!-- Navigation -->
 <nav class="navbar">
   <a class="nav-brand" href="../index.html">
-    <img src="../assets/DigiSylva_mark.png" alt="" class="brand-mark" />
+    <img src="../assets/images/DigiSylva_mark.png" alt="" class="brand-mark" />
     <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
   </a>
   <ul class="nav-links">
     <li><a href="../index.html">Home</a></li>
-    <li><a href="forest-explorer.html">Forest Explorer</a></li>
-    <li><a href="forest-inventory.html">Forest Inventory</a></li>
-    <li><a href="forest-map.html" class="active">Forest Map</a></li>
-    <li><a href="forest-prediction.html">Forest Prediction</a></li>
-    <li><a href="forest-health.html">Forest Health</a></li>
-    <li><a href="forest-tools.html">Forest Tool</a></li>
+    <li><a href="explorer.html">Explorer</a></li>
+    <li><a href="inventory.html">Inventory</a></li>
+    <li><a href="map.html" class="active" aria-current="page">Map</a></li>
+    <li><a href="prediction.html">Prediction</a></li>
+    <li><a href="risk.html">Risk</a></li>
+    <li><a href="tool.html">Tool</a></li>
     <li><a href="ai-advisor.html">AI Advisor</a></li>
-    <li><a href="publications.html">Publications</a></li>
-    <li><a href="news.html">News</a></li>
-    <li><a href="team.html">Team</a></li>
+    <li><a href="team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" onclick="openSearch()" title="Search (Ctrl+K)">🔍 Search</button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 Search</button>
 </nav>
 
 <!-- Page Header -->
 <div class="page-header">
-  <div>
-    <h1>Forest Map</h1>
+  <div class="page-header-inner">
+    <h1>Map</h1>
     <p>Annual forest biomass and stem volume maps of Maine, 2012-2024</p>
   </div>
 </div>
@@ -308,18 +306,27 @@
 
 </div><!-- end map-page-layout -->
 
+<footer>
+  <div class="footer-inner">
+    <div class="footer-bottom">
+      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/08/2026.</span>
+    </div>
+  </div>
+</footer>
+
 <script>
 (function () {
 'use strict';
 
 /* ============================================================================
-   DigiSylva Forest Map
+   DigiSylva Map
    ----------------------------------------------------------------------------
    The 15 m raster values on this page are read live from the GeoTIFF files of
    one Zenodo record, using HTTP byte-range requests. Views that are zoomed out
    too far for that use 240 m averages of the same files: one small GeoTIFF per
-   map in assets/Maine_Previews, made by build_map_previews.py. To point the
-   page at another record, edit ZENODO and VARS and build its previews.
+   map in assets/data/map-previews, made by build_map_previews.py (in the
+   repository history). To point the page at another record, edit ZENODO
+   and VARS and build its previews.
    ============================================================================ */
 
 const RECORD_ID = '24757286';                               // the Zenodo record this page reads
@@ -336,7 +343,7 @@ const ZENODO = {
    Band 1 is the mean of the valid 15 m pixels in each cell, band 2 how many there are.
    A map without a preview still works; it shows no values until the view is zoomed in. */
 const PREVIEW = {
-  dir: '../assets/Maine_Previews/',                                    // null switches the previews off
+  dir: '../assets/data/map-previews/',                                 // null switches the previews off
   file: function (name) { return name.replace(/\.tif$/i, '') + '_240m.tif'; },
   keep: 4                                                              // decoded previews held in memory
 };
@@ -1930,7 +1937,7 @@ function drawSeries() {
 function exportSeriesCsv() {
   const s = state.series;
   if (!s) return;
-  const lines = ['# DigiSylva Forest Map - ' + (s.kind === 'point' ? 'point' : 'area') + ' time series',
+  const lines = ['# DigiSylva Map - ' + (s.kind === 'point' ? 'point' : 'area') + ' time series',
     '# Source: ' + ($('ds-title').textContent || 'Zenodo record') + ', https://doi.org/' + ZENODO.doi];
   let name;
   const num = function (x, d) { return (x === null || x === undefined || !isFinite(x)) ? '' : x.toFixed(d); };
@@ -2178,14 +2185,6 @@ document.addEventListener('DOMContentLoaded', init);
 })();
 </script>
 
-<footer>
-  <div class="footer-inner">
-    <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 07/04/2026.</span>
-    </div>
-  </div>
-</footer>
-
-<script src="../js/search.js"></script>
+<script src="../js/site.js"></script>
 </body>
 </html>

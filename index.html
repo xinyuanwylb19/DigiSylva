@@ -4,216 +4,123 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DigiSylva - Digital Forest Intelligence</title>
-  <meta name="description" content="DigiSylva is a digital forest intelligence platform for forest monitoring, biomass mapping, LiDAR, prediction, and health across the United States." />
+  <meta name="description" content="DigiSylva is a digital forest intelligence platform for forest monitoring, biomass mapping, LiDAR, prediction, and risk across the United States." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://digisylva.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DigiSylva" />
   <meta property="og:title" content="DigiSylva - Digital Forest Intelligence" />
-  <meta property="og:description" content="DigiSylva is a digital forest intelligence platform for forest monitoring, biomass mapping, LiDAR, prediction, and health across the United States." />
+  <meta property="og:description" content="DigiSylva is a digital forest intelligence platform for forest monitoring, biomass mapping, LiDAR, prediction, and risk across the United States." />
   <meta property="og:url" content="https://digisylva.com/" />
-  <meta property="og:image" content="https://digisylva.com/assets/DigiSylva_logo_full.png" />
+  <meta property="og:image" content="https://digisylva.com/assets/images/DigiSylva_logo_full.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/png" href="assets/favicon.png" />
-  <link rel="icon" href="assets/favicon.ico" sizes="any" />
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+  <link rel="icon" href="assets/images/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
   <link rel="stylesheet" href="css/style.css" />
-  <style>
-    .state-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 1.5rem;
-    }
-    /* ── Function cards grid ── */
-    .fn-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 1.35rem;
-      margin-top: 2.5rem;
-    }
-    .fn-card {
-      --accent: var(--green-mid);
-      --soft: var(--green-pale);
-      position: relative;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.5rem 1.5rem 1.35rem;
-      box-shadow: var(--shadow-sm);
-      display: flex; flex-direction: column; gap: 0.6rem;
-      text-decoration: none; overflow: hidden;
-      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
-    }
-    .fn-card::before {
-      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
-      background: var(--accent); transform: scaleX(0); transform-origin: left;
-      transition: transform .3s ease;
-    }
-    .fn-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: var(--accent); }
-    .fn-card:hover::before { transform: scaleX(1); }
-    .fn-card:hover .fn-icon { transform: scale(1.1) rotate(-5deg); }
-    .fn-card:hover .fn-arrow { transform: translateX(5px); opacity: 1; }
-    .fn-icon {
-      width: 50px; height: 50px; border-radius: 12px; font-size: 1.55rem;
-      display: flex; align-items: center; justify-content: center;
-      background: var(--soft); transition: transform .3s ease;
-    }
-    .fn-card h4 { margin: 0; font-size: 1.05rem; color: var(--green-dark); font-family: 'Inter', sans-serif; }
-    .fn-card p { margin: 0; font-size: 0.85rem; line-height: 1.55; color: var(--text-mid); flex: 1; }
-    .fn-arrow { color: var(--accent); font-weight: 700; font-size: 1.05rem; margin-top: 0.3rem; align-self: flex-start; opacity: 0.7; transition: transform .22s ease, opacity .22s ease; }
-    .highlight-section {
-      background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
-      color: white;
-      padding: 4rem 2rem;
-    }
-    .highlight-inner {
-      max-width: 1300px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4rem;
-      align-items: center;
-    }
-    .highlight-inner h2 { color: white; margin-bottom: 1rem; }
-    .highlight-inner p { color: rgba(255,255,255,0.78); line-height: 1.75; }
-    .highlight-visual {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-    }
-    .mini-stat {
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 12px;
-      padding: 1.25rem;
-      text-align: center;
-      backdrop-filter: blur(4px);
-    }
-    .mini-stat .big { font-size: 1.8rem; font-weight: 700; color: var(--green-light); font-family: 'Playfair Display', serif; }
-    .mini-stat .label { font-size: 0.78rem; color: rgba(255,255,255,0.65); margin-top: 0.25rem; }
-
-    @media (max-width: 768px) {
-      .highlight-inner { grid-template-columns: 1fr; gap: 2rem; }
-    }
-  </style>
 </head>
 <body>
 
-<!-- ═══════════════════ NAVBAR ═══════════════════ -->
+<!-- Navigation -->
 <nav class="navbar">
   <a class="nav-brand" href="index.html">
-    <img src="assets/DigiSylva_mark.png" alt="" class="brand-mark" />
+    <img src="assets/images/DigiSylva_mark.png" alt="" class="brand-mark" />
     <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
   </a>
   <ul class="nav-links">
-    <li><a href="index.html" class="active">Home</a></li>
-    <li><a href="pages/forest-explorer.html">Forest Explorer</a></li>
-    <li><a href="pages/forest-inventory.html">Forest Inventory</a></li>
-    <li><a href="pages/forest-map.html">Forest Map</a></li>
-    <li><a href="pages/forest-prediction.html">Forest Prediction</a></li>
-    <li><a href="pages/forest-health.html">Forest Health</a></li>
-    <li><a href="pages/forest-tools.html">Forest Tool</a></li>
+    <li><a href="index.html" class="active" aria-current="page">Home</a></li>
+    <li><a href="pages/explorer.html">Explorer</a></li>
+    <li><a href="pages/inventory.html">Inventory</a></li>
+    <li><a href="pages/map.html">Map</a></li>
+    <li><a href="pages/prediction.html">Prediction</a></li>
+    <li><a href="pages/risk.html">Risk</a></li>
+    <li><a href="pages/tool.html">Tool</a></li>
     <li><a href="pages/ai-advisor.html">AI Advisor</a></li>
-    <li><a href="pages/publications.html">Publications</a></li>
-    <li><a href="pages/news.html">News</a></li>
-    <li><a href="pages/team.html">Team</a></li>
+    <li><a href="pages/team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" onclick="openSearch()" title="Search (Ctrl+K)">🔍 Search</button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 Search</button>
 </nav>
 
 <div class="page-wrapper">
 
-  <!-- ═══════════════════ HERO ═══════════════════ -->
+  <!-- Hero -->
   <section class="hero">
     <div class="hero-content">
       <div class="hero-eyebrow">Digital Forest Intelligence Platform</div>
-      <img src="assets/DigiSylva_logo_full.png" alt="DigiSylva" class="hero-logo-img" />
+      <img src="assets/images/DigiSylva_logo_full.png" alt="DigiSylva" class="hero-logo-img" />
       <p>An integrated platform for forest digitalization, monitoring, mapping, and ecosystem sustainability across the United States.</p>
     </div>
   </section>
 
-  <!-- ═══════════════════ FEATURES ═══════════════════ -->
+  <!-- Platform features: one card per page -->
   <div class="section">
     <div class="section-header">
       <div class="section-tag">Platform Features</div>
       <h2>Forest Intelligence</h2>
-      <p>From aerial imagery and field inventory to biomass mapping, prediction, health monitoring, and open tools, DigiSylva brings cutting-edge forest science to you.</p>
+      <p>From aerial imagery and field inventory to biomass mapping, prediction, risk monitoring, and open tools, DigiSylva brings cutting-edge forest science to you.</p>
     </div>
-        <div class="fn-grid">
-      <a href="pages/forest-explorer.html" class="fn-card" style="--accent:#4d96ff;--soft:#e7f0ff;">
-        <div class="fn-icon">🛰️</div>
-        <h4>Forest Explorer</h4>
+    <div class="fn-grid">
+      <a href="pages/explorer.html" class="fn-card" style="--accent:#4d96ff;--soft:#e7f0ff;">
+        <div class="fn-icon" aria-hidden="true">🛰️</div>
+        <h4>Explorer</h4>
         <p>Browse and download aerial imagery and LiDAR elevation, canopy height, and point clouds.</p>
-        <div class="fn-arrow">&rarr;</div>
+        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
       </a>
-      <a href="pages/forest-inventory.html" class="fn-card" style="--accent:#2d9d5f;--soft:#e3f6ec;">
-        <div class="fn-icon">🌲</div>
-        <h4>Forest Inventory</h4>
+      <a href="pages/inventory.html" class="fn-card" style="--accent:#2d9d5f;--soft:#e3f6ec;">
+        <div class="fn-icon" aria-hidden="true">🌲</div>
+        <h4>Inventory</h4>
         <p>Explore field inventory plots with biomass, volume, structure metrics, and tree maps.</p>
-        <div class="fn-arrow">&rarr;</div>
+        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
       </a>
-      <a href="pages/forest-map.html" class="fn-card" style="--accent:#0f9b8e;--soft:#e1f5f2;">
-        <div class="fn-icon">🗺️</div>
-        <h4>Forest Map</h4>
+      <a href="pages/map.html" class="fn-card" style="--accent:#0f9b8e;--soft:#e1f5f2;">
+        <div class="fn-icon" aria-hidden="true">🗺️</div>
+        <h4>Map</h4>
         <p>Interactive maps of aboveground biomass and stem volume across Maine, with annual layers for 2012-2024.</p>
-        <div class="fn-arrow">&rarr;</div>
+        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
       </a>
-      <a href="pages/forest-prediction.html" class="fn-card" style="--accent:#e08a1e;--soft:#fbeed8;">
-        <div class="fn-icon">📈</div>
-        <h4>Forest Prediction</h4>
+      <a href="pages/prediction.html" class="fn-card" style="--accent:#e08a1e;--soft:#fbeed8;">
+        <div class="fn-icon" aria-hidden="true">📈</div>
+        <h4>Prediction</h4>
         <p>Project future biomass and canopy dynamics under climate and management scenarios.</p>
-        <div class="fn-arrow">&rarr;</div>
+        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
       </a>
-      <a href="pages/forest-health.html" class="fn-card" style="--accent:#e0574f;--soft:#fbe6e4;">
-        <div class="fn-icon">🩺</div>
-        <h4>Forest Health</h4>
-        <p>Track insect and drought risk and outlooks across Maine's forests.</p>
-        <div class="fn-arrow">&rarr;</div>
+      <a href="pages/risk.html" class="fn-card" style="--accent:#e0574f;--soft:#fbe6e4;">
+        <div class="fn-icon" aria-hidden="true">⚠️</div>
+        <h4>Risk</h4>
+        <p>Track insect, drought, and wildfire risk and outlooks for forests in Maine and Texas.</p>
+        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
       </a>
-      <a href="pages/forest-tools.html" class="fn-card" style="--accent:#8e5bd6;--soft:#efe7fb;">
-        <div class="fn-icon">🧰</div>
-        <h4>Forest Tool</h4>
+      <a href="pages/tool.html" class="fn-card" style="--accent:#8e5bd6;--soft:#efe7fb;">
+        <div class="fn-icon" aria-hidden="true">🧰</div>
+        <h4>Tool</h4>
         <p>Open tools and software for forest carbon and inventory analysis.</p>
-        <div class="fn-arrow">&rarr;</div>
+        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
       </a>
       <a href="pages/ai-advisor.html" class="fn-card" style="--accent:#5b6ef0;--soft:#e7eafd;">
-        <div class="fn-icon">🤖</div>
+        <div class="fn-icon" aria-hidden="true">🤖</div>
         <h4>AI Advisor</h4>
         <p>Ask science-based questions about forest carbon, biomass, and management.</p>
-        <div class="fn-arrow">&rarr;</div>
+        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
       </a>
-      <a href="pages/publications.html" class="fn-card" style="--accent:#d81b60;--soft:#fce4ec;">
-        <div class="fn-icon">📚</div>
-        <h4>Publications</h4>
-        <p>Peer-reviewed research and papers from the DigiSylva team.</p>
-        <div class="fn-arrow">&rarr;</div>
-      </a>
-      <a href="pages/news.html" class="fn-card" style="--accent:#f4511e;--soft:#fde7df;">
-        <div class="fn-icon">📰</div>
-        <h4>News</h4>
-        <p>Latest updates, data releases, and announcements from the platform.</p>
-        <div class="fn-arrow">&rarr;</div>
-      </a>
-      <a href="pages/team.html" class="fn-card" style="--accent:#3949ab;--soft:#e6e9f7;">
-        <div class="fn-icon">👥</div>
-        <h4>Team</h4>
-        <p>Meet the team members, collaborators, and students behind DigiSylva.</p>
-        <div class="fn-arrow">&rarr;</div>
+      <a href="pages/team-info.html" class="fn-card" style="--accent:#3949ab;--soft:#e6e9f7;">
+        <div class="fn-icon" aria-hidden="true">👥</div>
+        <h4>Team Info</h4>
+        <p>Team members, publications, news, and funding behind DigiSylva.</p>
+        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
       </a>
     </div>
   </div>
 
-</div><!-- end page-wrapper -->
+</div><!-- page-wrapper -->
 
-<!-- ═══════════════════ FOOTER ═══════════════════ -->
 <footer>
   <div class="footer-inner">
     <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 07/04/2026.</span>
+      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/08/2026.</span>
     </div>
   </div>
 </footer>
 
-<script src="js/search.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>

@@ -96,7 +96,6 @@
       padding: 1.25rem; box-shadow: var(--shadow-sm); margin-bottom: 1.25rem;
     }
     .sidebar-widget h4 { color: var(--green-dark); font-size: 0.9rem; letter-spacing: 0.05em; margin-bottom: 1rem; }
-    .visitor-count { font-size: 2rem; font-weight: 700; color: var(--green-mid); font-family: 'Playfair Display', serif; text-align: center; }
     .widget-note { font-size: 0.72rem; color: var(--text-light); text-align: center; margin-top: 0.4rem; }
     .widget-text { font-size: 0.82rem; color: var(--text-mid); margin-bottom: 0.75rem; line-height: 1.6; }
     .nl-msg { font-size: 0.74rem; margin-top: 0.5rem; text-align: center; min-height: 1em; }
@@ -447,12 +446,6 @@
 
           <div>
             <div class="sidebar-widget">
-              <h4>👥 Visitors</h4>
-              <div class="visitor-count" id="visitor-count">1,401</div>
-              <p class="widget-note">Thanks for visiting DigiSylva</p>
-            </div>
-
-            <div class="sidebar-widget">
               <h4>📬 Newsletter</h4>
               <p class="widget-text">Stay updated with the latest DigiSylva news, data releases, and publications. Sign up for our occasional newsletter.</p>
               <input type="email" id="nl-email" class="form-input" placeholder="your@email.edu" style="margin-bottom:0.5rem;" />
@@ -501,13 +494,7 @@ document.querySelectorAll('.filter-btn').forEach(function (btn) {
   });
 });
 
-/* ---- News: visit counter (kept in this browser) and newsletter sign-up by email ---- */
-const VISITS_KEY = 'digisylva_visits';
-let visits = parseInt(localStorage.getItem(VISITS_KEY), 10);
-visits = visits ? visits + 1 : 1401;
-try { localStorage.setItem(VISITS_KEY, visits); } catch (e) { /* storage may be off */ }
-document.getElementById('visitor-count').textContent = visits.toLocaleString('en-US');
-
+/* ---- News: newsletter sign-up by email ---- */
 const NEWSLETTER_TO = 'xinyuan.wei@ag.tamu.edu';
 const emailBox = document.getElementById('nl-email');
 const msg = document.getElementById('nl-msg');

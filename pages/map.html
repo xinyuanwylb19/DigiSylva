@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map - DigiSylva</title>
+  <title>Forest Map - DigiSylva</title>
   <meta name="description" content="Interactive DigiSylva maps of annual forest aboveground biomass and stem volume for Maine (2012-2024) at 15 m resolution, read live from the Zenodo dataset, with point and area analysis." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://digisylva.com/pages/map.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DigiSylva" />
-  <meta property="og:title" content="Map - DigiSylva" />
+  <meta property="og:title" content="Forest Map - DigiSylva" />
   <meta property="og:description" content="Interactive DigiSylva maps of annual forest aboveground biomass and stem volume for Maine (2012-2024) at 15 m resolution, read live from the Zenodo dataset, with point and area analysis." />
   <meta property="og:url" content="https://digisylva.com/pages/map.html" />
   <meta property="og:image" content="https://digisylva.com/assets/images/DigiSylva_logo_full.png" />
@@ -43,6 +43,8 @@
     }
     .toolbar-label { font-size: 0.8rem; font-weight: 600; color: var(--text-light); letter-spacing: 0.05em; }
     .toolbar-sep { width: 1px; height: 24px; background: var(--border); margin: 0 0.35rem; }
+    @media (max-width: 1640px) { .toolbar-sep { display: none; } }                        /* the bar is on two lines here */
+    .tb-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }   /* a label stays with its buttons when the bar wraps */
     .map-toolbar .form-select, .map-toolbar .form-input { width: auto; padding: 0.4rem 0.7rem; font-size: 0.82rem; }
     .map-toolbar .btn-toggle:disabled { opacity: 0.45; cursor: not-allowed; }
     .toolbar-right { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; }
@@ -129,7 +131,6 @@
       .map-wrap { height: 62vh; }
       .sidebar { order: 2; overflow: visible; }
       .toolbar-right { margin-left: 0; }
-      .toolbar-sep { display: none; }
       /* keep the status pill clear of the zoom buttons, with its button on a line of its own */
       .map-status { left: 54px; right: 10px; transform: none; width: auto; max-width: none; border-radius: 14px; padding: 0.4rem 0.75rem; flex-wrap: wrap; justify-content: center; row-gap: 0.35rem; }
       .map-status > span:not(.spin) { flex: 1 1 11rem; }
@@ -151,29 +152,34 @@
   </a>
   <ul class="nav-links">
     <li><a href="../index.html">Home</a></li>
-    <li><a href="explorer.html">Explorer</a></li>
-    <li><a href="inventory.html">Inventory</a></li>
-    <li><a href="map.html" class="active" aria-current="page">Map</a></li>
-    <li><a href="prediction.html">Prediction</a></li>
-    <li><a href="risk.html">Risk</a></li>
+    <li><a href="explorer.html">Forest Explorer</a></li>
+    <li><a href="inventory.html">Forest Inventory</a></li>
+    <li><a href="map.html" class="active" aria-current="page">Forest Map</a></li>
+    <li><a href="prediction.html">Forest Prediction</a></li>
+    <li><a href="risk.html">Forest Risk Monitoring</a></li>
     <li><a href="tool.html">Tool</a></li>
     <li><a href="ai-advisor.html">AI Advisor</a></li>
+    <li><a href="publications.html">Publications</a></li>
+    <li><a href="news.html">News</a></li>
     <li><a href="team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 Search</button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 <span>Search</span></button>
 </nav>
 
 <!-- Page Header -->
 <div class="page-header">
   <div class="page-header-inner">
-    <h1>Map</h1>
-    <p>Annual forest biomass and stem volume maps of Maine, 2012-2024</p>
+    <h1>Forest Map</h1>
+    <p>Forest Attribute Maps</p>
   </div>
 </div>
 
 <!-- TOOLBAR -->
 <div class="map-toolbar">
-  <span class="toolbar-label">Data:</span>
+  <span class="toolbar-label">Maps:</span>
+  <select id="set-select" class="form-select" title="Choose a set of forest maps"></select>
+
+  <span class="toolbar-label" style="margin-left:0.4rem;">Data:</span>
   <select id="var-select" class="form-select" style="min-width:190px;" title="Variable"></select>
 
   <span class="toolbar-label" style="margin-left:0.4rem;">Year:</span>
@@ -183,12 +189,14 @@
 
   <span class="toolbar-sep"></span>
 
+  <div class="tb-group">
   <span class="toolbar-label">Analyze:</span>
   <div class="btn-group">
     <button class="btn-toggle active" type="button" data-tool="inspect" title="Click the map to read the value at a point">📍 Point</button>
     <button class="btn-toggle" type="button" data-tool="rect" title="Drag a rectangle to get statistics for an area">▭ Rectangle</button>
     <button class="btn-toggle" type="button" data-tool="poly" title="Click to outline a polygon; click the first point to finish">⬠ Polygon</button>
     <button class="btn-toggle" type="button" id="btn-clear" title="Remove the selected point and area">✕ Clear</button>
+  </div>
   </div>
 
   <span class="toolbar-sep"></span>
@@ -287,8 +295,7 @@
     <!-- Dataset -->
     <div class="map-controls ds-info" style="font-size:0.8rem;color:var(--text-mid);line-height:1.6;">
       <h4>ℹ Dataset</h4>
-      <p id="ds-title"><strong>Annual airborne laser scanning-based forest aboveground biomass and stem volume maps for Maine, USA</strong></p>
-      <p id="ds-authors">Wei, X.; Hayes, D.</p>
+      <p id="ds-citation"></p>
       <p><strong>Layers:</strong> <span id="ds-layers">-</span></p>
       <p><strong>Grid:</strong> <span id="ds-grid">-</span></p>
       <p><strong>Source:</strong> <a id="ds-doi" href="https://doi.org/10.5281/zenodo.24757286" target="_blank" rel="noopener">doi:10.5281/zenodo.24757286</a> <span id="ds-license"></span></p>
@@ -309,7 +316,7 @@
 <footer>
   <div class="footer-inner">
     <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/08/2026.</span>
+      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</span>
     </div>
   </div>
 </footer>
@@ -319,31 +326,52 @@
 'use strict';
 
 /* ============================================================================
-   DigiSylva Map
+   DigiSylva Forest Map
    ----------------------------------------------------------------------------
    The 15 m raster values on this page are read live from the GeoTIFF files of
    one Zenodo record, using HTTP byte-range requests. Views that are zoomed out
    too far for that use 240 m averages of the same files: one small GeoTIFF per
    map in assets/data/map-previews, made by build_map_previews.py (in the
-   repository history). To point the page at another record, edit ZENODO
-   and VARS and build its previews.
+   repository history). The sets of maps offered in the "Maps" menu are listed
+   in MAP_SETS below.
    ============================================================================ */
 
-const RECORD_ID = '24757286';                               // the Zenodo record this page reads
+/* The "Maps" menu, in this order; the page opens on the first set, or on the one named in the
+   address (map.html?maps=maine). To offer another set, add an entry like this one. Its files on
+   Zenodo must be named <year>_AGB_<place>.tif and <year>_Vol_<place>.tif, on the same scale as
+   in VARS; its previews go in a folder of their own. */
+const MAP_SETS = [
+  {
+    id: 'maine',
+    name: 'Forest Maps of Maine, 2012-2024',
+    citation: 'Wei, X., & Hayes, D. J. (2026). Annual airborne laser scanning-based forest aboveground biomass and stem volume maps for Maine, USA.',
+    journal: 'Scientific Data',
+    pages: '1-12',
+    credit: 'Wei & Hayes',                                   // in the corner of the map
+    record: '24757286',                                      // the Zenodo record that holds the maps
+    place: 'Maine',                                          // as in the file names: 2018_AGB_Maine.tif, 2018_Vol_Maine.tif
+    firstYear: 2012, lastYear: 2024,                         // used while Zenodo does not answer
+    previews: '../assets/data/map-previews/',                // null: this set has no previews
+    bounds: [[43.04, -71.18], [47.46, -66.87]]               // where the maps lie, until the first file has told its own extent
+  }
+];
+const MAPS = (function () {
+  const id = new URLSearchParams(location.search).get('maps');
+  return MAP_SETS.find(function (s) { return s.id === id; }) || MAP_SETS[0];
+})();
+
 const ZENODO = {
-  recordId: RECORD_ID,
-  doi: '10.5281/zenodo.' + RECORD_ID,
-  api: 'https://zenodo.org/api/records/' + RECORD_ID,
-  html: 'https://zenodo.org/records/' + RECORD_ID,
-  filePattern: /^(\d{4})_(AGB|Vol)_Maine\.tif$/i,          // e.g. 2018_AGB_Maine.tif, 2018_Vol_Maine.tif
-  fallbackYears: ['2012', '2013', '2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024']
+  doi: '10.5281/zenodo.' + MAPS.record,
+  api: 'https://zenodo.org/api/records/' + MAPS.record,
+  html: 'https://zenodo.org/records/' + MAPS.record,
+  filePattern: new RegExp('^(\\d{4})_(AGB|Vol)_' + MAPS.place + '\\.tif$', 'i')
 };
 
 /* Statewide previews: one small two-band GeoTIFF per map, written by build_map_previews.py.
    Band 1 is the mean of the valid 15 m pixels in each cell, band 2 how many there are.
    A map without a preview still works; it shows no values until the view is zoomed in. */
 const PREVIEW = {
-  dir: '../assets/data/map-previews/',                                 // null switches the previews off
+  dir: MAPS.previews,
   file: function (name) { return name.replace(/\.tif$/i, '') + '_240m.tif'; },
   keep: 4                                                              // decoded previews held in memory
 };
@@ -363,7 +391,7 @@ const PALETTES = {
 /* The view the map opens on, unless the address names a place: the contiguous United States
    (south-west and north-east corners). */
 const HOME_BOUNDS = [[24.4, -125.0], [49.4, -66.9]];
-const DATA_BOUNDS = [[43.04, -71.18], [47.46, -66.87]];       // where the maps lie, until the first file has told its own extent
+const DATA_BOUNDS = MAPS.bounds;
 const MIN_ZOOM = 3, MAX_ZOOM = 17;
 
 const AUTO_BYTES   = 12e6;      // a view that needs less than this loads by itself
@@ -382,6 +410,8 @@ const PENDING = new Int16Array(0);     // marker: tile has data that is not load
 
 /* ---------------------------------------------------------------- helpers */
 const $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function citationText() { return MAPS.citation + ' ' + MAPS.journal + ', ' + MAPS.pages + '.'; }
 function fmtNum(n, d) {
   return (n === null || n === undefined || !isFinite(n)) ? '-' : n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
@@ -988,7 +1018,7 @@ function initMap() {
     attribution: '© <a href="https://opentopomap.org">OpenTopoMap</a>', maxZoom: 17
   });
   L.control.scale({ imperial: true }).addTo(map);
-  map.attributionControl.addAttribution('Forest data: <a href="https://doi.org/' + ZENODO.doi + '" target="_blank" rel="noopener">Wei &amp; Hayes, Zenodo</a>');
+  map.attributionControl.addAttribution('Forest data: <a href="https://doi.org/' + ZENODO.doi + '" target="_blank" rel="noopener">' + esc(MAPS.credit) + ', Zenodo</a>');
 
   canvas = document.createElement('canvas');
   canvas.width = 1; canvas.height = 1;
@@ -1937,8 +1967,8 @@ function drawSeries() {
 function exportSeriesCsv() {
   const s = state.series;
   if (!s) return;
-  const lines = ['# DigiSylva Map - ' + (s.kind === 'point' ? 'point' : 'area') + ' time series',
-    '# Source: ' + ($('ds-title').textContent || 'Zenodo record') + ', https://doi.org/' + ZENODO.doi];
+  const lines = ['# DigiSylva Forest Map - ' + (s.kind === 'point' ? 'point' : 'area') + ' time series',
+    '# Source: ' + citationText() + ' Data: https://doi.org/' + ZENODO.doi];
   let name;
   const num = function (x, d) { return (x === null || x === undefined || !isFinite(x)) ? '' : x.toFixed(d); };
   if (s.kind === 'point') {
@@ -2078,6 +2108,14 @@ function bindUi() {
     $('palette-select').appendChild(o);
   });
   $('palette-select').value = state.palette;
+  MAP_SETS.forEach(function (s) {
+    const o = document.createElement('option');
+    o.value = s.id; o.textContent = s.name;
+    $('set-select').appendChild(o);
+  });
+  $('set-select').value = MAPS.id;
+  $('set-select').onchange = function () { location.href = location.pathname + '?maps=' + encodeURIComponent(this.value); };   // open the page on that set
+  $('ds-citation').innerHTML = esc(MAPS.citation) + ' <em>' + esc(MAPS.journal) + '</em>, ' + esc(MAPS.pages) + '.';
   $('palette-select').onchange = function () { state.palette = this.value; buildLut(); updateLegend(); draw(); refreshStats(); };
   $('opacity').oninput = function () { state.opacity = this.value / 100; overlay.setOpacity(state.opacity); };
   $('var-select').onchange = function () { state.variable = this.value; applyLayer(); if (state.area) refreshStats(); };
@@ -2140,23 +2178,18 @@ async function init() {
     catalog[vk][m[1]] = makeLayer(vk, m[1], f.key, f.size, f.links && f.links.self);
   });
   if (!Object.keys(catalog.AGB).length && !Object.keys(catalog.Vol).length) {
-    ZENODO.fallbackYears.forEach(function (y) {
-      catalog.AGB[y] = makeLayer('AGB', y, y + '_AGB_Maine.tif');
-      catalog.Vol[y] = makeLayer('Vol', y, y + '_Vol_Maine.tif');
-    });
+    for (let y = MAPS.firstYear; y <= MAPS.lastYear; y++) {
+      const year = String(y);
+      catalog.AGB[year] = makeLayer('AGB', year, year + '_AGB_' + MAPS.place + '.tif');
+      catalog.Vol[year] = makeLayer('Vol', year, year + '_Vol_' + MAPS.place + '.tif');
+    }
   }
   const set = {};
   Object.keys(catalog.AGB).concat(Object.keys(catalog.Vol)).forEach(function (y) { set[y] = 1; });
   years = Object.keys(set).sort();
 
-  if (rec && rec.metadata) {
-    const md = rec.metadata;
-    if (md.title) { $('ds-title').textContent = ''; const st = document.createElement('strong'); st.textContent = md.title; $('ds-title').appendChild(st); }
-    if (Array.isArray(md.creators) && md.creators.length) {
-      $('ds-authors').textContent = md.creators.map(function (c) { return c.name; }).join('; ') + (md.publication_date ? ' (' + md.publication_date.slice(0, 4) + ')' : '');
-    }
-    if (md.license && md.license.id) $('ds-license').textContent = '(' + md.license.id.toUpperCase().replace(/-/g, ' ') + ')';
-  }
+  const license = rec && rec.metadata && rec.metadata.license;
+  if (license && license.id) $('ds-license').textContent = '(' + license.id.toUpperCase().replace(/-/g, ' ') + ')';
   const doi = (rec && typeof rec.doi === 'string' && /^10\.\d+\/\S+$/.test(rec.doi)) ? rec.doi : ZENODO.doi;
   $('ds-doi').href = 'https://doi.org/' + doi;
   $('ds-doi').textContent = 'doi:' + doi;

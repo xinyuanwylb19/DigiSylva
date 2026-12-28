@@ -23,9 +23,7 @@
       '/pages/forest-prediction': '/pages/prediction.html',
       '/pages/forest-health': '/pages/risk.html',
       '/pages/forest-tools': '/pages/tool.html',
-      '/pages/team': '/pages/team-info.html#team',
-      '/pages/publications': '/pages/team-info.html#publications',
-      '/pages/news': '/pages/team-info.html#news'
+      '/pages/team': '/pages/team-info.html'
     };
     const key = location.pathname.toLowerCase().replace(/\/+$/, '').replace(/\.html$/, '');
     const target = MOVED[key];
@@ -53,16 +51,18 @@
   </a>
   <ul class="nav-links">
     <li><a href="/">Home</a></li>
-    <li><a href="/pages/explorer.html">Explorer</a></li>
-    <li><a href="/pages/inventory.html">Inventory</a></li>
-    <li><a href="/pages/map.html">Map</a></li>
-    <li><a href="/pages/prediction.html">Prediction</a></li>
-    <li><a href="/pages/risk.html">Risk</a></li>
+    <li><a href="/pages/explorer.html">Forest Explorer</a></li>
+    <li><a href="/pages/inventory.html">Forest Inventory</a></li>
+    <li><a href="/pages/map.html">Forest Map</a></li>
+    <li><a href="/pages/prediction.html">Forest Prediction</a></li>
+    <li><a href="/pages/risk.html">Forest Risk Monitoring</a></li>
     <li><a href="/pages/tool.html">Tool</a></li>
     <li><a href="/pages/ai-advisor.html">AI Advisor</a></li>
+    <li><a href="/pages/publications.html">Publications</a></li>
+    <li><a href="/pages/news.html">News</a></li>
     <li><a href="/pages/team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 Search</button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 <span>Search</span></button>
 </nav>
 
 <div class="page-wrapper">
@@ -80,7 +80,7 @@
 <footer>
   <div class="footer-inner">
     <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/08/2026.</span>
+      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</span>
     </div>
   </div>
 </footer>

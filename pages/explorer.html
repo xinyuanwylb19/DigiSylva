@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Explorer - DigiSylva</title>
-  <meta name="description" content="Browse and download USDA NAIP aerial imagery and USGS 3DEP LiDAR (elevation, canopy height, and point clouds) on the DigiSylva Explorer." />
+  <title>Forest Explorer - DigiSylva</title>
+  <meta name="description" content="Browse and download USDA NAIP aerial imagery and USGS 3DEP LiDAR (elevation, canopy height, and point clouds) on the DigiSylva Forest Explorer." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://digisylva.com/pages/explorer.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DigiSylva" />
-  <meta property="og:title" content="Explorer - DigiSylva" />
-  <meta property="og:description" content="Browse and download USDA NAIP aerial imagery and USGS 3DEP LiDAR (elevation, canopy height, and point clouds) on the DigiSylva Explorer." />
+  <meta property="og:title" content="Forest Explorer - DigiSylva" />
+  <meta property="og:description" content="Browse and download USDA NAIP aerial imagery and USGS 3DEP LiDAR (elevation, canopy height, and point clouds) on the DigiSylva Forest Explorer." />
   <meta property="og:url" content="https://digisylva.com/pages/explorer.html" />
   <meta property="og:image" content="https://digisylva.com/assets/images/DigiSylva_logo_full.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -43,7 +43,7 @@
     .ds-brand .d-a { color: #95d5b2; }
     .ds-links { display: flex; align-items: center; gap: .25rem; list-style: none; margin: 0; padding: 0; flex: 1; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
     .ds-links::-webkit-scrollbar { display: none; }
-    .ds-links a { display: block; padding: .45rem .85rem; color: rgba(255,255,255,.82); font-size: .875rem; font-weight: 500; border-radius: 6px; text-decoration: none; white-space: nowrap; }
+    .ds-links a { display: block; padding: .45rem clamp(.35rem, -.3rem + 1vw, .85rem); color: rgba(255,255,255,.82); font-size: clamp(.75rem, .2rem + .75vw, .875rem); font-weight: 500; border-radius: 6px; text-decoration: none; white-space: nowrap; }
     .ds-links a:hover { background: rgba(255,255,255,.12); color: #fff; }
     .ds-links a.active { background: #52b788; color: #1b4332; font-weight: 600; }
     .ds-search { margin-left: auto; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 6px; color: rgba(255,255,255,.85); cursor: pointer; padding: .35rem .85rem; font-size: .8rem; font-weight: 500; white-space: nowrap; display: flex; align-items: center; gap: .35rem; flex-shrink: 0; }
@@ -108,6 +108,8 @@
       font-size: 12px; color: var(--warn); padding: 0 16px; min-height: 0;
     }
     #status:not(:empty) { padding: 8px 16px; }
+    #srcHint { margin-top: 0; padding: 8px 16px; }             /* the note on the data source, below the status line */
+    #status:not(:empty) + #srcHint { padding-top: 0; }
 
     #results { flex: 1; }
     #resultsHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
@@ -148,17 +150,18 @@
       vertical-align: -1px; margin-right: 7px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    @media (max-width: 1280px) {
+    @media (max-width: 1560px) {
       .ds-nav { padding: 0 1rem; }
       .ds-brand { margin-right: 1rem; }
       .ds-links { gap: .1rem; }
-      .ds-links a { padding: .4rem .55rem; font-size: .8rem; }
       .ds-search { padding: .3rem .6rem; font-size: .75rem; }
     }
-    @media (max-width: 1040px) {
-      .ds-links a { padding: .35rem .45rem; font-size: .75rem; }
+    @media (max-width: 1270px) {
       .ds-brand-mark { height: 32px; }
-      .ds-brand .digisylva-logo { font-size: 1.1rem; }
+      .ds-brand .digisylva-logo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    }
+    @media (max-width: 1100px) {
+      .ds-search span { display: none; }
     }
     @media (max-width: 760px) {
       #main { flex-direction: column; }
@@ -175,20 +178,22 @@
   </a>
   <ul class="ds-links">
     <li><a href="../index.html">Home</a></li>
-    <li><a href="explorer.html" class="active" aria-current="page">Explorer</a></li>
-    <li><a href="inventory.html">Inventory</a></li>
-    <li><a href="map.html">Map</a></li>
-    <li><a href="prediction.html">Prediction</a></li>
-    <li><a href="risk.html">Risk</a></li>
+    <li><a href="explorer.html" class="active" aria-current="page">Forest Explorer</a></li>
+    <li><a href="inventory.html">Forest Inventory</a></li>
+    <li><a href="map.html">Forest Map</a></li>
+    <li><a href="prediction.html">Forest Prediction</a></li>
+    <li><a href="risk.html">Forest Risk Monitoring</a></li>
     <li><a href="tool.html">Tool</a></li>
     <li><a href="ai-advisor.html">AI Advisor</a></li>
+    <li><a href="publications.html">Publications</a></li>
+    <li><a href="news.html">News</a></li>
     <li><a href="team-info.html">Team Info</a></li>
   </ul>
-  <button class="ds-search" type="button" title="Search address or place">🔍 Search</button>
+  <button class="ds-search" type="button" title="Search address or place">🔍 <span>Search</span></button>
 </nav>
 <div id="app">
   <header>
-    <h1>Explorer</h1>
+    <h1>Forest Explorer</h1>
     <div class="sub">USGS 3D Elevation Program (3DEP) and USDA National Agriculture Imagery Program (NAIP)</div>
     <div id="searchWrap">
       <input id="searchBox" type="text" placeholder="Search address or place… (press Enter)" autocomplete="off">
@@ -218,7 +223,6 @@
           <label for="opacity">Opacity</label>
           <input id="opacity" type="range" min="0" max="100" value="100">
         </div>
-        <div class="hint" id="srcHint">Blank areas = no NAIP imagery for the selected year. Try another year or click <b>"Show Coverage"</b>.</div>
       </div>
       <div class="section">
         <h2>Coverage and Download</h2>
@@ -233,6 +237,7 @@
         </div>
       </div>
       <div id="status"></div>
+      <div class="hint" id="srcHint">Blank areas = no NAIP imagery for the selected year. Try another year or click <b>"Show coverage"</b>.</div>
       <div class="section" id="results">
         <div id="resultsHead">
           <h2>Scenes</h2>
@@ -250,7 +255,7 @@
 <div id="loader"><span class="spin"></span><span id="loaderText">Loading…</span></div>
 
 <footer class="ds-footer">
-  <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/08/2026.</span>
+  <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</span>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>

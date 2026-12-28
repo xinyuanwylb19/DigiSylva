@@ -1,7 +1,7 @@
 /* ============================================================
    DigiSylva - shared page script
    1. Site search (the Search button in the menu, or Ctrl+K)
-   2. Page tabs (.page-tabs / .page-tab) on Prediction, Risk and Team Info
+   2. Page tabs (.page-tabs / .page-tab) on Forest Prediction and Forest Risk Monitoring
    Load it at the end of <body>, after the page's own scripts.
    ============================================================ */
 
@@ -26,31 +26,31 @@ const SEARCH_INDEX = [
     snippet: 'An integrated platform for forest digitalization, monitoring, mapping, and ecosystem sustainability across the United States.'
   },
   {
-    title: 'Explorer - Aerial Imagery and LiDAR',
+    title: 'Forest Explorer - Aerial Imagery and LiDAR',
     url: 'explorer.html',
     keywords: ['explorer', 'NAIP', 'aerial imagery', 'USDA', 'orthoimagery', 'NDVI', 'CIR', 'color infrared', '3DEP', 'USGS', 'LiDAR', 'DEM', 'elevation', 'CHM', 'canopy height', 'point cloud', 'GeoTIFF', 'download', 'coverage'],
     snippet: 'Browse and download USDA NAIP aerial imagery and USGS 3DEP LiDAR: elevation, canopy height, and point clouds.'
   },
   {
-    title: 'Inventory - Field Plots',
+    title: 'Forest Inventory - Field Plots',
     url: 'inventory.html',
     keywords: ['inventory', 'forest inventory', 'plots', 'field plots', 'trees', 'snags', 'biomass', 'AGB', 'carbon', 'volume', 'DBH', 'species', 'stem map', 'tree map', 'LiDAR', 'ALS', 'airborne laser scanning', 'dataset', 'Harvard Dataverse', 'Howland', 'Demeritt', 'Penobscot', 'Schoodic', 'Western Maine', 'TPH'],
     snippet: 'Field inventory plots across Maine from the DigiSylva dataset on Harvard Dataverse: tree measurements, biomass carbon and stem volume by year, airborne laser scanning metrics, and per-plot tree maps.'
   },
   {
-    title: 'Map - Maine Biomass and Volume Maps',
+    title: 'Forest Map - Forest Attribute Maps',
     url: 'map.html',
     keywords: ['map', 'forest map', 'AGB', 'volume', 'stem volume', 'LiDAR', 'ALS', 'airborne laser scanning', 'Maine', 'aboveground biomass', 'Zenodo', 'GeoTIFF', 'statistics', 'time series', 'layer', 'year', 'download', 'tif'],
     snippet: 'Annual 15 m maps of forest aboveground biomass (AGB) and stem volume for Maine, 2012-2024, read live from Zenodo, with point and area analysis.'
   },
   {
-    title: 'Prediction - Biomass and Canopy Forecasting',
+    title: 'Forest Prediction - Biomass and Canopy Forecasting',
     url: 'prediction.html',
     keywords: ['prediction', 'forecast', 'scenario', 'biomass projection', 'climate', 'management', 'regression', 'model', 'future', 'warming'],
     snippet: 'Machine learning models for projecting future forest biomass and canopy dynamics under baseline, warming, and active management scenarios.'
   },
   {
-    title: 'Risk - Forest Risk Monitoring',
+    title: 'Forest Risk Monitoring - Insects, Drought, and Wildfire',
     url: 'risk.html',
     keywords: ['risk', 'forest health', 'insect', 'drought', 'wildfire', 'fire', 'outlook', 'Maine', 'Texas'],
     snippet: 'Forest risk maps and outlooks: spruce budworm and drought in Maine, and wildfire in Texas (illustrative demonstration data).'
@@ -68,10 +68,22 @@ const SEARCH_INDEX = [
     snippet: 'Ask science-based questions about forest management, carbon, biomass, canopy height, and northeastern forest ecosystems.'
   },
   {
-    title: 'Team Info - Team, Publications, and News',
+    title: 'Publications',
+    url: 'publications.html',
+    keywords: ['publications', 'papers', 'journal', 'peer-reviewed', 'research', 'articles'],
+    snippet: 'Peer-reviewed publications from the DigiSylva team, 2025-2026.'
+  },
+  {
+    title: 'News - Updates from DigiSylva',
+    url: 'news.html',
+    keywords: ['news', 'updates', 'announcements', 'release', 'launch', 'newsletter', 'PyFIA'],
+    snippet: 'Latest from DigiSylva: new publications, software releases, and platform updates.'
+  },
+  {
+    title: 'Team Info - Members, Collaborators, and Funding',
     url: 'team-info.html',
-    keywords: ['team info', 'team', 'about', 'contact', 'publications', 'news', 'funding'],
-    snippet: 'The people behind DigiSylva, their publications, news, and funding.'
+    keywords: ['team info', 'team', 'about', 'contact', 'members', 'collaborators', 'students', 'funding'],
+    snippet: 'The people behind DigiSylva, and the grants that fund it.'
   },
   {
     title: 'Howland Research Forest',
@@ -80,147 +92,129 @@ const SEARCH_INDEX = [
     snippet: 'Howland Research Forest, Howland ME - AmeriFlux eddy covariance site US-Ho1. Primary LiDAR monitoring site for DigiSylva (2012-2025).'
   },
   {
-    title: 'Risk - Maine Insect',
+    title: 'Forest Risk Monitoring - Maine Insect',
     url: 'risk.html#insect',
     keywords: ['spruce budworm', 'defoliation', 'pest', 'insect', 'outbreak', 'balsam fir', 'red spruce', 'Maine'],
     snippet: 'Spruce budworm risk across Maine towns, with an outlook to 2030 (illustrative demonstration data).'
   },
   {
-    title: 'Risk - Maine Drought',
+    title: 'Forest Risk Monitoring - Maine Drought',
     url: 'risk.html#drought',
     keywords: ['drought', 'dry', 'water stress', 'Maine', 'outlook'],
     snippet: 'Drought risk across Maine towns, with an outlook to 2030 (illustrative demonstration data).'
   },
   {
-    title: 'Risk - Texas Fire',
+    title: 'Forest Risk Monitoring - Texas Fire',
     url: 'risk.html#fire',
     keywords: ['wildfire', 'fire', 'fire danger', 'Texas', 'Panhandle', 'Hill Country', 'Cross Timbers', 'juniper', 'East Texas', 'pine', 'Smokehouse Creek', 'Bastrop'],
     snippet: 'Wildfire risk across Texas places, fire hotspots, and projected days of high fire danger to 2030 (illustrative demonstration data).'
   },
   {
     title: 'Team - Members, Collaborators, and Students',
-    url: 'team-info.html#team',
+    url: 'team-info.html',
     keywords: ['team', 'team members', 'collaborators', 'students', 'Xinyuan Wei', 'Daniel Hayes', 'Lei Ma', 'Zhongqian Cheng', 'Aaron Weiskittel', 'Jianheng Zhao', 'Kathleen Savage', 'Adam Daigneault', 'Chris Woodall', 'Benjamin Poulter', 'David Sandilands', 'Tony Guay', 'Shambhu Katel', 'Grant Daniels', 'Archibald Owen', 'Chenye Zhang', 'Shuyu Zhang'],
     snippet: 'The team members, collaborators, and students behind DigiSylva.'
   },
   {
     title: 'Team - Xinyuan Wei',
-    url: 'team-info.html#team',
+    url: 'team-info.html',
     keywords: ['Xinyuan Wei', 'team member', 'Texas A&M University', 'Texas A&M AgriLife Research', 'PyFIA', 'LiDAR', 'carbon', 'biomass'],
     snippet: 'Texas A&M University and Texas A&M AgriLife Research.'
   },
   {
     title: 'Team - Daniel Hayes',
-    url: 'team-info.html#team',
+    url: 'team-info.html',
     keywords: ['Daniel Hayes', 'team member', 'University of Maine', 'UMaine', 'Center for Research on Sustainable Forests', 'CRSF', 'carbon cycling'],
     snippet: 'University of Maine and Center for Research on Sustainable Forests.'
   },
   {
     title: 'Team - Lei Ma',
-    url: 'team-info.html#team',
+    url: 'team-info.html',
     keywords: ['Lei Ma', 'team member', 'University of Maryland', 'UMD'],
     snippet: 'University of Maryland.'
   },
   {
     title: 'Team - Zhongqian Cheng',
-    url: 'team-info.html#team',
+    url: 'team-info.html',
     keywords: ['Zhongqian Cheng', 'team member', 'Texas A&M AgriLife Research', 'Texas A&M Forest Service'],
     snippet: 'Texas A&M AgriLife Research and Texas A&M Forest Service.'
   },
   {
     title: 'Team - Aaron Weiskittel',
-    url: 'team-info.html#team',
+    url: 'team-info.html',
     keywords: ['Aaron Weiskittel', 'team member', 'University of Maine', 'UMaine', 'Center for Research on Sustainable Forests', 'CRSF', 'forest biometrics', 'growth and yield'],
     snippet: 'University of Maine and Center for Research on Sustainable Forests.'
   },
   {
     title: 'Team - Funding',
-    url: 'team-info.html#team',
+    url: 'team-info.html',
     keywords: ['funding', 'grants', 'Maine Space Grant Consortium', 'SylvaScan', 'USDA', 'Northeastern States Research Cooperative', 'NSRC', 'NASA', 'Carbon Monitoring System', 'CMS'],
     snippet: 'Grants from the Maine Space Grant Consortium, the USDA Northeastern States Research Cooperative, and the NASA Carbon Monitoring System.'
   },
   {
-    title: 'Publications',
-    url: 'team-info.html#publications',
-    keywords: ['publications', 'papers', 'journal', 'peer-reviewed', 'research', 'articles'],
-    snippet: 'Peer-reviewed publications from the DigiSylva team, 2024-2026.'
-  },
-  {
     title: 'Publications - WPsC Tracker (2026)',
-    url: 'team-info.html#publications',
+    url: 'publications.html',
     keywords: ['WPsC Tracker', 'wood products carbon', 'carbon tracking', 'web-based tool', 'Forestry', '2026'],
     snippet: 'WPsC Tracker: an interactive web-based tool for wood products carbon tracking. Forestry: An International Journal of Forest Research, 2026.'
   },
   {
     title: 'Publications - DigiSylva Dataset (2026)',
-    url: 'team-info.html#publications',
+    url: 'publications.html',
     keywords: ['DigiSylva', 'dataset', 'plot-level', 'field inventory', 'airborne laser scanning', 'ALS', 'boreal-temperate ecotone', 'Earth System Science Data', 'ESSD', 'preprint', '2026'],
     snippet: 'DigiSylva: a plot-level dataset of forest attributes integrating field and airborne laser scanning measurements. Earth System Science Data Discussions (preprint), 2026.'
   },
   {
     title: 'Publications - Recreation in Forest Parks (2026)',
-    url: 'team-info.html#publications',
+    url: 'publications.html',
     keywords: ['agent-based modeling', 'recreation', 'recreational service', 'forest parks', 'climate', 'vegetation stressors', 'Trees Forests and People', '2026'],
     snippet: 'A spatial agent-based modeling approach for assessing recreational service delivery in forest parks under climate and vegetation stressors. Trees, Forests and People, 2026.'
   },
   {
     title: 'Publications - Post-fire Biomass Recovery (2026)',
-    url: 'team-info.html#publications',
+    url: 'publications.html',
     keywords: ['fire', 'wildfire', 'post-fire', 'pre-fire forest type', 'aboveground biomass', 'recovery', 'boreal forests', 'Canadian Journal of Forest Research', '2026'],
     snippet: 'Pre-fire forest type as an integrated indicator of long-term post-fire aboveground biomass recovery in boreal forests. Canadian Journal of Forest Research, 2026.'
   },
   {
     title: 'Publications - FIALab (2026)',
-    url: 'team-info.html#publications',
+    url: 'publications.html',
     keywords: ['FIALab', 'FIA', 'forest inventory analysis', 'application', 'mapping', 'modeling', 'Environmental Modelling & Software', '2026'],
     snippet: 'FIALab: an application for analyzing, mapping, and modeling forest attributes from the U.S. Forest Inventory and Analysis database. Environmental Modelling & Software, 2026.'
   },
   {
     title: 'Publications - Climate Refugia for Coastal Spruce-Fir Forests (2026)',
-    url: 'team-info.html#publications',
+    url: 'publications.html',
     keywords: ['climate refugia', 'spruce-fir', 'coastal forests', 'Gulf of Maine', 'Global Ecology and Conservation', '2026'],
     snippet: 'Identifying potential climate refugia for coastal spruce-fir forests along the Gulf of Maine. Global Ecology and Conservation, 2026.'
   },
   {
     title: 'Publications - Carbon Accumulation in Mature Forests (2026)',
-    url: 'team-info.html#publications',
+    url: 'publications.html',
     keywords: ['mature forests', 'carbon accumulation', 'carbon sink', 'satellite observations', 'Nature Ecology & Evolution', '2026'],
     snippet: 'Widespread carbon accumulation in mature forests remains underestimated by satellite observations. Nature Ecology & Evolution, 2026.'
   },
   {
     title: 'Publications - PyFIA (2026)',
-    url: 'team-info.html#publications',
+    url: 'publications.html',
     keywords: ['PyFIA', 'FIA', 'forest inventory analysis', 'Carbon Balance and Management', 'Python', 'open source', '2026'],
     snippet: 'PyFIA: analyzing and visualizing forest attributes using the United States Forest Inventory and Analysis database. Carbon Balance and Management, 2026.'
   },
   {
     title: 'Publications - Warming-driven Shifts in Tree Species (2025)',
-    url: 'team-info.html#publications',
+    url: 'publications.html',
     keywords: ['warming', 'tree species', 'dominant species', 'aboveground biomass', 'northeastern United States', 'Forest Ecology and Management', '2025'],
     snippet: 'Warming-driven shifts in dominant tree species potentially reduce aboveground biomass in northeastern United States forests. Forest Ecology and Management, 2025.'
   },
   {
     title: 'Publications - Tree Species Diversity in Maine (2025)',
-    url: 'team-info.html#publications',
+    url: 'publications.html',
     keywords: ['tree species diversity', 'forest type', 'landowner', 'climate', 'Maine', 'Forest Ecology and Management', '2025'],
     snippet: 'Forest type, landowner practices, and climate shape tree species diversity in Maine, USA. Forest Ecology and Management, 2025.'
-  },
-  {
-    title: 'Publications - Climate Zone Shifts (2024)',
-    url: 'team-info.html#publications',
-    keywords: ['climate zone', 'shifts', 'forest ecosystems', 'northeastern United States', 'maritime Canada', 'Ecological Indicators', '2024'],
-    snippet: 'Influence of climate zone shifts on forest ecosystems in northeastern United States and maritime Canada. Ecological Indicators, 2024.'
-  },
-  {
-    title: 'News and Updates',
-    url: 'team-info.html#news',
-    keywords: ['news', 'updates', 'announcements', 'release', 'launch', 'newsletter', 'PyFIA'],
-    snippet: 'Latest from DigiSylva: new publications, software releases, and platform updates.'
   }
 ];
 
 /* How many entries to list before anything is typed: the main pages */
-const MAIN_PAGES = 9;
+const MAIN_PAGES = 11;
 
 function pagePath(url) {
   return url === 'index.html' ? url : 'pages/' + url;

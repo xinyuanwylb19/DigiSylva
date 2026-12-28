@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Inventory - DigiSylva</title>
+  <title>Forest Inventory - DigiSylva</title>
   <meta name="description" content="Explore the DigiSylva forest inventory plots across Maine: tree measurements, biomass carbon, stem volume, airborne laser scanning metrics, and per-plot tree maps, from the open dataset on Harvard Dataverse." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://digisylva.com/pages/inventory.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DigiSylva" />
-  <meta property="og:title" content="Inventory - DigiSylva" />
+  <meta property="og:title" content="Forest Inventory - DigiSylva" />
   <meta property="og:description" content="Explore the DigiSylva forest inventory plots across Maine: tree measurements, biomass carbon, stem volume, airborne laser scanning metrics, and per-plot tree maps, from the open dataset on Harvard Dataverse." />
   <meta property="og:url" content="https://digisylva.com/pages/inventory.html" />
   <meta property="og:image" content="https://digisylva.com/assets/images/DigiSylva_logo_full.png" />
@@ -155,22 +155,24 @@
   </a>
   <ul class="nav-links">
     <li><a href="../index.html">Home</a></li>
-    <li><a href="explorer.html">Explorer</a></li>
-    <li><a href="inventory.html" class="active" aria-current="page">Inventory</a></li>
-    <li><a href="map.html">Map</a></li>
-    <li><a href="prediction.html">Prediction</a></li>
-    <li><a href="risk.html">Risk</a></li>
+    <li><a href="explorer.html">Forest Explorer</a></li>
+    <li><a href="inventory.html" class="active" aria-current="page">Forest Inventory</a></li>
+    <li><a href="map.html">Forest Map</a></li>
+    <li><a href="prediction.html">Forest Prediction</a></li>
+    <li><a href="risk.html">Forest Risk Monitoring</a></li>
     <li><a href="tool.html">Tool</a></li>
     <li><a href="ai-advisor.html">AI Advisor</a></li>
+    <li><a href="publications.html">Publications</a></li>
+    <li><a href="news.html">News</a></li>
     <li><a href="team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 Search</button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 <span>Search</span></button>
 </nav>
 
 <!-- Page Header -->
 <div class="page-header">
   <div class="page-header-inner">
-    <h1>Inventory</h1>
+    <h1>Forest Inventory</h1>
     <p>Field plots with accurate locations, tree measurements, and airborne laser scanning metrics</p>
   </div>
 </div>
@@ -233,7 +235,7 @@
 <footer>
   <div class="footer-inner">
     <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/08/2026.</span>
+      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</span>
     </div>
   </div>
 </footer>
@@ -243,7 +245,7 @@
 'use strict';
 
 /* ============================================================================
-   DigiSylva Inventory
+   DigiSylva Forest Inventory
    ----------------------------------------------------------------------------
    This page shows the plot table and the tree table of the DigiSylva dataset on
    Harvard Dataverse. A copy of the two tables is stored with the site in
@@ -311,7 +313,6 @@ const SPP_PALETTE = ['#2e7d32', '#1565c0', '#ef6c00', '#6a1b9a', '#c62828', '#00
 const state = {
   manifest: null,        // dataset.json of the stored copy
   live: null,            // the record as Harvard Dataverse lists it now
-  source: {},            // where each table was read from
   plots: [], byId: {},
   years: [], acqs: [], methods: [],
   trees: null,           // plot ID -> its trees, once the tree table is in
@@ -339,7 +340,6 @@ function fmt(v, d) {
   if (v === null || v === undefined || !isFinite(v)) return '-';
   return v.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
 }
-function fmtMB(bytes) { const mb = bytes / 1e6; return fmt(mb, mb >= 10 ? 0 : 1) + ' MB'; }
 function count(n, word) { return fmt(n) + ' ' + word + (n === 1 ? '' : 's'); }
 function stat(values) {
   const v = values.filter(function (x) { return x !== null && isFinite(x); });
@@ -508,24 +508,13 @@ function readTrees(rows) {
   return byPlot;
 }
 
-/* The record as the Dataverse API lists it -> the same shape as dataset.json. */
+/* The record as the Dataverse API lists it -> its tables, in the same shape as in dataset.json. */
 function readRecord(json) {
-  const v = json.data.latestVersion, fields = {};
-  ((v.metadataBlocks && v.metadataBlocks.citation && v.metadataBlocks.citation.fields) || []).forEach(function (f) { fields[f.typeName] = f.value; });
-  const rec = {
-    title: typeof fields.title === 'string' ? fields.title : 'DigiSylva',
-    authors: (Array.isArray(fields.author) ? fields.author : []).map(function (a) { return a.authorName && a.authorName.value; }).filter(Boolean),
-    version: v.versionNumber + '.' + v.versionMinorNumber,
-    released: String(v.releaseTime || '').slice(0, 10),
-    published: String(v.citationDate || v.publicationDate || '').slice(0, 10),
-    license: (v.license && v.license.name) || '',
-    tables: {}, files: []
-  };
-  (v.files || []).forEach(function (entry) {
+  const rec = { tables: {} };
+  (json.data.latestVersion.files || []).forEach(function (entry) {
     const f = entry.dataFile;
     if (!f) return;
     const original = f.originalFileName || f.filename;                   // a table is listed as .tab; this is the file as uploaded
-    rec.files.push({ name: original, bytes: f.originalFileSize || f.filesize });
     Object.keys(DATASET.tables).forEach(function (kind) {
       if (new RegExp('^' + DATASET.tables[kind] + '\\.(csv|tab|tsv)$', 'i').test(original)) {
         rec.tables[kind] = { file: original, id: f.id, md5: f.md5 || '', original: !!f.originalFileName };
@@ -541,23 +530,19 @@ function tableSources(kind) {
   const mine = state.manifest && state.manifest.tables && state.manifest.tables[kind];
   const theirs = state.live && state.live.tables[kind];
   const local = mine && mine.file ? {
-    where: 'site', outdated: false,
     url: DATASET.local + encodeURIComponent(mine.file) + (mine.md5 ? '?v=' + String(mine.md5).slice(0, 8) : '')
   } : null;
   const remote = theirs ? {
-    where: 'dataverse',
     url: DATASET.server + '/api/access/datafile/' + theirs.id + (theirs.original ? '?format=original' : '')
   } : null;
-  if (local && remote && mine.md5 && theirs.md5 && mine.md5 !== theirs.md5) { local.outdated = true; return [remote, local]; }
+  if (local && remote && mine.md5 && theirs.md5 && mine.md5 !== theirs.md5) return [remote, local];
   return [local, remote].filter(Boolean);
 }
 async function loadTable(kind, read) {
   let failure = null;
   for (const src of tableSources(kind)) {
     try {
-      const result = read(parseTable(await getText(src.url, 90000)));
-      state.source[kind] = src;
-      return result;
+      return read(parseTable(await getText(src.url, 90000)));
     } catch (err) { failure = err; }
   }
   throw failure || new Error('The ' + kind + ' table is not available.');
@@ -858,35 +843,12 @@ function speciesBars(counts, limit) {
   return html;
 }
 
-function sourceNote() {
-  const m = state.manifest, live = state.live, kinds = Object.keys(state.source);
-  const fromLive = kinds.filter(function (k) { return state.source[k].where === 'dataverse'; });
-  const stale = kinds.some(function (k) { return state.source[k].where === 'site' && state.source[k].outdated; });
-  if (fromLive.length) {
-    return (fromLive.length === kinds.length ? 'The tables were' : 'The ' + fromLive[0] + ' table was') + ' read directly from Harvard Dataverse' +
-      (live ? ' (version ' + esc(live.version) + ')' : '') + (m ? ', because the copy stored with this site is older (version ' + esc(m.version) + ').' : '.');
-  }
-  if (stale) return 'Harvard Dataverse lists version ' + esc(live.version) + ', but its tables could not be read just now. Shown is the copy stored with this site (version ' + esc(m.version) + ').';
-  if (live) return 'Shown is the copy of the plot and tree tables stored with this site. It matches version ' + esc(live.version) + ' on Harvard Dataverse, checked when this page opened.';
-  return 'Shown is the copy of the plot and tree tables stored with this site (version ' + esc(m.version) + '). Harvard Dataverse could not be reached to check for a newer version.';
-}
-
 function datasetBlock() {
-  const rec = state.live || state.manifest;
-  const year = String(rec.published || rec.released || '').slice(0, 4);
   let html = '<div class="inv-sec-title">Dataset</div>';
-  html += '<div class="inv-text">' + esc((rec.authors || []).join('; ')) + (year ? ', ' + esc(year) : '') + ', "' + esc(rec.title || 'DigiSylva') + '", ' +
-    '<a href="' + DATASET.url + '" target="_blank" rel="noopener">' + DATASET.url + '</a>, Harvard Dataverse, V' + esc(String(rec.version).split('.')[0]) + '.</div>';
-  html += '<div class="inv-note">Version ' + esc(rec.version) + (rec.released ? ', released ' + esc(rec.released) : '') + (rec.license ? '. License: ' + esc(rec.license) : '') + '.';
-  if (state.live && state.live.files.length) {
-    html += ' Files: ' + state.live.files.map(function (f) { return esc(f.name) + ' (' + fmtMB(f.bytes) + ')'; }).join(', ') + '.';
-  }
-  html += '</div>';
   html += '<div class="inv-text">' + esc(PAPER.authors) + ' ' + esc(PAPER.title) + ' <em>' + esc(PAPER.journal) + '</em> ' + esc(PAPER.status) + '. ' +
     '<a href="' + PAPER.url + '" target="_blank" rel="noopener">' + PAPER.url + '</a></div>';
   html += '<div class="ds-actions"><a class="btn btn-sm btn-primary" href="' + DATASET.url + '" target="_blank" rel="noopener">⬇ Get the dataset</a>' +
     '<a class="btn btn-sm btn-dark" href="' + PAPER.url + '" target="_blank" rel="noopener">📄 Read the paper</a></div>';
-  html += '<div class="inv-note">' + sourceNote() + '</div>';
   return html;
 }
 

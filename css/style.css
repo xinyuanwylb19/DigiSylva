@@ -1,6 +1,6 @@
 /* ============================================================
    DigiSylva - shared stylesheet
-   Used by every page except the Explorer, which has its own dark styles.
+   Used by every page except the Forest Explorer, which has its own dark styles.
    Page-only styles live in a <style> block in that page.
    ============================================================ */
 
@@ -99,11 +99,12 @@ p { color: var(--text-mid); }
 }
 .nav-links::-webkit-scrollbar { display: none; }
 
+/* the text and the spacing shrink with the window, so that every tab stays on one line */
 .nav-links a {
   display: block;
-  padding: 0.45rem 0.85rem;
+  padding: 0.45rem clamp(0.35rem, -0.3rem + 1vw, 0.85rem);
   color: rgba(255,255,255,0.82);
-  font-size: 0.875rem;
+  font-size: clamp(0.75rem, 0.2rem + 0.75vw, 0.875rem);
   font-weight: 500;
   border-radius: var(--radius-sm);
   transition: all var(--transition);
@@ -231,7 +232,7 @@ p { color: var(--text-mid); }
   white-space: nowrap;
 }
 
-/* ── Page tabs (Prediction, Risk, Team Info; switched by js/site.js) ── */
+/* ── Page tabs (Forest Prediction, Forest Risk Monitoring; switched by js/site.js) ── */
 .page-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -303,7 +304,7 @@ p { color: var(--text-mid); }
 /* ── Home page: one card per page ── */
 .fn-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));   /* 10 cards: two rows of five */
   gap: 1.35rem;
   margin-top: 2.5rem;
 }
@@ -417,7 +418,7 @@ p { color: var(--text-mid); }
 }
 .form-select:focus, .form-input:focus { border-color: var(--green-bright); }
 
-/* ── Maps, panels and charts (Map, Inventory, Prediction) ── */
+/* ── Maps, panels and charts (Forest Map, Forest Inventory, Forest Prediction) ── */
 #map-container {
   height: calc(100vh - var(--nav-h) - 200px);
   min-height: 480px;
@@ -506,7 +507,9 @@ p { color: var(--text-mid); }
   box-shadow: var(--shadow-sm);
 }
 
-/* ── Publications (Team Info) ── */
+/* ── Publications, News, Team Info ── */
+.info-page { max-width: 1100px; margin: 0 auto; }
+
 .pub-card {
   background: white;
   border: 1px solid var(--border);
@@ -770,17 +773,18 @@ footer {
 ::-webkit-scrollbar-thumb:hover { background: var(--green-bright); }
 
 /* ── Smaller screens: keep the navigation bar on one line ── */
-@media (max-width: 1280px) {
+@media (max-width: 1560px) {
   .navbar { padding: 0 1rem; }
   .nav-brand { margin-right: 1rem; }
   .nav-links { gap: 0.1rem; }
-  .nav-links a { padding: 0.4rem 0.55rem; font-size: 0.8rem; }
   .nav-search-btn { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
 }
-@media (max-width: 1040px) {
-  .nav-links a { padding: 0.35rem 0.45rem; font-size: 0.75rem; }
+@media (max-width: 1270px) {
   .brand-mark { height: 32px; }
-  .digisylva-logo { font-size: 1.1rem; }
+  .nav-brand .digisylva-logo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* the emblem alone; the name stays for screen readers */
+}
+@media (max-width: 1100px) {
+  .nav-search-btn span { display: none; }
 }
 @media (max-width: 600px) {
   .page-tab { padding: 0.6rem 0.75rem; font-size: 0.88rem; }

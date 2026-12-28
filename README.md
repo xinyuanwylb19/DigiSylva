@@ -11,9 +11,9 @@ It is a static site served by GitHub Pages from the `main` branch of this reposi
 | Home | `index.html` | Overview and one card per page |
 | Forest Explorer | `pages/explorer.html` | NAIP aerial imagery and 3DEP LiDAR, to view and download |
 | Forest Inventory | `pages/inventory.html` | Field inventory plots and tree maps (DigiSylva dataset on Harvard Dataverse) |
-| Forest Map | `pages/map.html` | Forest attribute maps, chosen from a menu: annual biomass and stem volume of Maine, 2012-2024 (read live from Zenodo) |
-| Forest Prediction | `pages/prediction.html` | Biomass and canopy forecasts for the Howland Research Forest |
-| Forest Risk Monitoring | `pages/risk.html` | Insect and drought risk in Maine, wildfire risk in Texas (illustrative data) |
+| Forest Map | `pages/map.html` | Forest attribute maps, chosen from a menu: annual biomass and stem volume (read live from Zenodo) |
+| Forest Prediction | `pages/prediction.html` | Biomass and canopy forecasts |
+| Forest Risk Monitoring | `pages/risk.html` | Insect, drought, and wildfire risk (illustrative data) |
 | Tool | `pages/tool.html` | Wood Products Carbon Tracker, PyFIA, FIALab, ForestVoxel |
 | AI Advisor | `pages/ai-advisor.html` | Questions and answers on forest science |
 | Publications | `pages/publications.html` | Papers from the team, by year and topic |
@@ -41,6 +41,7 @@ robots.txt, sitemap.xml  for search engines
 - Every page has the same `<head>` order, navigation bar and footer; the footer carries the "Updated on" date.
 - A page with tabs uses `.page-tabs` / `.page-tab` buttons with `data-tab="name"` and panels with `id="panel-name"`; `js/site.js` switches them and keeps the open tab in the address (`page.html#name`).
 - The sets of maps offered on the Forest Map page are listed in `MAP_SETS`, near the top of the script in `pages/map.html`. To offer another set, add an entry there (name, citation, Zenodo record, years) and put its previews in a folder of their own.
+- The site is not about one place: the data cover a few locations today, and more will be added. Keep place names out of page titles, descriptions, and the home page. Name a place only where it labels data: an entry in the maps menu, a tab, a site name, or a citation.
 - Text files use LF line endings.
 
 ## Helper scripts

@@ -113,7 +113,7 @@
               <div class="msg-avatar">🌲</div>
               <div>
                 <div class="msg-bubble">
-                  Hello! I'm the DigiSylva Forest Advisor - your science-based guide to northeastern forest ecosystems. I can help you with questions about forest carbon, biomass, canopy structure, climate change impacts, and forest management in Maine and the broader Northeast. <br><br>
+                  Hello! I'm the DigiSylva Forest Advisor - your science-based guide to forest ecosystems. I can help you with questions about forest carbon, biomass, canopy structure, climate change impacts, and forest management. <br><br>
                   What would you like to explore today?
                   <div><span class="source-tag">📚 Based on peer-reviewed forest science</span></div>
                 </div>
@@ -123,8 +123,8 @@
 
           <div class="chat-suggestions" id="suggestion-chips">
             <span class="suggestion-chip" onclick="askQuestion(this.textContent)">What is aboveground biomass?</span>
-            <span class="suggestion-chip" onclick="askQuestion(this.textContent)">How does climate affect Maine forests?</span>
-            <span class="suggestion-chip" onclick="askQuestion(this.textContent)">What is the Howland Research Forest?</span>
+            <span class="suggestion-chip" onclick="askQuestion(this.textContent)">How does climate change affect forests?</span>
+            <span class="suggestion-chip" onclick="askQuestion(this.textContent)">How do I interpret an AGB map?</span>
             <span class="suggestion-chip" onclick="askQuestion(this.textContent)">What is a canopy height model (CHM)?</span>
           </div>
 
@@ -154,19 +154,19 @@
               <div class="t-icon">♻️</div>
               <div class="t-title">Carbon Sequestration</div>
             </div>
-            <div class="topic-card" onclick="askQuestion('What forest management practices are used in Maine?')">
+            <div class="topic-card" onclick="askQuestion('What forest management practices are used?')">
               <div class="t-icon">🪓</div>
               <div class="t-title">Forest Management</div>
             </div>
-            <div class="topic-card" onclick="askQuestion('How is climate change impacting northeastern forests?')">
+            <div class="topic-card" onclick="askQuestion('How is climate change impacting forests?')">
               <div class="t-icon">🌡️</div>
               <div class="t-title">Climate Impacts</div>
             </div>
-            <div class="topic-card" onclick="askQuestion('What tree species are dominant in Maine forests?')">
+            <div class="topic-card" onclick="askQuestion('How is canopy height measured?')">
               <div class="t-icon">🌲</div>
-              <div class="t-title">Tree Species</div>
+              <div class="t-title">Canopy Height</div>
             </div>
-            <div class="topic-card" onclick="askQuestion('What is the carbon stock in harvested wood products?')">
+            <div class="topic-card" onclick="askQuestion('What are harvested wood products?')">
               <div class="t-icon">🪵</div>
               <div class="t-title">Wood Products</div>
             </div>
@@ -202,7 +202,7 @@ const KB = {
 
 AGB is typically expressed in **Mg ha⁻¹** (megagrams per hectare, equivalent to tonnes/ha) or kg m⁻².
 
-In DigiSylva, AGB is derived from **airborne LiDAR** (Light Detection and Ranging) point cloud data collected over the Howland Research Forest in Maine. LiDAR metrics such as mean canopy height and canopy cover density are used in statistical models trained against field measurements to generate spatially continuous AGB maps.
+In DigiSylva, AGB is derived from **airborne LiDAR** (Light Detection and Ranging) point cloud data. LiDAR metrics such as mean canopy height and canopy cover density are used in statistical models trained against field measurements to generate spatially continuous AGB maps.
 
 At Howland, mean AGB values range from approximately 0.6 to 14 (relative units), reflecting the mixed-forest landscape with areas of varying density and age.`,
 
@@ -225,7 +225,7 @@ The forest is dominated by **mixed conifers** (red spruce, eastern hemlock, bals
 
 DigiSylva uses the Howland site as its primary demonstration area for multi-temporal LiDAR analysis (2012-2025).`,
 
-  "climate": `**Climate change is significantly impacting forests across the northeastern United States**, including Maine. Key documented and projected impacts include:
+  "climate": `**Climate change is significantly impacting forests across the northeastern United States**. Key documented and projected impacts include:
 
 🌡 **Temperature Rise:** Mean annual temperatures in the Northeast have increased by ~1.3°C since the early 20th century, shifting growing seasons and species ranges poleward and upward.
 
@@ -233,7 +233,7 @@ DigiSylva uses the Howland site as its primary demonstration area for multi-temp
 
 ❄ **Reduced Snow Pack:** Decreased winter snowpack alters soil moisture dynamics, frost patterns, and seedling establishment.
 
-🐛 **Pest and Pathogen Range Expansion:** Milder winters enable range expansion of damaging insects such as the hemlock woolly adelgid and emerald ash borer northward into Maine forests.
+🐛 **Pest and Pathogen Range Expansion:** Milder winters enable range expansion of damaging insects such as the hemlock woolly adelgid and emerald ash borer northward.
 
 🌧 **Altered Precipitation:** Increased precipitation intensity and drought frequency are changing soil moisture regimes critical for tree growth.`,
 
@@ -251,7 +251,7 @@ DigiSylva uses the Howland site as its primary demonstration area for multi-temp
 - **Canopy Cover** - fraction of ground covered by canopy
 - **Leaf Area Index (LAI)**
 
-LiDAR is used extensively by researchers at the University of Maine to map and monitor the Howland Research Forest, providing data that underpins the DigiSylva platform.`,
+LiDAR provides data that underpins the DigiSylva platform.`,
 
   "carbon": `Forests are one of the Earth's most important **carbon sinks**, sequestering CO₂ from the atmosphere through photosynthesis and storing it in wood, roots, and soil organic matter.
 
@@ -262,7 +262,7 @@ LiDAR is used extensively by researchers at the University of Maine to map and m
 - **Litter** (forest floor organic layer)
 - **Soil organic carbon** (largest pool)
 
-**In northeastern U.S. forests:** Maine's forests alone sequester millions of tonnes of CO₂ equivalent per year. Research by Wei et al. (2023) developed carbon accounting tools for harvested wood products, showing that lumber and engineered wood products continue storing carbon for decades.
+Research by Wei et al. (2023) developed carbon accounting tools for harvested wood products, showing that lumber and engineered wood products continue storing carbon for decades.
 
 **Harvested Wood Products (HWP):** When timber is harvested, a portion of the carbon remains stored in wood products (furniture, lumber, paper). The *carbon substitution effect* - replacing fossil-fuel-intensive materials - provides additional climate benefits.`,
 
@@ -278,7 +278,7 @@ LiDAR is used extensively by researchers at the University of Maine to map and m
 
 **Ecological services:** Maine's forests regulate water quality for hundreds of watersheds, provide critical wildlife habitat including for migratory birds, and sequester significant quantities of atmospheric carbon.`,
 
-  "management": `**Forest management** in Maine and the Northeast encompasses a range of silvicultural practices designed to meet ecological, economic, and social objectives.
+  "management": `**Forest management** encompasses a range of silvicultural practices designed to meet ecological, economic, and social objectives.
 
 **Common practices:**
 - **Selection cutting:** Removing individual or small groups of trees to maintain uneven-aged stand structure - common in northern hardwood forests
@@ -288,7 +288,7 @@ LiDAR is used extensively by researchers at the University of Maine to map and m
 
 **Management and carbon:** Research by Zhao et al. (2023) and Wei et al. (2022, 2023) has shown that both active management and long-rotation forestry can play important roles in maximizing carbon storage across the forest-products lifecycle.
 
-**Challenges:** Climate change, invasive species, changing markets (especially for paper), and shifting landowner priorities are reshaping management decisions across the Northeast.`,
+**Challenges:** Climate change, invasive species, changing markets (especially for paper), and shifting landowner priorities are reshaping management decisions.`,
 
   "fia": `The **Forest Inventory and Analysis (FIA)** program, run by the USDA Forest Service, is the nation's comprehensive forest monitoring system.
 
@@ -309,7 +309,7 @@ When trees are harvested, carbon does not immediately return to the atmosphere -
 - **Furniture and millwork** (decades)
 - **Paper and packaging** (months to years, then potentially landfilled)
 
-**Research at UMaine:** Wei et al. (2022) quantified how technological advancements in wood processing (higher lumber recovery, more engineered wood products) have expanded carbon storage in HWP from Maine's forests. A subsequent paper (Wei et al., 2023) developed a life-cycle and product-type-based estimator for carbon stored in wood products.
+**Team research:** Wei et al. (2022) quantified how technological advancements in wood processing (higher lumber recovery, more engineered wood products) have expanded carbon storage in HWP from Maine's forests. A subsequent paper (Wei et al., 2023) developed a life-cycle and product-type-based estimator for carbon stored in wood products.
 
 The HWP carbon pool is now included in national greenhouse gas inventories and forest carbon accounting frameworks under IPCC guidelines.`,
 
@@ -421,7 +421,7 @@ function askQuestion(q) {
 - Exploring the **Forest Map** page to visually investigate the data
 - Contacting our team through the **Team Info** page for expert guidance
 
-Is there anything else I can help you with about forest biomass, canopy height, or northeastern forest ecosystems?`);
+Is there anything else I can help you with about forest biomass, canopy height, or forest ecosystems?`);
     }
   }, 900 + Math.random() * 600);
 }

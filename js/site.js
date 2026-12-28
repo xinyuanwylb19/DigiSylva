@@ -35,13 +35,13 @@ const SEARCH_INDEX = [
     title: 'Forest Inventory - Field Plots',
     url: 'inventory.html',
     keywords: ['inventory', 'forest inventory', 'plots', 'field plots', 'trees', 'snags', 'biomass', 'AGB', 'carbon', 'volume', 'DBH', 'species', 'stem map', 'tree map', 'LiDAR', 'ALS', 'airborne laser scanning', 'dataset', 'Harvard Dataverse', 'Howland', 'Demeritt', 'Penobscot', 'Schoodic', 'Western Maine', 'TPH'],
-    snippet: 'Field inventory plots across Maine from the DigiSylva dataset on Harvard Dataverse: tree measurements, biomass carbon and stem volume by year, airborne laser scanning metrics, and per-plot tree maps.'
+    snippet: 'Field inventory plots from the DigiSylva dataset on Harvard Dataverse: tree measurements, biomass carbon and stem volume by year, airborne laser scanning metrics, and per-plot tree maps.'
   },
   {
     title: 'Forest Map - Forest Attribute Maps',
     url: 'map.html',
     keywords: ['map', 'forest map', 'AGB', 'volume', 'stem volume', 'LiDAR', 'ALS', 'airborne laser scanning', 'Maine', 'aboveground biomass', 'Zenodo', 'GeoTIFF', 'statistics', 'time series', 'layer', 'year', 'download', 'tif'],
-    snippet: 'Annual 15 m maps of forest aboveground biomass (AGB) and stem volume for Maine, 2012-2024, read live from Zenodo, with point and area analysis.'
+    snippet: 'Annual 15 m maps of forest aboveground biomass (AGB) and stem volume, read live from Zenodo, with point and area analysis.'
   },
   {
     title: 'Forest Prediction - Biomass and Canopy Forecasting',
@@ -53,7 +53,7 @@ const SEARCH_INDEX = [
     title: 'Forest Risk Monitoring - Insects, Drought, and Wildfire',
     url: 'risk.html',
     keywords: ['risk', 'forest health', 'insect', 'drought', 'wildfire', 'fire', 'outlook', 'Maine', 'Texas'],
-    snippet: 'Forest risk maps and outlooks: spruce budworm and drought in Maine, and wildfire in Texas (illustrative demonstration data).'
+    snippet: 'Forest risk maps and outlooks for insects, drought, and wildfire (illustrative demonstration data).'
   },
   {
     title: 'Tool - Tools and Software',
@@ -65,7 +65,7 @@ const SEARCH_INDEX = [
     title: 'AI Advisor - Forest Science Chat',
     url: 'ai-advisor.html',
     keywords: ['AI', 'advisor', 'chat', 'question', 'carbon sequestration', 'FIA', 'LiDAR', 'management', 'bot', 'ask'],
-    snippet: 'Ask science-based questions about forest management, carbon, biomass, canopy height, and northeastern forest ecosystems.'
+    snippet: 'Ask science-based questions about forest management, carbon, biomass, canopy height, and forest ecosystems.'
   },
   {
     title: 'Publications',

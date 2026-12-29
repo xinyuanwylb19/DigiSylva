@@ -200,10 +200,8 @@
     <div class="panel ds-info">
       <h3>Dataset</h3>
       <p id="ds-citation"></p>
-      <p><b>Layers:</b> <span id="ds-layers">-</span></p>
       <p><b>Grid:</b> <span id="ds-grid">-</span></p>
       <p><b>Source:</b> <a id="ds-doi" href="https://doi.org/10.5281/zenodo.24757286" target="_blank" rel="noopener">doi:10.5281/zenodo.24757286</a> <span id="ds-license"></span></p>
-      <p class="note">The 15 m values are read directly from the GeoTIFF files of this Zenodo record. Zoomed-out views show 240 m averages of the same files, stored with this site. <span id="ds-traffic"></span></p>
     </div>
 
   </div>
@@ -334,7 +332,7 @@ const Net = (function () {
   const MAX_ACTIVE = 6, WINDOW = 60000, MAX_IN_WINDOW = 110;
   const queue = [], stamps = [];
   let active = 0, pauseUntil = 0, pauseWhy = 'limit', timer = null;
-  const api = { requests: 0, bytes: 0, onWait: null, onActivity: null, get: get };
+  const api = { onWait: null, get: get };
 
   function pause(until, why) {
     if (until > pauseUntil) { pauseUntil = until; pauseWhy = why; }
@@ -361,7 +359,6 @@ const Net = (function () {
   async function run(job) {
     active++;
     stamps.push(Date.now());
-    api.requests++;
     const ctl = new AbortController();
     job.ctl = ctl;
     let retryIn = -1, error = null;
@@ -381,9 +378,7 @@ const Net = (function () {
         throw new Error('Zenodo returned HTTP ' + resp.status + '.');
       } else {
         if (isFinite(remaining) && remaining <= 2 && isFinite(reset)) pause(reset * 1000 + 500, 'limit');
-        const buf = await resp.arrayBuffer();
-        api.bytes += buf.byteLength;
-        job.resolve(buf);
+        job.resolve(await resp.arrayBuffer());
       }
     } catch (err) {
       if (job.signal && job.signal.aborted) error = abortError();
@@ -400,7 +395,6 @@ const Net = (function () {
         queue.unshift(job);
       }
     } else if (error) job.reject(error);
-    if (api.onActivity) api.onActivity();
     pump();
   }
 
@@ -1246,14 +1240,6 @@ function renderStatus() {
   }
 }
 Net.onWait = function (ms, why) { if (ms !== waitMs || why !== waitWhy) { waitMs = ms; waitWhy = why; renderStatus(); } };
-let trafficTimer = null;
-Net.onActivity = function () {
-  if (trafficTimer) return;
-  trafficTimer = setTimeout(function () {
-    trafficTimer = null;
-    $('ds-traffic').textContent = 'Read from Zenodo so far in this visit: ' + fmtMB(Net.bytes) + ' in ' + Net.requests + (Net.requests === 1 ? ' request.' : ' requests.');
-  }, 400);
-};
 
 /* ---------------------------------------------------------------- reading single values */
 let hoverLL = null, hoverRaf = 0, drawing = false, drawTimer = null;
@@ -1952,9 +1938,7 @@ function describeGrid(tiff) {
     const corners = [[tiff.x0, tiff.y0], [tiff.x0 + tiff.width * tiff.px, tiff.y0], [tiff.x0, tiff.y0 - tiff.height * tiff.py], [tiff.x0 + tiff.width * tiff.px, tiff.y0 - tiff.height * tiff.py]];
     rasterBounds = L.latLngBounds(corners.map(function (p) { return utm.inv(p[0], p[1]); }));
   }
-  const crs = (tiff.geoAscii || '').split('|')[0] || ('EPSG:' + tiff.epsg);
-  $('ds-grid').textContent = tiff.px + ' m pixels, ' + crs + (tiff.epsg ? ' (EPSG:' + tiff.epsg + ')' : '') + ', ' +
-    tiff.width.toLocaleString('en-US') + ' x ' + tiff.height.toLocaleString('en-US') + ' pixels';
+  $('ds-grid').textContent = tiff.px + ' m pixels';
 }
 
 function readHash() {
@@ -2086,8 +2070,6 @@ async function init() {
   const doi = (rec && typeof rec.doi === 'string' && /^10\.\d+\/\S+$/.test(rec.doi)) ? rec.doi : ZENODO.doi;
   $('ds-doi').href = 'https://doi.org/' + doi;
   $('ds-doi').textContent = 'doi:' + doi;
-  const nA = Object.keys(catalog.AGB).length, nV = Object.keys(catalog.Vol).length;
-  $('ds-layers').textContent = (nA + nV) + ' GeoTIFFs: ' + nA + ' biomass and ' + nV + ' volume, ' + years[0] + '-' + years[years.length - 1];
 
   ['AGB', 'Vol'].forEach(function (vk) {
     if (!Object.keys(catalog[vk]).length) return;
@@ -2102,7 +2084,7 @@ async function init() {
   });
 
   const h = readHash();
-  state.variable = (h && VARS[h.variable] && Object.keys(catalog[h.variable]).length) ? h.variable : (nA ? 'AGB' : 'Vol');
+  state.variable = (h && VARS[h.variable] && Object.keys(catalog[h.variable]).length) ? h.variable : (Object.keys(catalog.AGB).length ? 'AGB' : 'Vol');
   state.year = (h && years.indexOf(h.year) >= 0) ? h.year : years[years.length - 1];
   applyLayer();
 }

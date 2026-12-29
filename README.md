@@ -8,7 +8,7 @@ It is a static site served by GitHub Pages from the `main` branch of this reposi
 
 | Menu | File | What it shows |
 | --- | --- | --- |
-| Home | `index.html` | Tree cover map, list of the pages, photo, recent papers, and news |
+| Home | `index.html` | Tree cover map, a laser scan of a forest that turns, list of the pages, photo, recent papers, and news |
 | Forest Explorer | `pages/explorer.html` | NAIP aerial imagery and 3DEP LiDAR, to view and download |
 | Forest Inventory | `pages/inventory.html` | Field inventory plots and tree maps (DigiSylva dataset on Harvard Dataverse) |
 | Forest Map | `pages/map.html` | Forest attribute maps, chosen from a menu: annual biomass and stem volume (read live from Zenodo) |
@@ -30,10 +30,12 @@ pages/                   all other pages
 css/style.css            shared styles of all pages; styles that one page needs are in that page
 js/site.js               shared script: site search, page tabs, and the Menu button on phones
 js/chart-style.js        font and colors of all charts
+js/point-cloud.js        draws the turning laser scan on the home page
 assets/fonts/            Source Sans 3, the one font of the site (SIL Open Font License, OFL.txt)
 assets/images/           logos, icons, screenshots, the home page photo, the tree cover map
 assets/data/inventory/   copy of the inventory tables read by the Forest Inventory page
 assets/data/map-previews/ 240 m preview GeoTIFFs read by the Forest Map page
+assets/data/point-cloud/ the laser scan drawn on the home page
 CNAME                    the custom domain (digisylva.com)
 robots.txt, sitemap.xml  for search engines
 ```
@@ -55,6 +57,12 @@ robots.txt, sitemap.xml  for search engines
 ## Tree cover map on the home page
 
 `assets/images/US_tree_cover_1000.webp` and `US_tree_cover_2000.webp` were made from the ESA WorldCover 2021 v200 land cover map (10 m, CC BY 4.0; Zanaga et al., 2022, <https://doi.org/10.5281/zenodo.7254221>): each pixel is the share of its ground covered by trees (class 10), averaged from the overviews inside the WorldCover files. The credit stands in the footer of the home page.
+
+## Laser scan on the home page
+
+`assets/data/point-cloud/forest_50m.bin` holds 105,725 laser returns: a square of 50 m by 50 m around plot PN_002, from the 2023 USGS 3DEP scan (project `ME_MidCentral_1_B23`, public domain, read from the USGS point clouds on Amazon S3, <https://registry.opendata.aws/usgs-lidar/>). The `2023_3DEP` point clouds of the DigiSylva dataset come from the same scan: inside the plot, the number of returns, the maximum height, and the height percentiles agree with the plot table. Returns that USGS marked as noise are left out.
+
+Each return is one 32-bit number (little endian): bits 0-9 east and bits 10-19 north (0-1023 = 0-50 m), bits 20-29 height above the ground (0-1023 = 0-32 m), bit 30 = a return from the ground. To show another forest, replace the file with one in the same format, and the still picture `assets/images/forest_point_cloud.webp` (shown until the scan is read, or if the browser cannot draw it) with its first view.
 
 ## Helper scripts
 

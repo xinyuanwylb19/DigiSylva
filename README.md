@@ -54,6 +54,7 @@ robots.txt, sitemap.xml  for search engines
 - The sets of maps offered on the Forest Map page are listed in `MAP_SETS`, near the top of the script in `pages/map.html`. To offer another set, add an entry there (name, citation, Zenodo record, years) and put its previews in a folder of their own.
 - The site is not about one place: the data cover a few locations today, and more will be added. Keep place names out of page titles, descriptions, and the home page. Name a place only where it labels data: an entry in the maps menu, a tab, a site name, or a citation.
 - After a change in `css/style.css` or `js/site.js`, raise the number in `style.css?v=3` / `site.js?v=5` in all pages; browsers otherwise keep the old file for about ten minutes.
+- Papers have one format everywhere: the title, the authors, and the journal with the DOI; the title and the DOI both open the DOI. To add a paper, put it in `pages/publications.html`, add it to the search list in `js/site.js`, and show the two newest papers under "Recent papers" on the home page.
 - Text files use LF line endings.
 
 ## Tree cover map on the home page

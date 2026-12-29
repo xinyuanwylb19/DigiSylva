@@ -20,18 +20,21 @@
   <link rel="preload" href="assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/style.css?v=2" />
   <style>
-    .hero { background: var(--deep); color: #fff; overflow: hidden; }
-    .hero .wrap { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); align-items: center; padding-bottom: 24px; }
+    /* top strip: the photo, a dark shade over it (stronger behind the text), then the text and the map */
+    .hero { position: relative; background: var(--deep); color: #fff; overflow: hidden; }
+    .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18, 53, 36, .5) 40%, rgba(18, 53, 36, .12) 70%); }
+    .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); row-gap: 8px; align-items: center; padding-top: 26px; padding-bottom: 26px; }
     .hero h1 { color: #fff; font-size: clamp(38px, 3.3vw, 50px); line-height: 1.1; }
-    .hero-text p { font-size: 20px; line-height: 1.45; color: #d3e0d5; margin-top: 20px; }
+    .hero-text p { font-size: 20px; line-height: 1.45; margin-top: 20px; }
     .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 26px; margin-top: 30px; font-size: 18px; font-weight: 600; }
-    .hero-links a { color: #fff; border-bottom: 2px solid #6fae5c; padding-bottom: 2px; }
+    .hero-links a { color: #fff; border-bottom: 2px solid #eef0b4; padding-bottom: 2px; }
     .hero-links a:hover { text-decoration: none; border-bottom-color: #fff; }
     .hero-links a:first-child { background: #eef0b4; color: var(--deep); border: 0; padding: 12px 22px; }
     .hero-links a:first-child:hover { background: #fff; }
-    .hero-map { width: calc(100% + var(--gut)); max-width: none; height: auto; }
-    .hero-key { grid-column: 2; justify-self: end; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; color: #d3e0d5; }
-    .hero-key i { width: 150px; height: 10px; background: linear-gradient(90deg, #1b4530, #2c6b46, #57975a, #a3c873, #eef0b4); }
+    .hero-map { width: 100%; max-width: none; height: auto; }
+    .hero-key { grid-column: 2; justify-self: end; max-width: 100%; display: flex; align-items: center; gap: 10px; padding: 5px 12px 6px; background: var(--deep); font-size: 15px; white-space: nowrap; }
+    .hero-key i { flex: 0 1 150px; width: 150px; height: 12px; border: 1px solid rgba(238, 240, 180, .6); background: linear-gradient(90deg, #1b4530, #2c6b46, #57975a, #a3c873, #eef0b4); }
 
     .find { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: 36px clamp(40px, 4.8vw, 70px); align-items: center; padding-top: 54px; padding-bottom: 44px; }
     /* the moving picture: a still picture, and over it the canvas once the scan is read */
@@ -49,8 +52,6 @@
     .find-list a { font-size: 21px; font-weight: 600; }
     .find-list p { margin-top: 2px; }
 
-    .photo { width: 100%; height: auto; }
-
     .lower { background: var(--ground); padding: 48px 0 54px; }
     .lower .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 40px 80px; }
     .lower h2 { margin-bottom: 16px; }
@@ -66,14 +67,19 @@
       .cloud { width: 100%; max-width: 760px; justify-self: center; }
     }
     @media (max-width: 900px) {
-      .hero .wrap { grid-template-columns: minmax(0, 1fr); padding-top: 34px; gap: 22px; }
-      .hero-map { width: calc(100% + 2 * var(--gut)); margin: 0 calc(-1 * var(--gut)); }
+      .hero-photo { object-position: 50% 50%; }
+      .hero::after { background: linear-gradient(180deg, rgba(18, 53, 36, .67), rgba(18, 53, 36, .65) 36%, rgba(18, 53, 36, .55) 56%, rgba(18, 53, 36, .16) 78%); }
+      .hero .wrap { grid-template-columns: minmax(0, 1fr); padding-top: 34px; row-gap: 22px; }
+      .hero-map { width: calc(100% + 2 * var(--gut) - 12px); margin: 0 calc(6px - var(--gut)); }
       .hero-key { grid-column: 1; justify-self: start; }
       .hero-links a { font-size: 17px; }
       .find { padding-top: 36px; }
       .lower .wrap { grid-template-columns: minmax(0, 1fr); }
     }
-    @media (max-width: 600px) { .find-list { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 600px) {
+      .find-list { grid-template-columns: minmax(0, 1fr); }
+      .hero-key span { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -101,14 +107,18 @@
 <main>
 
 <section class="hero">
+  <picture>
+    <source media="(max-width: 900px)" srcset="assets/images/Acadia_square.jpg" />
+    <img class="hero-photo" src="assets/images/Acadia_2000.jpg" srcset="assets/images/Acadia_2000.jpg 2000w, assets/images/Acadia_2800.jpg 2800w" sizes="(max-width: 1750px) 1750px, 100vw" fetchpriority="high" alt="Forest in fall colors on hills above a lake" />
+  </picture>
   <div class="wrap">
     <div class="hero-text">
       <h1>Forest data, maps, and tools across the United States</h1>
       <p>Aerial images and LiDAR from national programs, with field plots and annual biomass maps for a growing number of locations.</p>
       <div class="hero-links"><a href="pages/map.html">Open the Forest Map</a><a href="pages/inventory.html">Browse the field plots</a></div>
     </div>
-    <img class="hero-map" src="assets/images/US_tree_cover_2000.webp" srcset="assets/images/US_tree_cover_1000.webp 1000w, assets/images/US_tree_cover_2000.webp 2000w" sizes="(max-width: 900px) 100vw, 960px" width="2000" height="1268" alt="Map of tree cover in the contiguous United States" />
-    <div class="hero-key">Tree cover in 2021: 0 <i></i> 100% (ESA WorldCover)</div>
+    <img class="hero-map" src="assets/images/US_tree_cover_1840.webp" srcset="assets/images/US_tree_cover_1200.webp 1200w, assets/images/US_tree_cover_1840.webp 1840w" sizes="(max-width: 900px) 100vw, (max-width: 1440px) calc(100vw - 520px), 920px" width="1840" height="1166" alt="Map of tree cover in the contiguous United States" />
+    <div class="hero-key">Tree cover in 2021: 0 <i></i> 100%<span>(ESA WorldCover)</span></div>
   </div>
 </section>
 
@@ -134,8 +144,6 @@
     </div>
   </div>
 </section>
-
-<img class="photo" src="assets/images/Acadia.jpg" srcset="assets/images/Acadia_1400.jpg 1400w, assets/images/Acadia_2800.jpg 2800w" sizes="100vw" width="4032" height="1515" loading="lazy" alt="Forest in fall colors on hills above a lake" />
 
 <section class="lower">
   <div class="wrap">

@@ -37,7 +37,7 @@ void main() {
 const box = document.getElementById('cloud');
 if (!box || !window.IntersectionObserver || !window.ResizeObserver) return;
 const view = box.querySelector('.cloud-view'), canvas = box.querySelector('canvas'), button = box.querySelector('button');
-let gl = null, at = {}, count = 0, angle = FIRST_ANGLE, last = 0, frame = 0, drag = null, seen = false, asked = false;
+let gl = null, at = {}, count = 0, angle = FIRST_ANGLE, last = 0, frame = 0, drag = null, seen = false;
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function setUp(points) {
@@ -118,11 +118,10 @@ async function load() {
   run();
 }
 
-/* the data are read when the picture comes near the screen */
-new IntersectionObserver(function (list) {
-  seen = list[list.length - 1].isIntersecting;
-  if (seen && !asked) { asked = true; load().catch(function () {}); }
-  run();
+/* the data are read when the picture comes near the screen; it turns only while it can be seen */
+new IntersectionObserver(function (list, near) {
+  if (list[list.length - 1].isIntersecting) { near.disconnect(); load().catch(function () {}); }
 }, { rootMargin: '200px' }).observe(view);
+new IntersectionObserver(function (list) { seen = list[list.length - 1].isIntersecting; run(); }).observe(view);
 
 })();

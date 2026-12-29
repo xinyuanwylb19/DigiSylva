@@ -8,7 +8,7 @@ It is a static site served by GitHub Pages from the `main` branch of this reposi
 
 | Menu | File | What it shows |
 | --- | --- | --- |
-| Home | `index.html` | Tree cover map, a laser scan of a forest that turns, list of the pages, photo, recent papers, and news |
+| Home | `index.html` | Tree cover map on the forest photo, a laser scan of a forest that turns, list of the pages, recent papers, and news |
 | Forest Explorer | `pages/explorer.html` | NAIP aerial imagery and 3DEP LiDAR, to view and download |
 | Forest Inventory | `pages/inventory.html` | Field inventory plots and tree maps (DigiSylva dataset on Harvard Dataverse) |
 | Forest Map | `pages/map.html` | Forest attribute maps, chosen from a menu: annual biomass and stem volume (read live from Zenodo) |
@@ -47,7 +47,7 @@ robots.txt, sitemap.xml  for search engines
 - Plain style: no emojis, no boxes with shadows or round corners, no slogans. Use headings, thin lines, lists, tables, maps, and photos.
 - Colors are the variables at the top of `css/style.css`, and `CHART_COLORS` in `js/chart-style.js` for charts.
 - A page that is mostly a map uses `<body class="map-page">` with `.toolbar`, `.map-layout`, `.sidebar`, and `.map-wrap`.
-- Nothing is written or drawn over the home page photo. `assets/images/Acadia.jpg` is the original; the pages load the smaller copies `Acadia_1400.jpg` and `Acadia_2800.jpg`.
+- The forest photo is the background of the top strip of the home page, behind the title and the tree cover map. `assets/images/Acadia.jpg` is the original; the page loads smaller copies of it: `Acadia_2000.jpg` and `Acadia_2800.jpg`, and `Acadia_square.jpg`, a square cut for phones. The dark shade over the photo (`.hero::after` in `index.html`) keeps the white text easy to read: check the text again after changing the photo.
 - A page with tabs uses `.page-tabs` / `.page-tab` buttons with `data-tab="name"` and panels with `id="panel-name"`; `js/site.js` switches them and keeps the open tab in the address (`page.html#name`).
 - The sets of maps offered on the Forest Map page are listed in `MAP_SETS`, near the top of the script in `pages/map.html`. To offer another set, add an entry there (name, citation, Zenodo record, years) and put its previews in a folder of their own.
 - The site is not about one place: the data cover a few locations today, and more will be added. Keep place names out of page titles, descriptions, and the home page. Name a place only where it labels data: an entry in the maps menu, a tab, a site name, or a citation.
@@ -56,7 +56,7 @@ robots.txt, sitemap.xml  for search engines
 
 ## Tree cover map on the home page
 
-`assets/images/US_tree_cover_1000.webp` and `US_tree_cover_2000.webp` were made from the ESA WorldCover 2021 v200 land cover map (10 m, CC BY 4.0; Zanaga et al., 2022, <https://doi.org/10.5281/zenodo.7254221>): each pixel is the share of its ground covered by trees (class 10), averaged from the overviews inside the WorldCover files. The credit stands in the footer of the home page.
+`assets/images/US_tree_cover_1200.webp` and `US_tree_cover_1840.webp` were made from the ESA WorldCover 2021 v200 land cover map (10 m, CC BY 4.0; Zanaga et al., 2022, <https://doi.org/10.5281/zenodo.7254221>): each pixel is the share of its ground covered by trees (class 10), averaged from the overviews inside the WorldCover files. The pictures are see-through around the country, with a pale border and a soft dark edge, so that the map stands out on the photo. The credit stands in the footer of the home page.
 
 ## Laser scan on the home page
 

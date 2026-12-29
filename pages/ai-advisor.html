@@ -18,7 +18,7 @@
   <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
   <link rel="preload" href="../assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="../css/style.css?v=2" />
+  <link rel="stylesheet" href="../css/style.css?v=3" />
   <style>
     .advisor-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px 80px; align-items: start; }
     .ask-row { display: flex; gap: 8px; }
@@ -32,7 +32,7 @@
     .qa ul, .qa ol { padding-left: 22px; }
     .qa a { text-decoration: underline; }
     .link-list { list-style: none; }
-    .link-list button { width: 100%; text-align: left; padding: 9px 0; background: none; border: 0; border-top: 1px solid var(--line); color: var(--green); font-size: 16px; cursor: pointer; }
+    .link-list button { width: 100%; text-align: left; padding: 9px 0; background: none; border: 0; border-top: 1px solid var(--line); color: var(--link); font-size: 16px; cursor: pointer; }
     .link-list button:hover { text-decoration: underline; }
     aside h2 { font-size: 20px; margin-bottom: 8px; }
     aside .link-list + h2 { margin-top: 28px; }
@@ -118,11 +118,11 @@ const KB = {
 
 AGB is typically expressed in **Mg ha⁻¹** (megagrams per hectare, equivalent to tonnes/ha) or kg m⁻².
 
-In DigiSylva, AGB is derived from **airborne LiDAR** (Light Detection and Ranging) point cloud data. LiDAR metrics such as mean canopy height and canopy cover density are used in statistical models trained against field measurements to generate spatially continuous AGB maps.
+In DigiSylva, AGB is derived from **airborne laser scanning (ALS)** point cloud data. ALS metrics such as mean canopy height and canopy cover density are used in statistical models trained against field measurements to generate spatially continuous AGB maps.
 
 At Howland, mean AGB values range from approximately 0.6 to 14 (relative units), reflecting the mixed-forest landscape with areas of varying density and age.`,
 
-  "canopy height model": `A **Canopy Height Model (CHM)** is a raster data product that represents the maximum height of vegetation above ground for each pixel, typically derived from airborne LiDAR data.
+  "canopy height model": `A **Canopy Height Model (CHM)** is a raster data product that represents the maximum height of vegetation above ground for each pixel, typically derived from airborne laser scanning data.
 
 The CHM is calculated by subtracting the Digital Terrain Model (DTM - bare ground elevation) from the Digital Surface Model (DSM - highest point in each pixel). The result shows tree top heights in **meters above ground**.
 
@@ -319,6 +319,6 @@ document.querySelectorAll('[data-ask]').forEach(b => {
 });
 askQuestion('What is aboveground biomass?');                 // an example, so that the page does not start empty
 </script>
-<script src="../js/site.js?v=2"></script>
+<script src="../js/site.js?v=3"></script>
 </body>
 </html>

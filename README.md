@@ -14,7 +14,7 @@ It is a static site served by GitHub Pages from the `main` branch of this reposi
 | Forest Map | `pages/map.html` | Forest attribute maps, chosen from a menu: annual biomass and stem volume (read live from Zenodo) |
 | Forest Prediction | `pages/prediction.html` | Biomass and canopy forecasts |
 | Forest Risk Monitoring | `pages/risk.html` | Insect, drought, and wildfire risk (illustrative data) |
-| Tool | `pages/tool.html` | Wood Products Carbon Tracker, PyFIA, FIALab, ForestVoxel |
+| Tool | `pages/tool.html` | Cards for the Wood Products Carbon Tracker, PyFIA, and FIALab |
 | AI Advisor | `pages/ai-advisor.html` | Questions and answers on forest science |
 | Publications | `pages/publications.html` | Papers from the team, by year and topic |
 | News | `pages/news.html` | News and the newsletter sign-up |
@@ -44,14 +44,16 @@ robots.txt, sitemap.xml  for search engines
 
 - Every page has the same `<head>` order, navigation bar and footer; the footer carries the "Updated on" date.
 - The whole site, with its charts and maps, uses one font: Source Sans 3. Do not set another font in a page.
-- Plain style: no emojis, no boxes with shadows or round corners, no slogans. Use headings, thin lines, lists, tables, maps, and photos.
+- Plain style: no emojis, no boxes with shadows or round corners, no slogans. Use headings, thin lines, lists, tables, maps, and photos. The cards on the Tool page are the one exception.
+- Links are blue: `--link`, and the lighter `--link-light` on dark green or on the photo. Buttons that look like text (Pause, Close, the topic lists) are blue too; the menu bar and the filled buttons keep their colors.
+- Wording: write "airborne laser scanning (ALS)", not "airborne LiDAR", and give the full name of a tree species, not its four-letter code.
 - Colors are the variables at the top of `css/style.css`, and `CHART_COLORS` in `js/chart-style.js` for charts.
 - A page that is mostly a map uses `<body class="map-page">` with `.toolbar`, `.map-layout`, `.sidebar`, and `.map-wrap`.
 - The forest photo is the background of the top strip of the home page, behind the title and the tree cover map. `assets/images/Acadia.jpg` is the original; the page loads smaller copies of it: `Acadia_2000.jpg` and `Acadia_2800.jpg`, and `Acadia_square.jpg`, a square cut for phones. The dark shade over the photo (`.hero::after` in `index.html`) keeps the white text easy to read: check the text again after changing the photo.
 - A page with tabs uses `.page-tabs` / `.page-tab` buttons with `data-tab="name"` and panels with `id="panel-name"`; `js/site.js` switches them and keeps the open tab in the address (`page.html#name`).
 - The sets of maps offered on the Forest Map page are listed in `MAP_SETS`, near the top of the script in `pages/map.html`. To offer another set, add an entry there (name, citation, Zenodo record, years) and put its previews in a folder of their own.
 - The site is not about one place: the data cover a few locations today, and more will be added. Keep place names out of page titles, descriptions, and the home page. Name a place only where it labels data: an entry in the maps menu, a tab, a site name, or a citation.
-- After a change in `css/style.css` or `js/site.js`, raise the number in `style.css?v=2` / `site.js?v=2` in all pages; browsers otherwise keep the old file for about ten minutes.
+- After a change in `css/style.css` or `js/site.js`, raise the number in `style.css?v=3` / `site.js?v=3` in all pages; browsers otherwise keep the old file for about ten minutes.
 - Text files use LF line endings.
 
 ## Tree cover map on the home page

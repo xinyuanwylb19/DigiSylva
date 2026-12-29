@@ -18,7 +18,7 @@
   <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
   <link rel="preload" href="../assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="../css/style.css?v=2" />
+  <link rel="stylesheet" href="../css/style.css?v=3" />
   <!-- Leaflet + drawing tools -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
@@ -171,10 +171,10 @@
       <h3>Statistics</h3>
       <div class="scope-line" id="stats-scope">Current view</div>
       <table class="data-table" id="stats-mini" style="display:none;">
-        <tr><td>Mean</td><td id="st-mean">-</td></tr>
-        <tr><td>Median</td><td id="st-median">-</td></tr>
-        <tr><td>Standard deviation</td><td id="st-std">-</td></tr>
-        <tr><td>Min - max</td><td id="st-range">-</td></tr>
+        <tr><td>Mean (<span class="st-unit">Mg/ha</span>)</td><td id="st-mean">-</td></tr>
+        <tr><td>Median (<span class="st-unit">Mg/ha</span>)</td><td id="st-median">-</td></tr>
+        <tr><td>Standard deviation (<span class="st-unit">Mg/ha</span>)</td><td id="st-std">-</td></tr>
+        <tr><td>Min - max (<span class="st-unit">Mg/ha</span>)</td><td id="st-range">-</td></tr>
         <tr><td>Mapped area (ha)</td><td id="st-area">-</td></tr>
         <tr><td id="st-total-lbl">Total</td><td id="st-total">-</td></tr>
       </table>
@@ -1602,20 +1602,20 @@ function showStats(layer, tiff, res) {
     return;
   }
   $('stats-mini').style.display = '';
-  $('st-mean').textContent = fmtNum(st.mean, 1);
-  $('st-median').textContent = fmtNum(st.median, 1);
-  $('st-std').textContent = fmtNum(st.std, 1);
-  $('st-range').textContent = st.min === null ? '-' : fmtNum(st.min, 0) + ' - ' + fmtNum(st.max, 0);
+  // the median, the spread, and the range need the pixels: their rows are left out while there are only averages
+  const row = function (id, value) { $(id).textContent = value; $(id).parentNode.hidden = value === '-'; };
+  row('st-mean', fmtNum(st.mean, 1));
+  row('st-median', fmtNum(st.median, 1));
+  row('st-std', fmtNum(st.std, 1));
+  row('st-range', st.min === null ? '-' : fmtNum(st.min, 0) + ' - ' + fmtNum(st.max, 0));
+  document.querySelectorAll('.st-unit').forEach(function (el) { el.textContent = v.unit; });
   $('st-area').textContent = st.area >= 100 ? fmtBig(st.area) : fmtNum(st.area, 1);
   $('st-total').textContent = fmtBig(st.total);
   $('st-total-lbl').textContent = 'Total (' + v.totalUnit + ')';
   // (not for a zoomed-out view: it reaches beyond the maps, so the share would say little)
-  const share = (st.nodata && (area || !res.preview)) ? ' ' + fmtNum(100 * st.nodata / (st.n + st.nodata), 1) + '% of the ' + (area ? 'area' : 'view') + ' has no data.' : '';
+  const share = (st.nodata && (area || !res.preview)) ? fmtNum(100 * st.nodata / (st.n + st.nodata), 1) + '% of the ' + (area ? 'area' : 'view') + ' has no data.' : '';
   const canExact = !!area && !!res.preview && res.newBytes <= AREA_BYTES;       // the pixels of this area can still be read
-  if (res.preview) {
-    statsNote('Values in ' + v.unit + ', from ' + res.preview + ' m averages (preview).' + share + ' Median, spread and range need the ' +
-      tiff.px + ' m pixels' + (!area ? ': zoom in.' : canExact ? '.' : ': draw a smaller area.'));
-  } else statsNote('Values in ' + v.unit + ', from ' + st.n.toLocaleString('en-US') + ' pixels of ' + tiff.px + ' m.' + share);
+  statsNote((res.preview ? '' : 'From ' + st.n.toLocaleString('en-US') + ' pixels of ' + tiff.px + ' m. ') + share);
   $('btn-clip').style.display = res.preview ? 'none' : '';
   $('btn-exact').style.display = canExact ? '' : 'none';
   if (canExact) $('btn-exact').textContent = 'Use ' + tiff.px + ' m pixels (' + fmtMB(res.newBytes) + ')';
@@ -2111,6 +2111,6 @@ document.addEventListener('DOMContentLoaded', init);
 })();
 </script>
 
-<script src="../js/site.js?v=2"></script>
+<script src="../js/site.js?v=3"></script>
 </body>
 </html>

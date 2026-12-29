@@ -75,8 +75,8 @@ const SEARCH_INDEX = [
   {
     title: 'Tool - Tools and Software',
     url: 'tool.html',
-    keywords: ['tool', 'tools', 'software', 'Wood Products Carbon Tracker', 'WPsC', 'PyFIA', 'FIALab', 'ForestVoxel', 'FIA', 'desktop application', 'download', 'Zenodo', 'GitHub', 'carbon', 'LiDAR'],
-    snippet: 'DigiSylva team tools: the Wood Products Carbon Tracker, PyFIA, FIALab, and ForestVoxel.'
+    keywords: ['tool', 'tools', 'software', 'Wood Products Carbon Tracker', 'WPsC', 'PyFIA', 'FIALab', 'FIA', 'desktop application', 'download', 'Zenodo', 'GitHub', 'carbon'],
+    snippet: 'DigiSylva team tools: the Wood Products Carbon Tracker, PyFIA, and FIALab.'
   },
   {
     title: 'AI Advisor - Forest Science Chat',
@@ -167,6 +167,12 @@ const SEARCH_INDEX = [
     url: 'team-info.html',
     keywords: ['funding', 'grants', 'Maine Space Grant Consortium', 'SylvaScan', 'USDA', 'Northeastern States Research Cooperative', 'NSRC', 'NASA', 'Carbon Monitoring System', 'CMS'],
     snippet: 'Grants from the Maine Space Grant Consortium, the USDA Northeastern States Research Cooperative, and the NASA Carbon Monitoring System.'
+  },
+  {
+    title: 'Publications - Annual Biomass and Stem Volume Maps (2026)',
+    url: 'publications.html',
+    keywords: ['airborne laser scanning', 'ALS', 'aboveground biomass', 'AGB', 'stem volume', 'annual maps', 'Maine', 'Scientific Data', '2026'],
+    snippet: 'Annual airborne laser scanning-based forest aboveground biomass and stem volume maps for Maine, USA. Scientific Data, 2026.'
   },
   {
     title: 'Publications - WPsC Tracker (2026)',

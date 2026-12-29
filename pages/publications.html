@@ -18,10 +18,10 @@
   <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
   <link rel="preload" href="../assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="../css/style.css?v=2" />
+  <link rel="stylesheet" href="../css/style.css?v=3" />
   <style>
     .filter-bar { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 26px; }
-    .filter-btn { background: none; border: 0; border-bottom: 3px solid transparent; padding: 4px 0; font-size: 17px; color: var(--green); cursor: pointer; }
+    .filter-btn { background: none; border: 0; border-bottom: 3px solid transparent; padding: 4px 0; font-size: 17px; color: var(--link); cursor: pointer; }
     .filter-btn:hover { border-bottom-color: var(--line); }
     .filter-btn.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--green); }
     .pub-count { color: var(--soft); }
@@ -75,6 +75,11 @@
       <p class="pub-count"></p>
     </div>
     <div>
+      <article class="pub-card" data-tags="forest carbon remote">
+        <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=3ZTWFsgAAAAJ&amp;sortby=pubdate&amp;citation_for_view=3ZTWFsgAAAAJ:ldfaerwXgEUC" target="_blank" rel="noopener">Annual airborne laser scanning-based forest aboveground biomass and stem volume maps for Maine, USA</a></h3>
+        <p>Wei, X., and Hayes, D. J.</p>
+        <p><em>Scientific Data, 1-12</em>. <a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=3ZTWFsgAAAAJ&amp;sortby=pubdate&amp;citation_for_view=3ZTWFsgAAAAJ:ldfaerwXgEUC" target="_blank" rel="noopener">Google Scholar</a></p>
+      </article>
       <article class="pub-card" data-tags="carbon">
         <h3><a href="https://doi.org/10.1093/forestry/cpag086" target="_blank" rel="noopener">WPsC Tracker: an interactive web-based tool for wood products carbon tracking</a></h3>
         <p>Zhao, J., Wei, X., Hayes, D., Daigneault, A., Woodall, C., Poulter, B., and Weiskittel, A.</p>
@@ -171,6 +176,6 @@ document.querySelectorAll('.filter-btn').forEach(function (btn) {
 });
 })();
 </script>
-<script src="../js/site.js?v=2"></script>
+<script src="../js/site.js?v=3"></script>
 </body>
 </html>

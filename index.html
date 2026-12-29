@@ -18,7 +18,7 @@
   <link rel="icon" href="assets/images/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
   <link rel="preload" href="assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/style.css?v=2" />
+  <link rel="stylesheet" href="css/style.css?v=3" />
   <style>
     /* top strip: the photo, a dark shade over it (stronger behind the text), then the text and the map */
     .hero { position: relative; background: var(--deep); color: #fff; overflow: hidden; }
@@ -28,10 +28,10 @@
     .hero h1 { color: #fff; font-size: clamp(38px, 3.3vw, 50px); line-height: 1.1; }
     .hero-text p { font-size: 20px; line-height: 1.45; margin-top: 20px; }
     .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 26px; margin-top: 30px; font-size: 18px; font-weight: 600; }
-    .hero-links a { color: #fff; border-bottom: 2px solid #eef0b4; padding-bottom: 2px; }
-    .hero-links a:hover { text-decoration: none; border-bottom-color: #fff; }
+    .hero-links a { color: var(--link-light); border-bottom: 2px solid; padding-bottom: 2px; }
+    .hero-links a:hover { text-decoration: none; color: #fff; }
     .hero-links a:first-child { background: #eef0b4; color: var(--deep); border: 0; padding: 12px 22px; }
-    .hero-links a:first-child:hover { background: #fff; }
+    .hero-links a:first-child:hover { background: #fff; color: var(--deep); }
     .hero-map { width: 100%; max-width: none; height: auto; }
     .hero-key { grid-column: 2; justify-self: end; max-width: 100%; display: flex; align-items: center; gap: 10px; padding: 5px 12px 6px; background: var(--deep); font-size: 15px; white-space: nowrap; }
     .hero-key i { flex: 0 1 150px; width: 150px; height: 12px; border: 1px solid rgba(238, 240, 180, .6); background: linear-gradient(90deg, #1b4530, #2c6b46, #57975a, #a3c873, #eef0b4); }
@@ -46,7 +46,6 @@
     .cloud figcaption { font-size: 16px; line-height: 1.45; margin-top: 12px; }
     .cloud .close-btn { display: block; font-size: 16px; font-weight: 600; }
     .cloud .close-btn[hidden] { display: none; }
-    .find h2 { margin-bottom: 16px; }
     .find-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
     .find-list div { border-top: 1px solid var(--line); padding: 14px 0 22px; }
     .find-list a { font-size: 21px; font-weight: 600; }
@@ -128,17 +127,16 @@
       <img src="assets/images/forest_point_cloud.webp" width="1200" height="800" loading="lazy" alt="Laser scan of a forest seen from the side: a few tall pines above a dense layer of smaller trees" />
       <canvas title="Drag to turn" aria-hidden="true"></canvas>
     </div>
-    <figcaption>Airborne LiDAR of a forest, 50 m by 50 m. Each dot is a laser return, colored by its height above the ground. From a 2023 USGS 3DEP scan in the <a href="https://doi.org/10.7910/DVN/A3EUOQ" target="_blank" rel="noopener">DigiSylva dataset</a>. <button class="close-btn" type="button" hidden>Pause</button></figcaption>
+    <figcaption>Airborne Laser Scanning (ALS) data of a forest (<a href="https://doi.org/10.7910/DVN/A3EUOQ" target="_blank" rel="noopener">DigiSylva dataset</a>). <button class="close-btn" type="button" hidden>Pause</button></figcaption>
   </figure>
   <div>
-    <h2>What you can find here</h2>
     <div class="find-list">
       <div><a href="pages/explorer.html">Forest Explorer</a><p>Aerial images (NAIP) and LiDAR (3DEP). Draw an area on the map and download the files.</p></div>
       <div><a href="pages/inventory.html">Forest Inventory</a><p>Field plots with tree measurements: species, height, stem diameter, biomass, and volume.</p></div>
       <div><a href="pages/map.html">Forest Map</a><p>Maps of forest attributes at 15&nbsp;m resolution, with a layer for every year. Choose a location from the menu.</p></div>
       <div><a href="pages/prediction.html">Forest Prediction</a><p>Biomass and canopy height in the coming years, under different climate and management scenarios.</p></div>
       <div><a href="pages/risk.html">Forest Risk Monitoring</a><p>Insects, drought, and wildfire, with outlooks for the coming years.</p></div>
-      <div><a href="pages/tool.html">Tool</a><p>WPsC Tracker, PyFIA, FIALab, and ForestVoxel.</p></div>
+      <div><a href="pages/tool.html">Tool</a><p>WPsC Tracker, PyFIA, and FIALab.</p></div>
       <div><a href="pages/ai-advisor.html">AI Advisor</a><p>Questions and answers on forest carbon, biomass, and management.</p></div>
       <div><a href="pages/team-info.html">Team Info</a><p>The people behind DigiSylva, and the grants that fund it.</p></div>
     </div>
@@ -162,10 +160,6 @@
     <div>
       <h2>News</h2>
       <article>
-        <h3><a href="https://doi.org/10.1186/s13021-025-00364-7" target="_blank" rel="noopener">PyFIA Python package released</a></h3>
-        <p>January 31, 2026. An open-source package to analyze and map U.S. Forest Inventory and Analysis data.</p>
-      </article>
-      <article>
         <h3><a href="pages/news.html">DigiSylva is online (beta)</a></h3>
         <p>December 20, 2025. Forest maps, predictions, and tools in one place.</p>
       </article>
@@ -185,6 +179,6 @@
 </footer>
 
 <script src="js/point-cloud.js"></script>
-<script src="js/site.js?v=2"></script>
+<script src="js/site.js?v=3"></script>
 </body>
 </html>

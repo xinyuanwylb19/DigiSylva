@@ -23,7 +23,9 @@
   --font:   'Source Sans 3', Arial, sans-serif;
   --ink:    #1c2620;   /* text */
   --soft:   #55625a;   /* less important text */
-  --green:  #1d6a43;   /* links and buttons */
+  --link:   #0b5cad;   /* links */
+  --link-light: #a3d0ff; /* links on dark green or on the photo */
+  --green:  #1d6a43;   /* buttons, and the line under the open tab of a page */
   --deep:   #123524;   /* menu bar, footer, page titles */
   --lime:   #bcd67a;   /* the open tab in the menu bar */
   --line:   #d9dfd9;   /* thin lines */
@@ -47,7 +49,7 @@ h2 { font-size: 26px; }
 h3 { font-size: 20px; }
 h4 { font-size: 17px; }
 b, strong { font-weight: 600; }
-a { color: var(--green); text-decoration: none; }
+a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; }
 img { max-width: 100%; display: block; }
 :focus-visible { outline: 3px solid #e2a21b; outline-offset: 2px; }
@@ -131,7 +133,8 @@ body.map-page { height: 100vh; height: 100dvh; overflow: hidden; }
   font-size: 15px; line-height: 1.3; cursor: pointer; white-space: nowrap;
 }
 .btn:hover, .btn-toggle:hover { background: var(--pale); text-decoration: none; }
-.btn-primary, .btn-toggle.active { background: var(--green); color: #fff; }
+a.btn { border-color: var(--link); color: var(--link); }               /* a button that opens another page */
+.btn-primary, a.btn-primary, .btn-toggle.active { background: var(--green); border-color: var(--green); color: #fff; }
 .btn-primary:hover, .btn-toggle.active:hover { background: var(--deep); }
 .btn-toggle { padding: 5px 11px; border-color: var(--edge); color: var(--ink); }
 .btn-toggle.active { border-color: var(--green); color: #fff; }
@@ -173,7 +176,7 @@ input[type=range], input[type=checkbox], input[type=radio] { accent-color: var(-
 .leaflet-container { z-index: 0; }                                   /* keeps the map's own layers below the menu bar */
 body .leaflet-container, body .leaflet-container .leaflet-control, body .leaflet-bar a, body .leaflet-popup-content { font-family: var(--font); }
 body .leaflet-container { font-size: 14px; }
-body .leaflet-container a { color: var(--green); }
+body .leaflet-container a { color: var(--link); }
 body .leaflet-bar, body .leaflet-control-layers { border: 1px solid var(--edge); border-radius: 3px; box-shadow: none; }
 body .leaflet-bar a { color: var(--ink); }
 body .leaflet-control-zoom a { font-size: 20px; font-weight: 400; text-indent: 0; }
@@ -188,7 +191,7 @@ body .leaflet-bar .home-view { display: flex; align-items: center; justify-conte
 
 /* ── Windows over the page: site search, tree map, enlarged screenshot ── */
 .overlay { position: fixed; inset: 0; z-index: 3000; background: rgba(12, 28, 19, 0.7); }
-.close-btn { background: none; border: 0; color: var(--green); font-size: 15px; cursor: pointer; padding: 4px 0; }
+.close-btn { background: none; border: 0; color: var(--link); font-size: 15px; cursor: pointer; padding: 4px 0; }
 .close-btn:hover { text-decoration: underline; }
 
 /* site search, built by js/site.js */
@@ -199,7 +202,7 @@ body .leaflet-bar .home-view { display: flex; align-items: center; justify-conte
 .search-results { max-height: min(440px, 60vh); overflow-y: auto; }
 .search-result-item { display: block; padding: 11px 20px; border-bottom: 1px solid var(--line); color: var(--ink); }
 .search-result-item:hover, .search-result-item:focus { background: var(--ground); outline: 0; text-decoration: none; }
-.search-result-title { font-weight: 600; color: var(--green); }
+.search-result-title { font-weight: 600; color: var(--link); }
 .search-result-snippet { font-size: 15px; line-height: 1.4; }
 .search-mark { background: #f3eaa6; color: inherit; }
 .search-no-results { padding: 32px 20px; color: var(--soft); }
@@ -207,7 +210,7 @@ body .leaflet-bar .home-view { display: flex; align-items: center; justify-conte
 
 /* ── Footer ── */
 .site-footer { flex-shrink: 0; background: var(--deep); color: #dfe8e0; padding: 30px 0; font-size: 16px; }
-.site-footer a { color: #fff; }
+.site-footer a { color: var(--link-light); }
 .site-footer b { color: #fff; }
 .foot-cols { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 24px 60px; }
 .map-page .site-footer { padding: 9px 0; font-size: 14px; }

@@ -175,6 +175,12 @@ const SEARCH_INDEX = [
     snippet: 'Annual airborne laser scanning-based forest aboveground biomass and stem volume maps for Maine, USA. Scientific Data, 2026.'
   },
   {
+    title: 'Publications - Geolocation Misalignment and Biomass Models (2026)',
+    url: 'publications.html',
+    keywords: ['geolocation', 'misalignment', 'plot location', 'airborne laser scanning', 'ALS', 'aboveground biomass', 'model calibration', 'mixed forests', 'Forestry', '2026'],
+    snippet: 'Influence of geolocation misalignment on airborne laser scanning-based forest biomass model calibration in structurally complex mixed forests. Forestry: An International Journal of Forest Research, 2026.'
+  },
+  {
     title: 'Publications - WPsC Tracker (2026)',
     url: 'publications.html',
     keywords: ['WPsC Tracker', 'wood products carbon', 'carbon tracking', 'web-based tool', 'Forestry', '2026'],

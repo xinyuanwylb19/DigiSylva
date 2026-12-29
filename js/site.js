@@ -93,7 +93,7 @@ const SEARCH_INDEX = [
   {
     title: 'News - Updates from DigiSylva',
     url: 'news.html',
-    keywords: ['news', 'updates', 'announcements', 'release', 'launch', 'newsletter', 'PyFIA'],
+    keywords: ['news', 'updates', 'announcements', 'release', 'launch', 'newsletter'],
     snippet: 'New publications, software releases, and platform updates.'
   },
   {

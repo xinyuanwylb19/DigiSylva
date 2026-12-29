@@ -53,7 +53,7 @@ robots.txt, sitemap.xml  for search engines
 - A page with tabs uses `.page-tabs` / `.page-tab` buttons with `data-tab="name"` and panels with `id="panel-name"`; `js/site.js` switches them and keeps the open tab in the address (`page.html#name`).
 - The sets of maps offered on the Forest Map page are listed in `MAP_SETS`, near the top of the script in `pages/map.html`. To offer another set, add an entry there (name, citation, Zenodo record, years) and put its previews in a folder of their own.
 - The site is not about one place: the data cover a few locations today, and more will be added. Keep place names out of page titles, descriptions, and the home page. Name a place only where it labels data: an entry in the maps menu, a tab, a site name, or a citation.
-- After a change in `css/style.css` or `js/site.js`, raise the number in `style.css?v=3` / `site.js?v=3` in all pages; browsers otherwise keep the old file for about ten minutes.
+- After a change in `css/style.css` or `js/site.js`, raise the number in `style.css?v=3` / `site.js?v=4` in all pages; browsers otherwise keep the old file for about ten minutes.
 - Text files use LF line endings.
 
 ## Tree cover map on the home page

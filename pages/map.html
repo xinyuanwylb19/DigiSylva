@@ -17,7 +17,8 @@
   <link rel="icon" type="image/png" href="../assets/images/favicon.png" />
   <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
-  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="preload" href="../assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../css/style.css?v=2" />
   <!-- Leaflet + drawing tools -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
@@ -25,132 +26,51 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
   <!-- Chart.js for the histogram and time series -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-
+  <script src="../js/chart-style.js"></script>
   <style>
-    html, body { height: 100%; }
-    body { display: flex; flex-direction: column; padding-top: var(--nav-h); overflow: hidden; }
+    .page-header-inner { align-items: center; }
+    .page-header .form-select, .page-header .form-input { width: auto; }
+    .page-header label { font-size: 15px; font-weight: 600; margin-left: 8px; }
+    .page-header .form-input { margin-left: auto; width: 230px; }
 
-    .map-toolbar {
-      padding: 0.6rem 1.5rem;
-      margin-bottom: 0;
-      background: white;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      flex-wrap: wrap;
-      flex-shrink: 0;
-    }
-    .toolbar-label { font-size: 0.8rem; font-weight: 600; color: var(--text-light); letter-spacing: 0.05em; }
-    .toolbar-sep { width: 1px; height: 24px; background: var(--border); margin: 0 0.35rem; }
-    @media (max-width: 1640px) { .toolbar-sep { display: none; } }                        /* the bar is on two lines here */
-    .tb-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }   /* a label stays with its buttons when the bar wraps */
-    .map-toolbar .form-select, .map-toolbar .form-input { width: auto; padding: 0.4rem 0.7rem; font-size: 0.82rem; }
-    .map-toolbar .btn-toggle:disabled { opacity: 0.45; cursor: not-allowed; }
-    .toolbar-right { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; }
-
-    .map-page-layout {
-      display: grid;
-      grid-template-columns: 330px 1fr;
-      gap: 1.25rem;
-      padding: 1.25rem 1.5rem;
-      max-width: 1600px;
-      margin: 0 auto;
-      width: 100%;
-      flex: 1;
-      min-height: 0;
-    }
-    .sidebar { display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; padding-right: 2px; }
-    .map-wrap { position: relative; min-height: 0; }
-    #map-container {
-      height: 100%;
-      min-height: 480px;
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-md);
-    }
     canvas.fm-raster { image-rendering: pixelated; }
-    .leaflet-bar a.fm-home { font-size: 18px; }
 
-    /* status pill and cursor readout, drawn over the map */
-    .map-status {
-      position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 900;
-      display: none; align-items: center; gap: 0.6rem; width: max-content; max-width: 88%;
-      background: rgba(255,255,255,0.96); border: 1px solid var(--border); border-radius: 100px;
-      padding: 0.4rem 0.95rem; font-size: 0.8rem; color: var(--text-mid); box-shadow: var(--shadow-md);
-    }
-    .map-status.on { display: flex; }
-    .map-status.warn { background: #fff8e1; border-color: #ffe082; color: #795548; }
-    .map-status.err { background: #fdecea; border-color: #f5c6c0; color: #b3261e; }
-    .map-status button {
-      border: none; border-radius: 100px; background: var(--green-mid); color: #fff; cursor: pointer;
-      font-family: 'Inter', sans-serif; font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.75rem; white-space: nowrap;
-    }
-    .map-status button:hover { background: var(--green-dark); }
-    .spin {
-      width: 12px; height: 12px; border: 2px solid var(--green-bright); border-top-color: transparent;
-      border-radius: 50%; animation: fmspin .8s linear infinite; flex-shrink: 0;
-    }
-    @keyframes fmspin { to { transform: rotate(360deg); } }
+    /* the button in the status line, and the value under the pointer */
+    .map-status button { border: 0; border-radius: 3px; background: var(--green); color: #fff; cursor: pointer; font-size: 15px; padding: 4px 12px; white-space: nowrap; }
+    .map-status button:hover { background: var(--deep); }
     .map-readout {
-      position: absolute; left: 10px; bottom: 54px; z-index: 900; display: none; pointer-events: none;
-      background: rgba(27,67,50,0.92); color: #fff; font-size: 0.78rem; padding: 0.3rem 0.65rem; border-radius: 6px;
-      box-shadow: var(--shadow-sm); white-space: nowrap;
+      position: absolute; left: 10px; bottom: 62px; z-index: 900; display: none; pointer-events: none; white-space: nowrap;
+      background: var(--deep); color: #fff; font-size: 14.5px; padding: 4px 10px; border-radius: 3px;
     }
-    .map-readout b { color: var(--green-light); font-weight: 600; }
+    .map-readout span { margin-left: 14px; color: #cfdcd2; }
 
-    /* sidebar pieces */
-    .legend-title { font-size: 0.78rem; color: var(--text-light); margin-bottom: 0.3rem; }
-    .legend-gradient { height: 14px; border-radius: 7px; margin: 0.4rem 0 0.2rem; border: 1px solid rgba(0,0,0,0.08); }
-    .legend-unit { font-size: 0.72rem; color: var(--text-light); margin-top: 0.35rem; }
-    .legend-cover { display: flex; align-items: center; gap: 0.45rem; font-size: 0.72rem; color: var(--text-light); margin-top: 0.5rem; line-height: 1.4; }
-    .cover-swatch { width: 14px; height: 14px; border-radius: 3px; background: rgba(45,106,79,0.28); border: 1px solid rgba(45,106,79,0.45); flex-shrink: 0; }
-    .map-controls .control-group { margin-bottom: 0.8rem; }
-    .map-controls .control-group:last-child { margin-bottom: 0; }
-
-    .stats-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-    .stats-mini-item { background: var(--green-pale); border-radius: 8px; padding: 0.55rem 0.5rem; text-align: center; min-width: 0; }
-    .stats-mini-item .val { font-size: 1.02rem; font-weight: 700; color: var(--green-mid); font-family: 'Playfair Display', serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .stats-mini-item .lbl { font-size: 0.68rem; color: var(--text-light); }
-    .scope-line { font-size: 0.82rem; font-weight: 600; color: var(--green-dark); margin-bottom: 0.6rem; }
-    .panel-note { font-size: 0.76rem; color: var(--text-light); line-height: 1.5; }
-    .panel-note.err { color: #b3261e; }
-    .panel-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.7rem; }
-    .panel-actions .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
-    .btn-soft { background: var(--green-pale); color: var(--green-mid); }
-    .btn-soft:hover { background: var(--green-light); color: var(--green-dark); }
-    .stat-row .value { text-align: right; }
-    .ds-info p { margin-top: 0.4rem; }
-    .ds-info p:first-of-type { margin-top: 0; }
+    /* side panel */
+    .legend-bar { height: 14px; margin: 6px 0 2px; border: 1px solid rgba(0, 0, 0, 0.15); }
+    .legend-labels { display: flex; justify-content: space-between; font-size: 14.5px; }
+    .legend-cover { display: flex; align-items: center; gap: 8px; }
+    .cover-swatch { width: 14px; height: 14px; flex-shrink: 0; background: rgba(45, 106, 79, 0.28); border: 1px solid rgba(45, 106, 79, 0.45); }
+    .legend-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; margin-top: 12px; }
+    .legend-controls label { font-size: 15px; font-weight: 600; display: block; margin-bottom: 4px; }
+    .legend-controls input { width: 100%; margin-top: 9px; }
+    .panel .btn-group { margin-top: 10px; }
+    .scope-line { font-weight: 600; margin-bottom: 4px; }
+    .chart-box { position: relative; margin: 12px 0 6px; }
+    .ds-info p + p { margin-top: 7px; }
 
     @media (max-width: 900px) {
-      body { display: block; overflow: auto; }
-      .map-page-layout { grid-template-columns: minmax(0, 1fr); height: auto; flex: none; }   /* never wider than the screen */
-      .page-header p { white-space: normal; }
-      .map-wrap { height: 62vh; }
-      .sidebar { order: 2; overflow: visible; }
-      .toolbar-right { margin-left: 0; }
-      /* keep the status pill clear of the zoom buttons, with its button on a line of its own */
-      .map-status { left: 54px; right: 10px; transform: none; width: auto; max-width: none; border-radius: 14px; padding: 0.4rem 0.75rem; flex-wrap: wrap; justify-content: center; row-gap: 0.35rem; }
-      .map-status > span:not(.spin) { flex: 1 1 11rem; }
-    }
-    @media (max-width: 480px) {
-      /* on a phone the map runs from edge to edge: wide enough to show the whole country */
-      .map-wrap { margin: 0 -1.5rem; }
-      #map-container { border-radius: 0; border-left: none; border-right: none; }
+      .page-header .form-input { margin-left: 0; width: 100%; }
+      .page-header label { margin-left: 0; }
+      .map-status > span:not(.spin) { flex: 1 1 11rem; }           /* its button gets a line of its own */
     }
   </style>
 </head>
-<body>
+<body class="map-page">
 
-<!-- Navigation -->
-<nav class="navbar">
-  <a class="nav-brand" href="../index.html">
-    <img src="../assets/images/DigiSylva_mark.png" alt="" class="brand-mark" />
-    <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
-  </a>
-  <ul class="nav-links">
+<!-- Menu bar -->
+<nav class="navbar" aria-label="Main menu">
+  <a class="nav-brand" href="../index.html"><img src="../assets/images/DigiSylva_mark_small.png" alt="" width="43" height="40" /><span>DigiSylva</span></a>
+  <button class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  <ul class="nav-links" id="nav-links">
     <li><a href="../index.html">Home</a></li>
     <li><a href="explorer.html">Forest Explorer</a></li>
     <li><a href="inventory.html">Forest Inventory</a></li>
@@ -163,162 +83,135 @@
     <li><a href="news.html">News</a></li>
     <li><a href="team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 <span>Search</span></button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" /><path d="M10.3 10.3 15 15" /></svg><span>Search</span></button>
 </nav>
 
-<!-- Page Header -->
 <div class="page-header">
-  <div class="page-header-inner">
+  <div class="wrap page-header-inner">
     <h1>Forest Map</h1>
     <p>Forest Attribute Maps</p>
+    <label for="set-select">Maps:</label>
+    <select id="set-select" class="form-select" title="Choose a set of forest maps"></select>
+    <input id="place-box" class="form-input" type="text" placeholder="Find a place or lat, lon" autocomplete="off" title="Type a place in the United States or coordinates, then press Enter" />
   </div>
 </div>
 
-<!-- TOOLBAR -->
-<div class="map-toolbar">
-  <span class="toolbar-label">Maps:</span>
-  <select id="set-select" class="form-select" title="Choose a set of forest maps"></select>
-
-  <span class="toolbar-label" style="margin-left:0.4rem;">Data:</span>
-  <select id="var-select" class="form-select" style="min-width:190px;" title="Variable"></select>
-
-  <span class="toolbar-label" style="margin-left:0.4rem;">Year:</span>
-  <button class="btn-toggle" id="year-prev" type="button" title="Previous year">◀</button>
-  <select id="year-select" class="form-select" style="min-width:84px;" title="Year"></select>
-  <button class="btn-toggle" id="year-next" type="button" title="Next year">▶</button>
-
-  <span class="toolbar-sep"></span>
-
+<!-- Tools -->
+<div class="toolbar">
   <div class="tb-group">
-  <span class="toolbar-label">Analyze:</span>
-  <div class="btn-group">
-    <button class="btn-toggle active" type="button" data-tool="inspect" title="Click the map to read the value at a point">📍 Point</button>
-    <button class="btn-toggle" type="button" data-tool="rect" title="Drag a rectangle to get statistics for an area">▭ Rectangle</button>
-    <button class="btn-toggle" type="button" data-tool="poly" title="Click to outline a polygon; click the first point to finish">⬠ Polygon</button>
-    <button class="btn-toggle" type="button" id="btn-clear" title="Remove the selected point and area">✕ Clear</button>
+    <label class="toolbar-label" for="var-select">Data:</label>
+    <select id="var-select" class="form-select" title="Variable"></select>
   </div>
+  <div class="tb-group">
+    <label class="toolbar-label" for="year-select">Year:</label>
+    <button class="btn-toggle" id="year-prev" type="button" title="Previous year" aria-label="Previous year">&lt;</button>
+    <select id="year-select" class="form-select" title="Year"></select>
+    <button class="btn-toggle" id="year-next" type="button" title="Next year" aria-label="Next year">&gt;</button>
   </div>
-
-  <span class="toolbar-sep"></span>
-
-  <input id="place-box" class="form-input" type="text" style="width:190px;" placeholder="Find a place or lat, lon" autocomplete="off" title="Type a place in the United States or coordinates, then press Enter" />
-
+  <div class="tb-group">
+    <span class="toolbar-label">Analyze:</span>
+    <div class="btn-group">
+      <button class="btn-toggle active" type="button" data-tool="inspect" title="Click the map to read the value at a point">Point</button>
+      <button class="btn-toggle" type="button" data-tool="rect" title="Drag a rectangle to get statistics for an area">Rectangle</button>
+      <button class="btn-toggle" type="button" data-tool="poly" title="Click to outline a polygon; click the first point to finish">Polygon</button>
+      <button class="btn-toggle" type="button" id="btn-clear" title="Remove the selected point and area">Clear</button>
+    </div>
+  </div>
   <div class="toolbar-right">
-    <a class="btn btn-sm btn-dark" id="dl-tif" href="https://zenodo.org/records/24757286" target="_blank" rel="noopener" title="Download the full statewide GeoTIFF for this layer from Zenodo">⬇ GeoTIFF</a>
-    <button class="btn btn-sm btn-soft" id="btn-data" type="button" title="Zoom to the area that the maps cover">◎ Zoom to Data</button>
+    <button class="btn" id="btn-data" type="button" title="Zoom to the area that the maps cover">Zoom to Data</button>
+    <a class="btn btn-primary" id="dl-tif" href="https://zenodo.org/records/24757286" target="_blank" rel="noopener" title="Download the full GeoTIFF of this layer from Zenodo">Download GeoTIFF</a>
   </div>
 </div>
 
-<!-- MAP LAYOUT -->
-<div class="map-page-layout">
+<div class="map-layout">
 
-  <!-- SIDEBAR -->
+  <!-- Map (first in the page, so that it comes first on a phone; to the right of the side panel on a wide screen) -->
+  <div class="map-wrap">
+    <div id="map-container"></div>
+    <div class="map-status" id="map-status" role="status"></div>
+    <div class="map-readout" id="map-readout"></div>
+  </div>
+
+  <!-- Side panel -->
   <div class="sidebar">
 
-    <!-- Legend -->
-    <div class="map-controls">
-      <h4>🎨 Legend</h4>
-      <div class="legend-title" id="legend-title">Aboveground biomass</div>
-      <div class="legend-gradient" id="legend-bar"></div>
-      <div class="legend-labels">
-        <span id="leg-min">0</span>
-        <span id="leg-mid">-</span>
-        <span id="leg-max">-</span>
-      </div>
-      <div class="legend-unit" id="leg-unit">Unit: Mg/ha</div>
-      <div class="legend-unit" id="leg-detail">&nbsp;</div>
-      <div class="legend-cover" id="leg-cover" style="display:none;"><span class="cover-swatch"></span><span>Data available here. Zoom in to load the values.</span></div>
-      <div class="control-group" style="margin-top:0.9rem;">
-        <label for="palette-select">Colors</label>
-        <select id="palette-select" class="form-select"></select>
-      </div>
-      <div class="control-group">
-        <label for="opacity">Layer opacity</label>
-        <input type="range" id="opacity" class="opacity-slider" min="20" max="100" value="90" />
+    <div class="panel">
+      <h3>Legend</h3>
+      <div id="legend-title">Aboveground biomass</div>
+      <div class="legend-bar" id="legend-bar"></div>
+      <div class="legend-labels"><span id="leg-min">0</span><span id="leg-mid">-</span><span id="leg-max">-</span></div>
+      <div class="note" id="leg-unit">Unit: Mg/ha</div>
+      <div class="note" id="leg-detail">&nbsp;</div>
+      <div class="note legend-cover" id="leg-cover" style="display:none;"><span class="cover-swatch"></span><span>Data available here. Zoom in to load the values.</span></div>
+      <div class="legend-controls">
+        <div><label for="palette-select">Colors</label><select id="palette-select" class="form-select"></select></div>
+        <div><label for="opacity">Layer opacity</label><input type="range" id="opacity" min="20" max="100" value="90" /></div>
       </div>
     </div>
 
-    <!-- Base map -->
-    <div class="map-controls">
-      <h4>🗂 Base Map</h4>
-      <div class="btn-group" id="base-group">
+    <div class="panel">
+      <h3>Base map</h3>
+      <div class="btn-group" id="base-group" style="margin-top:0;">
         <button class="btn-toggle active" type="button" data-base="streets">Streets</button>
         <button class="btn-toggle" type="button" data-base="satellite">Satellite</button>
         <button class="btn-toggle" type="button" data-base="topo">Topo</button>
       </div>
     </div>
 
-    <!-- Selected point -->
-    <div class="stats-panel" id="point-panel" style="display:none;">
-      <h4>📍 Selected Point</h4>
-      <div class="stat-row"><span class="label">Latitude, longitude</span><span class="value" id="pt-ll">-</span></div>
-      <div class="stat-row"><span class="label" id="pt-utm-label">UTM (E, N)</span><span class="value" id="pt-utm">-</span></div>
-      <div class="stat-row"><span class="label" id="pt-value-label">Value</span><span class="value" id="pt-value">-</span></div>
+    <div class="panel" id="point-panel" style="display:none;">
+      <h3>Selected point</h3>
+      <table class="data-table">
+        <tr><td>Latitude, longitude</td><td id="pt-ll">-</td></tr>
+        <tr><td id="pt-utm-label">UTM (E, N)</td><td id="pt-utm">-</td></tr>
+        <tr><td id="pt-value-label">Value</td><td id="pt-value">-</td></tr>
+      </table>
     </div>
 
-    <!-- Statistics -->
-    <div class="stats-panel">
-      <h4>📊 Statistics</h4>
+    <div class="panel">
+      <h3>Statistics</h3>
       <div class="scope-line" id="stats-scope">Current view</div>
-      <div class="stats-mini" id="stats-mini" style="display:none;">
-        <div class="stats-mini-item"><div class="val" id="st-mean">-</div><div class="lbl">Mean</div></div>
-        <div class="stats-mini-item"><div class="val" id="st-median">-</div><div class="lbl">Median</div></div>
-        <div class="stats-mini-item"><div class="val" id="st-std">-</div><div class="lbl">Std Dev</div></div>
-        <div class="stats-mini-item"><div class="val" id="st-range">-</div><div class="lbl">Min - Max</div></div>
-        <div class="stats-mini-item"><div class="val" id="st-area">-</div><div class="lbl">Mapped area (ha)</div></div>
-        <div class="stats-mini-item"><div class="val" id="st-total">-</div><div class="lbl" id="st-total-lbl">Total</div></div>
-      </div>
-      <div id="hist-wrap" style="display:none;position:relative;height:125px;margin-top:0.75rem;">
-        <canvas id="hist-chart"></canvas>
-      </div>
-      <div class="panel-note" id="stats-note" style="margin-top:0.5rem;">Reading the dataset from Zenodo...</div>
-      <div class="panel-actions" id="area-actions" style="display:none;">
-        <button class="btn btn-sm btn-dark" id="btn-clip" type="button" title="Save the pixels inside the bounding box of the selected area as a small GeoTIFF">⬇ Area as GeoTIFF</button>
-        <button class="btn btn-sm btn-soft" id="btn-exact" type="button" style="display:none;" title="Read the full-resolution pixels of the selected area from Zenodo, for exact statistics">Use 15 m pixels</button>
+      <table class="data-table" id="stats-mini" style="display:none;">
+        <tr><td>Mean</td><td id="st-mean">-</td></tr>
+        <tr><td>Median</td><td id="st-median">-</td></tr>
+        <tr><td>Standard deviation</td><td id="st-std">-</td></tr>
+        <tr><td>Min - max</td><td id="st-range">-</td></tr>
+        <tr><td>Mapped area (ha)</td><td id="st-area">-</td></tr>
+        <tr><td id="st-total-lbl">Total</td><td id="st-total">-</td></tr>
+      </table>
+      <div class="chart-box" id="hist-wrap" style="display:none;height:160px;"><canvas id="hist-chart"></canvas></div>
+      <div class="note" id="stats-note">Reading the dataset from Zenodo...</div>
+      <div class="btn-group" id="area-actions" style="display:none;">
+        <button class="btn" id="btn-clip" type="button" title="Save the pixels inside the bounding box of the selected area as a small GeoTIFF">Area as GeoTIFF</button>
+        <button class="btn" id="btn-exact" type="button" style="display:none;" title="Read the full-resolution pixels of the selected area from Zenodo, for exact statistics">Use 15 m pixels</button>
       </div>
     </div>
 
-    <!-- Time series -->
-    <div class="chart-wrap" style="padding:1.25rem;">
-      <h4 style="font-size:0.9rem;color:var(--green-dark);margin-bottom:0.6rem;letter-spacing:0.05em;">📈 Change Over Time</h4>
-      <div id="series-wrap" style="display:none;position:relative;height:175px;margin-bottom:0.5rem;">
-        <canvas id="series-chart"></canvas>
-      </div>
-      <div class="panel-note" id="series-note">Click the map to select a point, or draw an area, then load its series for every year in the dataset.</div>
-      <div class="panel-actions">
-        <button class="btn btn-sm btn-dark" id="btn-series-point" type="button" disabled title="Read biomass and volume at the selected point for every year">Point series</button>
-        <button class="btn btn-sm btn-dark" id="btn-series-area" type="button" disabled title="Read the selected area for every year of the current variable">Area series</button>
-        <button class="btn btn-sm btn-soft" id="btn-series-csv" type="button" style="display:none;" title="Save the series as a CSV file">⬇ CSV</button>
+    <div class="panel">
+      <h3>Change over time</h3>
+      <div class="chart-box" id="series-wrap" style="display:none;height:220px;"><canvas id="series-chart"></canvas></div>
+      <div class="note" id="series-note">Click the map to select a point, or draw an area, then load its series for every year in the dataset.</div>
+      <div class="btn-group">
+        <button class="btn" id="btn-series-point" type="button" disabled title="Read biomass and volume at the selected point for every year">Point series</button>
+        <button class="btn" id="btn-series-area" type="button" disabled title="Read the selected area for every year of the current variable">Area series</button>
+        <button class="btn" id="btn-series-csv" type="button" style="display:none;" title="Save the series as a CSV file">Save CSV</button>
       </div>
     </div>
 
-    <!-- Dataset -->
-    <div class="map-controls ds-info" style="font-size:0.8rem;color:var(--text-mid);line-height:1.6;">
-      <h4>ℹ Dataset</h4>
+    <div class="panel ds-info">
+      <h3>Dataset</h3>
       <p id="ds-citation"></p>
-      <p><strong>Layers:</strong> <span id="ds-layers">-</span></p>
-      <p><strong>Grid:</strong> <span id="ds-grid">-</span></p>
-      <p><strong>Source:</strong> <a id="ds-doi" href="https://doi.org/10.5281/zenodo.24757286" target="_blank" rel="noopener">doi:10.5281/zenodo.24757286</a> <span id="ds-license"></span></p>
-      <p class="panel-note">The 15 m values are read directly from the GeoTIFF files of this Zenodo record. Zoomed-out views show 240 m averages of the same files, stored with this site. <span id="ds-traffic"></span></p>
+      <p><b>Layers:</b> <span id="ds-layers">-</span></p>
+      <p><b>Grid:</b> <span id="ds-grid">-</span></p>
+      <p><b>Source:</b> <a id="ds-doi" href="https://doi.org/10.5281/zenodo.24757286" target="_blank" rel="noopener">doi:10.5281/zenodo.24757286</a> <span id="ds-license"></span></p>
+      <p class="note">The 15 m values are read directly from the GeoTIFF files of this Zenodo record. Zoomed-out views show 240 m averages of the same files, stored with this site. <span id="ds-traffic"></span></p>
     </div>
 
-  </div><!-- end sidebar -->
-
-  <!-- MAP -->
-  <div class="map-wrap">
-    <div id="map-container"></div>
-    <div class="map-status" id="map-status"></div>
-    <div class="map-readout" id="map-readout"></div>
   </div>
 
-</div><!-- end map-page-layout -->
+</div>
 
-<footer>
-  <div class="footer-inner">
-    <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</span>
-    </div>
-  </div>
+<footer class="site-footer">
+  <div class="wrap">© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</div>
 </footer>
 
 <script>
@@ -378,8 +271,8 @@ const PREVIEW = {
 
 /* The files store integers; value x scale = quantity in `unit`. `max` is the top of the color scale. */
 const VARS = {
-  AGB: { key: 'AGB', label: 'Aboveground biomass (AGB)', short: 'AGB',    unit: 'Mg/ha', totalUnit: 'Mg', scale: 0.1, max: 300, line: '#2d6a4f' },
-  Vol: { key: 'Vol', label: 'Stem volume',               short: 'Volume', unit: 'm³/ha', totalUnit: 'm³', scale: 0.1, max: 600, line: '#c9a84c' }
+  AGB: { key: 'AGB', label: 'Aboveground biomass (AGB)', short: 'AGB',    unit: 'Mg/ha', totalUnit: 'Mg', scale: 0.1, max: 300, line: CHART_COLORS.green },
+  Vol: { key: 'Vol', label: 'Stem volume',               short: 'Volume', unit: 'm³/ha', totalUnit: 'm³', scale: 0.1, max: 600, line: CHART_COLORS.amber }
 };
 
 const PALETTES = {
@@ -995,12 +888,12 @@ function initMap() {
   const Home = L.Control.extend({                   // under the zoom buttons: back to the opening view
     options: { position: 'topleft' },
     onAdd: function () {
-      const bar = L.DomUtil.create('div', 'leaflet-bar'), a = L.DomUtil.create('a', 'fm-home', bar);
+      const bar = L.DomUtil.create('div', 'leaflet-bar'), a = L.DomUtil.create('a', 'home-view', bar);
       a.href = '#';
       a.title = 'Show the whole United States';
       a.setAttribute('role', 'button');
       a.setAttribute('aria-label', a.title);
-      a.textContent = '⌂';
+      a.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 8 8 2.5 14.5 8M3.5 6.8v6.7h9V6.8" /></svg>';
       L.DomEvent.disableClickPropagation(bar);
       L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); goHome(); });
       return bar;
@@ -1326,7 +1219,7 @@ function showDetail() {
     : pv ? previewLevel(pv).cx.toLocaleString('en-US') + ' m averages (preview)' : view.tiff.px + ' m pixels');
 }
 
-/* ---------------------------------------------------------------- status pill */
+/* ---------------------------------------------------------------- status line over the map */
 let statusState = { kind: null }, waitMs = 0, waitWhy = 'limit';
 function setStatus(kind, text, btnLabel, btnFn) {
   statusState = { kind: kind, text: text, btnLabel: btnLabel, btnFn: btnFn };
@@ -1397,7 +1290,10 @@ function updateHover() {
   const b = document.createElement('b');
   b.textContent = v.short + ' ' + layer.year + ': ';
   el.appendChild(b);
-  el.appendChild(document.createTextNode(text + '  ·  ' + hoverLL.lat.toFixed(5) + ', ' + hoverLL.lng.toFixed(5)));
+  el.appendChild(document.createTextNode(text));
+  const at = document.createElement('span');
+  at.textContent = hoverLL.lat.toFixed(5) + ', ' + hoverLL.lng.toFixed(5);
+  el.appendChild(at);
   el.style.display = 'block';
 }
 
@@ -1609,7 +1505,7 @@ function finishStats(res, v) {
 function statsNote(text, isErr) {
   const el = $('stats-note');
   el.textContent = text || '';
-  el.className = 'panel-note' + (isErr ? ' err' : '');
+  el.className = 'note' + (isErr ? ' err' : '');
   el.style.display = text ? '' : 'none';
 }
 function hideStats() {
@@ -1632,7 +1528,7 @@ async function refreshStats() {
   if (area) {
     key = 'area|' + area.id + '|' + layer.id + (exact ? '|exact' : '');
     if (statsJob && statsJob.key === key) return;                 // already being read
-    $('stats-scope').textContent = 'Selected area · ' + label;
+    $('stats-scope').textContent = 'Selected area, ' + label;
     const last = area.last;
     if (last && last.layerId === layer.id) {                      // already read: only make sure it is on screen
       cancelStats();
@@ -1642,7 +1538,7 @@ async function refreshStats() {
     latlngs = area.latlngs;
   } else {
     key = 'view';
-    $('stats-scope').textContent = 'Current view · ' + label;
+    $('stats-scope').textContent = 'Current view, ' + label;
     const mine = !!view && view.layer === layer;
     viewPv = (mine && view.mode === 'preview') ? previewOf(layer) : null;
     if (!viewPv && !(mine && view.complete)) {
@@ -1753,8 +1649,8 @@ function showStats(layer, tiff, res) {
         } }
       },
       scales: {
-        x: { grid: { display: false }, ticks: { font: { size: 9 }, maxTicksLimit: 7, maxRotation: 0 }, title: { display: true, text: axis, font: { size: 9 } } },
-        y: { grid: { color: '#e8f5e9' }, ticks: { font: { size: 9 }, maxTicksLimit: 4, callback: function (val) { return val + '%'; } } }
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 7, maxRotation: 0 }, title: { display: true, text: axis } },
+        y: { ticks: { maxTicksLimit: 4, callback: function (val) { return val + '%'; } } }
       }
     }
   });
@@ -1841,7 +1737,7 @@ let seriesCtl = null, seriesChart = null;
 function seriesNote(text, isErr) {
   const el = $('series-note');
   el.textContent = text || '';
-  el.className = 'panel-note' + (isErr ? ' err' : '');
+  el.className = 'note' + (isErr ? ' err' : '');
   el.style.display = text ? '' : 'none';
 }
 
@@ -1928,25 +1824,22 @@ function drawSeries() {
   if (!s) { $('series-wrap').style.display = 'none'; $('btn-series-csv').style.display = 'none'; return; }
   $('series-wrap').style.display = '';
   $('btn-series-csv').style.display = '';
-  const tick = { font: { size: 9 } };
   let datasets, scales;
   if (s.kind === 'point') {
     datasets = [
-      { label: 'AGB (' + VARS.AGB.unit + ')', data: s.rows.map(function (r) { return r.AGB; }), borderColor: VARS.AGB.line, backgroundColor: 'rgba(45,106,79,0.12)', pointBackgroundColor: VARS.AGB.line, yAxisID: 'y', fill: true },
+      { label: 'AGB (' + VARS.AGB.unit + ')', data: s.rows.map(function (r) { return r.AGB; }), borderColor: VARS.AGB.line, backgroundColor: VARS.AGB.line + '1a', pointBackgroundColor: VARS.AGB.line, yAxisID: 'y', fill: true },
       { label: 'Volume (' + VARS.Vol.unit + ')', data: s.rows.map(function (r) { return r.Vol; }), borderColor: VARS.Vol.line, pointBackgroundColor: VARS.Vol.line, yAxisID: 'y2', fill: false }
     ];
     scales = {
-      x: { ticks: tick, grid: { color: '#eef3ef' } },
-      y: { position: 'left', grace: '10%', ticks: { font: { size: 9 }, color: VARS.AGB.line }, grid: { color: '#eef3ef' } },
-      y2: { position: 'right', grace: '10%', ticks: { font: { size: 9 }, color: '#a8862f' }, grid: { drawOnChartArea: false } }
+      y: { position: 'left', grace: '10%', title: { display: true, text: 'AGB' } },
+      y2: { position: 'right', grace: '10%', title: { display: true, text: 'Volume' }, grid: { drawOnChartArea: false } }
     };
     seriesNote('Point ' + s.point.lat.toFixed(5) + ', ' + s.point.lng.toFixed(5) + ': value of the 15 m pixel in every year.');
   } else {
     const v = VARS[s.variable];
-    datasets = [{ label: 'Mean ' + v.short + ' (' + v.unit + ')', data: s.rows.map(function (r) { return r.n ? r.mean : null; }), borderColor: v.line, backgroundColor: 'rgba(45,106,79,0.12)', pointBackgroundColor: v.line, yAxisID: 'y', fill: true }];
+    datasets = [{ label: 'Mean ' + v.short + ' (' + v.unit + ')', data: s.rows.map(function (r) { return r.n ? r.mean : null; }), borderColor: v.line, backgroundColor: v.line + '1a', pointBackgroundColor: v.line, yAxisID: 'y', fill: true }];
     scales = {
-      x: { ticks: tick, grid: { color: '#eef3ef' } },
-      y: { position: 'left', grace: '10%', ticks: { font: { size: 9 }, color: v.line }, grid: { color: '#eef3ef' } }
+      y: { position: 'left', grace: '10%' }
     };
     const first = s.rows.find(function (r) { return r.n; });
     seriesNote('Selected area' + (first ? ' (' + fmtNum(first.area, 1) + ' ha mapped)' : '') + ': mean ' + v.short + ' in every year' +
@@ -1958,7 +1851,7 @@ function drawSeries() {
     data: { labels: s.rows.map(function (r) { return r.year; }), datasets: datasets },
     options: {
       responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-      plugins: { legend: { position: 'top', labels: { font: { size: 10 }, boxWidth: 12 } } },
+      plugins: { legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'line', pointStyleWidth: 20 } } },
       scales: scales
     }
   });
@@ -2027,7 +1920,7 @@ function updateLegend() {
   const layer = currentLayer(), v = VARS[state.variable];
   const stops = PALETTES[state.palette].stops;
   $('legend-bar').style.background = 'linear-gradient(to right, ' + stops.join(', ') + ')';
-  $('legend-title').textContent = v.label + (layer ? ' · ' + layer.year : '');
+  $('legend-title').textContent = v.label + (layer ? ', ' + layer.year : '');
   $('leg-min').textContent = '0';
   $('leg-mid').textContent = String(v.max / 2);
   $('leg-max').textContent = v.max + '+';
@@ -2035,7 +1928,7 @@ function updateLegend() {
   const a = $('dl-tif');
   if (layer) {
     a.href = layer.download;
-    a.textContent = '⬇ GeoTIFF' + (layer.size ? ' (' + fmtMB(layer.size) + ')' : '');
+    a.textContent = 'Download GeoTIFF' + (layer.size ? ' (' + fmtMB(layer.size) + ')' : '');
     a.title = 'Download ' + layer.name + ' from Zenodo';
   }
 }
@@ -2218,6 +2111,6 @@ document.addEventListener('DOMContentLoaded', init);
 })();
 </script>
 
-<script src="../js/site.js"></script>
+<script src="../js/site.js?v=2"></script>
 </body>
 </html>

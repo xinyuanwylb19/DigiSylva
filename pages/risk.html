@@ -17,115 +17,59 @@
   <link rel="icon" type="image/png" href="../assets/images/favicon.png" />
   <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
-  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="preload" href="../assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../css/style.css?v=2" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="../js/chart-style.js"></script>
   <style>
-    .section { max-width: none; }
-    .demo-note {
-      background: #fff8e1; border: 1px solid #ffe082; color: #795548;
-      border-radius: var(--radius-md); padding: 0.8rem 1.1rem; font-size: 0.82rem; margin-bottom: 1.5rem;
-    }
-    .risk-intro { font-size: 0.98rem; color: var(--text-mid); line-height: 1.75; max-width: 900px; margin-bottom: 1.6rem; }
+    .demo-note { background: #f4f3cf; padding: 8px 14px; margin-bottom: 14px; }
+    .risk-intro { max-width: 900px; margin-bottom: 26px; }
+    .risk-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 40px; margin-bottom: 40px; }
+    .risk-stats > div { border-top: 1px solid var(--line); padding-top: 10px; }
+    .risk-stats .val { font-size: 27px; font-weight: 600; line-height: 1.25; }
 
-    .risk-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.6rem; }
-    .risk-stat { background: white; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.1rem 1.25rem; box-shadow: var(--shadow-sm); }
-    .risk-stat .lbl { font-size: 0.72rem; letter-spacing: 0.05em; color: var(--text-light); }
-    .risk-stat .val { font-size: 1.5rem; font-weight: 700; color: var(--green-dark); font-family: 'Playfair Display', serif; margin-top: 0.15rem; }
-    .risk-stat .val.warn { color: #d84315; }
-    .risk-stat .sub { font-size: 0.75rem; color: var(--text-light); margin-top: 0.1rem; }
+    .risk-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 40px 56px; align-items: start; }
+    .page-panel h2 { font-size: 22px; margin-bottom: 8px; }
+    .page-panel h2 + .note { margin: -6px 0 10px; }
+    .risk-grid section + section { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 18px; }
+    .page-panel ul { padding-left: 20px; }
+    .page-panel li { margin-bottom: 6px; }
+    .actions { border-top: 1px solid var(--line); margin-top: 40px; padding-top: 22px; }
+    .actions ul { max-width: 900px; }
+    .chart-box { position: relative; height: 230px; }
 
-    .card-box { background: white; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.5rem; box-shadow: var(--shadow-sm); }
-    .card-box h3 { color: var(--green-dark); font-family: 'Inter', sans-serif; font-size: 1.05rem; margin: 0 0 0.2rem; }
-    .card-box .csub { font-size: 0.8rem; color: var(--text-light); margin-bottom: 1rem; }
+    /* map, with its panel in the corner */
+    .risk-shell { position: relative; }
+    .risk-map { height: 620px; border: 1px solid var(--line); }
+    .risk-panel { position: absolute; top: 12px; right: 12px; z-index: 500; width: 250px; background: #fff; border: 1px solid var(--edge); border-radius: 3px; padding: 12px 16px; font-size: 15px; }
+    .yr-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .yr-row b { font-size: 22px; margin-left: 4px; }
+    .risk-panel input[type=range] { width: 100%; }
+    .yr-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--soft); margin-bottom: 10px; }
+    .lv-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+    .lv-row .sw { width: 14px; height: 14px; flex-shrink: 0; }
+    .lv-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+    /* a hotspot: a dark diamond, so that it is not taken for a risk level */
+    .risk-hot { display: flex; align-items: center; justify-content: center; }
+    .hot-mark { width: 13px; height: 13px; flex-shrink: 0; background: #1c2620; border: 2px solid #fff; outline: 1px solid #1c2620; transform: rotate(45deg) scale(0.85); }
 
-    .risk-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 1.5rem; align-items: start; margin-bottom: 1.5rem; }
-    .risk-col { display: flex; flex-direction: column; gap: 1.5rem; }
-
-    /* Interactive map */
-    .map-shell { position: relative; }
-    .risk-map { height: 540px; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; z-index: 1; }
-    .leaflet-interactive { transition: fill .35s ease, fill-opacity .35s ease, stroke-opacity .35s ease; }
-    .leaflet-popup-content { font-size: 0.82rem; line-height: 1.5; }
-
-    .map-overlay {
-      position: absolute; z-index: 500;
-      background: rgba(255,255,255,0.93); backdrop-filter: blur(9px);
-      border: 1px solid rgba(0,0,0,0.08); border-radius: 13px; box-shadow: 0 8px 26px rgba(0,0,0,0.16);
-    }
-    .map-panel { top: 12px; right: 12px; width: 234px; padding: 0.9rem 1rem; }
-    .map-panel h5 { margin: 0 0 0.15rem; font-size: 0.82rem; color: var(--green-dark); font-family: 'Inter', sans-serif; }
-    .mp-yearline { display: flex; align-items: baseline; justify-content: space-between; margin-top: 0.35rem; }
-    .mp-year { font-size: 1.35rem; font-weight: 700; font-family: 'Playfair Display', serif; color: var(--green-dark); }
-    .mp-slider { width: 100%; margin: 0.35rem 0 0.2rem; accent-color: var(--green-mid); }
-    .mp-ends { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--text-light); }
-    .mp-play {
-      display: inline-flex; align-items: center; gap: 0.35rem; border: none; cursor: pointer;
-      background: var(--green-mid); color: #fff; font-weight: 600; font-size: 0.78rem;
-      padding: 0.35rem 0.7rem; border-radius: 8px;
-    }
-    .mp-play:hover { background: var(--green-dark); }
-    .mp-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); margin: 0.85rem 0 0.35rem; }
-    .lv-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-    .lv-chip {
-      display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.28rem 0.6rem;
-      border-radius: 100px; border: 1px solid var(--border); font-size: 0.74rem; font-weight: 600;
-      cursor: pointer; user-select: none; color: var(--text-mid); background: #fff;
-    }
-    .lv-chip .sw { width: 11px; height: 11px; border-radius: 3px; }
-    .lv-chip.off { opacity: 0.4; text-decoration: line-through; }
-    .mp-toggle { display: flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; color: var(--text-mid); margin-top: 0.85rem; cursor: pointer; }
-    .mp-toggle input { accent-color: var(--green-mid); }
-
-    .map-legend { left: 12px; bottom: 20px; padding: 0.7rem 0.9rem; }
-    .map-legend .lg-title { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); margin-bottom: 0.35rem; }
-    .lg-row { display: flex; align-items: center; gap: 0.55rem; margin: 0.25rem 0; font-size: 0.8rem; color: var(--text-mid); min-width: 150px; }
-    .lg-row .sw { width: 13px; height: 13px; border-radius: 3px; }
-    .lg-row .lg-count { margin-left: auto; font-weight: 700; color: var(--text-dark); }
-    .lg-row .mk { font-size: 0.95rem; }
-
-    .map-detail { left: 12px; top: 12px; width: 216px; padding: 0.85rem 0.95rem; display: none; }
-    .map-detail .md-name { font-weight: 700; color: var(--green-dark); font-size: 0.95rem; }
-    .map-detail .md-line { font-size: 0.78rem; color: var(--text-mid); margin-top: 0.3rem; }
-    .map-detail .md-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; color: #fff; padding: 0.1rem 0.5rem; border-radius: 100px; margin-top: 0.15rem; }
-    .map-detail .md-close { float: right; cursor: pointer; color: var(--text-light); font-size: 0.9rem; line-height: 1; }
-
-    /* Pulsing hotspot marker */
-    .pulse-wrap { position: relative; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; }
-    .pulse-core { font-size: 16px; line-height: 16px; z-index: 2; filter: drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
-    .pulse-ring { position: absolute; inset: 4px; border-radius: 50%; background: var(--pc); opacity: 0.45; animation: risk-pulse 1.9s ease-out infinite; }
-    @keyframes risk-pulse { 0% { transform: scale(0.55); opacity: 0.55; } 100% { transform: scale(2.2); opacity: 0; } }
-
-    .pred-card { background: linear-gradient(135deg, var(--green-dark), var(--green-mid)); color: #fff; border-radius: var(--radius-md); padding: 1.35rem 1.5rem; box-shadow: var(--shadow-sm); }
-    .pred-card h3 { color: #fff; font-family: 'Inter', sans-serif; font-size: 1.02rem; margin: 0 0 0.2rem; }
-    .pred-card .psub { font-size: 0.78rem; color: rgba(255,255,255,0.72); margin-bottom: 0.85rem; }
-    .pred-card ul { margin: 0; padding-left: 1.1rem; }
-    .pred-card li { font-size: 0.85rem; line-height: 1.7; color: rgba(255,255,255,0.92); }
-
-    .chart-box { position: relative; height: 180px; }
-    .host-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.4rem; }
-    .host-tag { background: var(--green-pale); color: var(--green-mid); font-size: 0.82rem; font-weight: 600; padding: 0.3rem 0.85rem; border-radius: 100px; }
-
-    .risk-list { margin: 0.2rem 0 0 1.1rem; padding: 0; }
-    .risk-list li { font-size: 0.92rem; color: var(--text-mid); line-height: 1.85; }
-
-    @media (max-width: 900px) {
-      .risk-grid { grid-template-columns: 1fr; }
-      .map-panel { width: 200px; }
-      .map-detail { display: none !important; }
+    @media (max-width: 1000px) { .risk-grid { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 760px) {
+      .risk-stats { grid-template-columns: 1fr 1fr; gap: 18px 24px; }
+      .risk-map { height: 62vh; }
+      .risk-panel { position: static; width: auto; border-top: 0; }          /* below the map */
     }
   </style>
 </head>
 <body>
 
-<!-- Navigation -->
-<nav class="navbar">
-  <a class="nav-brand" href="../index.html">
-    <img src="../assets/images/DigiSylva_mark.png" alt="" class="brand-mark" />
-    <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
-  </a>
-  <ul class="nav-links">
+<!-- Menu bar -->
+<nav class="navbar" aria-label="Main menu">
+  <a class="nav-brand" href="../index.html"><img src="../assets/images/DigiSylva_mark_small.png" alt="" width="43" height="40" /><span>DigiSylva</span></a>
+  <button class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  <ul class="nav-links" id="nav-links">
     <li><a href="../index.html">Home</a></li>
     <li><a href="explorer.html">Forest Explorer</a></li>
     <li><a href="inventory.html">Forest Inventory</a></li>
@@ -138,227 +82,192 @@
     <li><a href="news.html">News</a></li>
     <li><a href="team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 <span>Search</span></button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" /><path d="M10.3 10.3 15 15" /></svg><span>Search</span></button>
 </nav>
 
-<div class="page-wrapper">
-  <div class="page-header">
-    <div class="page-header-inner">
-      <h1>Forest Risk Monitoring</h1>
-      <p>Insects, drought, and wildfire</p>
-    </div>
+<div class="page-header">
+  <div class="wrap page-header-inner">
+    <h1>Forest Risk Monitoring</h1>
+    <p>Insects, drought, and wildfire</p>
+  </div>
+</div>
+
+<main class="wrap page-body">
+
+  <p class="demo-note">Illustrative demonstration data</p>
+
+  <div class="page-tabs" role="tablist">
+    <button class="page-tab active" type="button" role="tab" data-tab="insect">Maine Insect</button>
+    <button class="page-tab" type="button" role="tab" data-tab="drought">Maine Drought</button>
+    <button class="page-tab" type="button" role="tab" data-tab="fire">Texas Fire</button>
   </div>
 
-  <div class="section">
+  <!-- ============ Maine Insect ============ -->
+  <div class="page-panel" id="panel-insect" role="tabpanel">
+    <p class="risk-intro">The eastern spruce budworm (<em>Choristoneura fumiferana</em>) is the most damaging defoliating insect of Maine's spruce-fir forests. Move the year slider, or press Play, to see how the projected risk changes by town. Click a town or a red spruce hotspot for details.</p>
 
-    <div class="demo-note">⚠ Illustrative demonstration data</div>
-
-    <div class="page-tabs" role="tablist">
-      <button class="page-tab active" type="button" role="tab" data-tab="insect">Maine Insect</button>
-      <button class="page-tab" type="button" role="tab" data-tab="drought">Maine Drought</button>
-      <button class="page-tab" type="button" role="tab" data-tab="fire">Texas Fire</button>
+    <div class="risk-stats">
+        <div><div>Regional risk</div><div class="val">Moderate-High</div><div class="note">current season</div></div>
+        <div><div>Towns at high risk</div><div class="val" id="insect-highstat">-</div><div class="note">for the selected year</div></div>
+        <div><div>Red spruce hotspots</div><div class="val">5</div><div class="note">priority stands</div></div>
+        <div><div>5-year trend</div><div class="val">Rising</div><div class="note">since 2022</div></div>
     </div>
 
-    <!-- ============ Maine insect ============ -->
-    <div class="page-panel" id="panel-insect" role="tabpanel">
-      <p class="risk-intro">
-        The eastern spruce budworm (<em>Choristoneura fumiferana</em>) is the most damaging defoliating insect of Maine's spruce-fir forests. Drag the <b>year slider</b> or press <b>Play</b> to watch projected risk shift by town, filter risk levels, switch basemaps, and click any town or 🌲 red-spruce hotspot for details.
-      </p>
-
-      <div class="risk-stats">
-        <div class="risk-stat"><div class="lbl">REGIONAL RISK</div><div class="val warn">Moderate-High</div><div class="sub">current season</div></div>
-        <div class="risk-stat"><div class="lbl">TOWNS AT HIGH RISK</div><div class="val" id="insect-highstat">-</div><div class="sub">for selected year</div></div>
-        <div class="risk-stat"><div class="lbl">RED SPRUCE HOTSPOTS</div><div class="val">5</div><div class="sub">priority stands</div></div>
-        <div class="risk-stat"><div class="lbl">5-YEAR TREND</div><div class="val warn">Rising</div><div class="sub">since 2022</div></div>
-      </div>
-
-      <div class="risk-grid">
-        <div class="card-box">
-          <h3>Budworm risk by town</h3>
-          <div class="csub">Interactive risk map. Use the panel to change year, filter levels, and toggle hotspots.</div>
-          <div class="map-shell">
-            <div class="risk-map" id="insect-map"></div>
-            <div class="map-overlay map-panel" id="insect-controls"></div>
-            <div class="map-overlay map-legend" id="insect-legend"></div>
-            <div class="map-overlay map-detail" id="insect-detail"></div>
-          </div>
+    <div class="risk-grid">
+      <section>
+        <h2>Budworm risk by town</h2>
+        <div class="risk-shell">
+          <div class="risk-map" id="insect-map"></div>
+          <div class="risk-panel" id="insect-controls"></div>
         </div>
-
-        <div class="risk-col">
-          <div class="pred-card">
-            <h3>2027-2030 outlook</h3>
-            <div class="psub">Model-based projection (demonstration)</div>
-            <ul>
-              <li>Northern Aroostook towns projected to stay High as the outbreak front advances south.</li>
-              <li>Several central towns expected to reach High risk by 2029 under current trends.</li>
-              <li>Red spruce and balsam fir above ~600 m flagged for top-kill risk and priority sampling.</li>
-              <li>Modeled regional defoliation rising steadily (see projected trend).</li>
-            </ul>
-          </div>
-          <div class="card-box">
-            <h3>Projected defoliation</h3>
-            <div class="csub">Mean defoliation (%), observed then projected.</div>
-            <div class="chart-box"><canvas id="insect-chart"></canvas></div>
-          </div>
-          <div class="card-box">
-            <h3>Host species at risk</h3>
-            <div class="host-tags">
-              <span class="host-tag">Balsam fir</span>
-              <span class="host-tag">Red spruce</span>
-              <span class="host-tag">White spruce</span>
-              <span class="host-tag">Black spruce</span>
-            </div>
-          </div>
-        </div>
+      </section>
+      <div>
+        <section>
+          <h2>Projected defoliation</h2>
+          <p class="note">Mean defoliation (%), observed then projected.</p>
+          <div class="chart-box"><canvas id="insect-chart"></canvas></div>
+        </section>
+        <section>
+          <h2>2027-2030 outlook</h2>
+          <p class="note">Model-based projection (demonstration)</p>
+          <ul>
+          <li>Northern Aroostook towns projected to stay High as the outbreak front advances south.</li>
+          <li>Several central towns expected to reach High risk by 2029 under current trends.</li>
+          <li>Red spruce and balsam fir above ~600 m flagged for top-kill risk and priority sampling.</li>
+          <li>Modeled regional defoliation rising steadily (see projected trend).</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Host species at risk</h2>
+          <p>Balsam fir, red spruce, white spruce, and black spruce.</p>
+        </section>
       </div>
+    </div>
 
-      <div class="card-box">
-        <h3>Outlook and recommended actions</h3>
-        <ul class="risk-list">
+    <section class="actions">
+      <h2>Recommended actions</h2>
+      <ul>
           <li>Continue annual overwintering larval (L2) sampling at high- and moderate-risk towns ahead of the spring feeding period.</li>
           <li>Prioritize repeat LiDAR and canopy-change analysis in fir-dominated stands most vulnerable to top-kill.</li>
           <li>Flag towns with consecutive years of rising defoliation for ground verification.</li>
           <li>Favor thinning that reduces fir dominance and increases diversity to lower outbreak susceptibility.</li>
-        </ul>
+      </ul>
+    </section>
+  </div>
+
+  <!-- ============ Maine Drought ============ -->
+  <div class="page-panel" id="panel-drought" role="tabpanel" hidden>
+    <p class="risk-intro">Drought stresses Maine forests through reduced growth, crown dieback, and greater vulnerability to pests. Move the year slider, or press Play, to see how the projected severity changes by town. Click a town or a drought-stress hotspot for details.</p>
+
+    <div class="risk-stats">
+        <div><div>Regional condition</div><div class="val">Moderate</div><div class="note">current season</div></div>
+        <div><div>Severe-drought towns</div><div class="val" id="drought-highstat">-</div><div class="note">for the selected year</div></div>
+        <div><div>Drought-stress hotspots</div><div class="val">4</div><div class="note">sensitive stands</div></div>
+        <div><div>Seasonal outlook</div><div class="val">Drying</div><div class="note">below-normal rain</div></div>
+    </div>
+
+    <div class="risk-grid">
+      <section>
+        <h2>Drought severity by town</h2>
+        <div class="risk-shell">
+          <div class="risk-map" id="drought-map"></div>
+          <div class="risk-panel" id="drought-controls"></div>
+        </div>
+      </section>
+      <div>
+        <section>
+          <h2>Projected drought index</h2>
+          <p class="note">Drought index (0-5), observed then projected.</p>
+          <div class="chart-box"><canvas id="drought-chart"></canvas></div>
+        </section>
+        <section>
+          <h2>2027-2030 outlook</h2>
+          <p class="note">Model-based projection (demonstration)</p>
+          <ul>
+          <li>Southern and coastal towns projected to stay moderate-severe through late summer.</li>
+          <li>Sandy outwash and shallow-till stands flagged for elevated moisture stress.</li>
+          <li>Below-normal precipitation expected; drought footprint likely to expand northward.</li>
+          <li>Modeled drought index trending upward (see projected trend).</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Most sensitive site types</h2>
+          <p>Sandy outwash, shallow till, ledge / thin soil, and south-facing slopes.</p>
+        </section>
       </div>
     </div>
 
-    <!-- ============ Maine drought ============ -->
-    <div class="page-panel" id="panel-drought" role="tabpanel" hidden>
-      <p class="risk-intro">
-        Drought stresses Maine forests through reduced growth, crown dieback, and greater vulnerability to pests. Drag the <b>year slider</b> or press <b>Play</b> to watch projected severity shift by town, filter levels, switch basemaps, and click any town or 💧 drought-stress hotspot for details.
-      </p>
-
-      <div class="risk-stats">
-        <div class="risk-stat"><div class="lbl">REGIONAL CONDITION</div><div class="val warn">Moderate</div><div class="sub">current season</div></div>
-        <div class="risk-stat"><div class="lbl">SEVERE-DROUGHT TOWNS</div><div class="val" id="drought-highstat">-</div><div class="sub">for selected year</div></div>
-        <div class="risk-stat"><div class="lbl">DROUGHT-STRESS HOTSPOTS</div><div class="val">4</div><div class="sub">sensitive stands</div></div>
-        <div class="risk-stat"><div class="lbl">SEASONAL OUTLOOK</div><div class="val warn">Drying</div><div class="sub">below-normal rain</div></div>
-      </div>
-
-      <div class="risk-grid">
-        <div class="card-box">
-          <h3>Drought severity by town</h3>
-          <div class="csub">Interactive severity map. Use the panel to change year, filter levels, and toggle hotspots.</div>
-          <div class="map-shell">
-            <div class="risk-map" id="drought-map"></div>
-            <div class="map-overlay map-panel" id="drought-controls"></div>
-            <div class="map-overlay map-legend" id="drought-legend"></div>
-            <div class="map-overlay map-detail" id="drought-detail"></div>
-          </div>
-        </div>
-
-        <div class="risk-col">
-          <div class="pred-card">
-            <h3>2027-2030 outlook</h3>
-            <div class="psub">Model-based projection (demonstration)</div>
-            <ul>
-              <li>Southern and coastal towns projected to stay moderate-severe through late summer.</li>
-              <li>Sandy outwash and shallow-till stands flagged for elevated moisture stress.</li>
-              <li>Below-normal precipitation expected; drought footprint likely to expand northward.</li>
-              <li>Modeled drought index trending upward (see projected trend).</li>
-            </ul>
-          </div>
-          <div class="card-box">
-            <h3>Projected drought index</h3>
-            <div class="csub">Drought index (0-5), observed then projected.</div>
-            <div class="chart-box"><canvas id="drought-chart"></canvas></div>
-          </div>
-          <div class="card-box">
-            <h3>Most sensitive site types</h3>
-            <div class="host-tags">
-              <span class="host-tag">Sandy outwash</span>
-              <span class="host-tag">Shallow till</span>
-              <span class="host-tag">Ledge / thin soil</span>
-              <span class="host-tag">South-facing slopes</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-box">
-        <h3>Outlook and recommended actions</h3>
-        <ul class="risk-list">
+    <section class="actions">
+      <h2>Recommended actions</h2>
+      <ul>
           <li>Track soil-moisture and stream-flow anomalies through the growing season at moderate- and severe-drought towns.</li>
           <li>Prioritize repeat LiDAR canopy-change analysis on sandy outwash and shallow-soil stands most prone to dieback.</li>
           <li>Flag regeneration and recently thinned stands, which are most exposed during extended dry spells.</li>
           <li>Where management is planned, retain shade and favor drought-tolerant species mixes on droughty sites.</li>
-        </ul>
+      </ul>
+    </section>
+  </div>
+
+  <!-- ============ Texas Fire ============ -->
+  <div class="page-panel" id="panel-fire" role="tabpanel" hidden>
+    <p class="risk-intro">Wildfire is one of the largest risks to Texas forests and rangelands, from the grasslands of the Panhandle and the juniper and oak of the Hill Country to the pine forests of East Texas. Move the year slider, or press Play, to see how the projected risk changes by place. Click a place or a fire hotspot for details.</p>
+
+    <div class="risk-stats">
+        <div><div>Statewide risk</div><div class="val">High</div><div class="note">current season</div></div>
+        <div><div>Places at high risk</div><div class="val" id="fire-highstat">-</div><div class="note">for the selected year</div></div>
+        <div><div>Fire hotspots</div><div class="val">5</div><div class="note">large-fire and wildland-urban areas</div></div>
+        <div><div>5-year trend</div><div class="val">Rising</div><div class="note">since 2022</div></div>
+    </div>
+
+    <div class="risk-grid">
+      <section>
+        <h2>Wildfire risk by place</h2>
+        <div class="risk-shell">
+          <div class="risk-map" id="fire-map"></div>
+          <div class="risk-panel" id="fire-controls"></div>
+        </div>
+      </section>
+      <div>
+        <section>
+          <h2>Projected fire danger</h2>
+          <p class="note">Days per year with high fire danger, observed then projected.</p>
+          <div class="chart-box"><canvas id="fire-chart"></canvas></div>
+        </section>
+        <section>
+          <h2>2027-2030 outlook</h2>
+          <p class="note">Model-based projection (demonstration)</p>
+          <ul>
+          <li>Panhandle and Rolling Plains grasslands projected to stay High during dry, windy late-winter and spring periods.</li>
+          <li>Several Hill Country and Cross Timbers places expected to reach High risk by 2029 under current trends.</li>
+          <li>East Texas pine forests flagged for elevated risk in drought years.</li>
+          <li>Modeled days of high fire danger rising steadily (see projected trend).</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Most fire-prone fuels</h2>
+          <p>Grassland and rangeland, Ashe juniper brush, mesquite shrubland, and pine plantations.</p>
+        </section>
       </div>
     </div>
 
-    <!-- ============ Texas fire ============ -->
-    <div class="page-panel" id="panel-fire" role="tabpanel" hidden>
-      <p class="risk-intro">
-        Wildfire is one of the largest risks to Texas forests and rangelands, from the grasslands of the Panhandle and the juniper and oak of the Hill Country to the pine forests of East Texas. Drag the <b>year slider</b> or press <b>Play</b> to watch projected risk shift by place, filter risk levels, switch basemaps, and click any place or 🔥 fire hotspot for details.
-      </p>
-
-      <div class="risk-stats">
-        <div class="risk-stat"><div class="lbl">STATEWIDE RISK</div><div class="val warn">High</div><div class="sub">current season</div></div>
-        <div class="risk-stat"><div class="lbl">PLACES AT HIGH RISK</div><div class="val" id="fire-highstat">-</div><div class="sub">for selected year</div></div>
-        <div class="risk-stat"><div class="lbl">FIRE HOTSPOTS</div><div class="val">5</div><div class="sub">large-fire and wildland-urban areas</div></div>
-        <div class="risk-stat"><div class="lbl">5-YEAR TREND</div><div class="val warn">Rising</div><div class="sub">since 2022</div></div>
-      </div>
-
-      <div class="risk-grid">
-        <div class="card-box">
-          <h3>Wildfire risk by place</h3>
-          <div class="csub">Interactive risk map. Use the panel to change year, filter levels, and toggle hotspots.</div>
-          <div class="map-shell">
-            <div class="risk-map" id="fire-map"></div>
-            <div class="map-overlay map-panel" id="fire-controls"></div>
-            <div class="map-overlay map-legend" id="fire-legend"></div>
-            <div class="map-overlay map-detail" id="fire-detail"></div>
-          </div>
-        </div>
-
-        <div class="risk-col">
-          <div class="pred-card">
-            <h3>2027-2030 outlook</h3>
-            <div class="psub">Model-based projection (demonstration)</div>
-            <ul>
-              <li>Panhandle and Rolling Plains grasslands projected to stay High during dry, windy late-winter and spring periods.</li>
-              <li>Several Hill Country and Cross Timbers places expected to reach High risk by 2029 under current trends.</li>
-              <li>East Texas pine forests flagged for elevated risk in drought years.</li>
-              <li>Modeled days of high fire danger rising steadily (see projected trend).</li>
-            </ul>
-          </div>
-          <div class="card-box">
-            <h3>Projected fire danger</h3>
-            <div class="csub">Days per year with high fire danger, observed then projected.</div>
-            <div class="chart-box"><canvas id="fire-chart"></canvas></div>
-          </div>
-          <div class="card-box">
-            <h3>Most fire-prone fuels</h3>
-            <div class="host-tags">
-              <span class="host-tag">Grassland and rangeland</span>
-              <span class="host-tag">Ashe juniper brush</span>
-              <span class="host-tag">Mesquite shrubland</span>
-              <span class="host-tag">Pine plantations</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-box">
-        <h3>Outlook and recommended actions</h3>
-        <ul class="risk-list">
+    <section class="actions">
+      <h2>Recommended actions</h2>
+      <ul>
           <li>Track fire weather (low humidity, strong wind, and dry fuels) through late winter and spring, when Panhandle grass fires spread fastest.</li>
           <li>Prioritize fuel reduction, such as prescribed fire and juniper thinning, around Hill Country and Cross Timbers communities.</li>
           <li>Map fuels and wildland-urban interface growth with repeat LiDAR and aerial imagery to target outreach and home hardening.</li>
           <li>Keep East Texas pine stands on watch in drought years, when fires move more easily into forests.</li>
-        </ul>
-      </div>
-    </div>
-
+      </ul>
+    </section>
   </div>
-</div><!-- page-wrapper -->
 
-<footer>
-  <div class="footer-inner">
-    <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</span>
-    </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-cols">
+    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</div>
+    <div><b>Contact</b><br /><a href="mailto:xinyuan.wei@ag.tamu.edu">xinyuan.wei@ag.tamu.edu</a></div>
+    <div><b>About</b><br /><a href="team-info.html">Team Info</a>, <a href="publications.html">Publications</a>, <a href="news.html">News</a></div>
   </div>
 </footer>
 
@@ -486,20 +395,20 @@ const HAZARDS = {
   insect: {
     places: MAINE_TOWNS, level: 'insect', trend: 'it', cell: [0.09, 0.13],
     word: 'Budworm risk', labels: { 1: 'Low', 2: 'Moderate', 3: 'High' },
-    hotspots: RED_SPRUCE, hotEmoji: '🌲', hotColor: '#1b7a43', hotTitle: 'Red spruce hotspot',
-    chart: { observed: [4, 3, 5, 6, 7, 9, 12, 15, 18], projected: [21, 24, 27, 30], color: '#d84315', projColor: '#b71c1c', yTitle: 'Defoliation (%)' }
+    hotspots: RED_SPRUCE, hotTitle: 'Red spruce hotspot',
+    chart: { observed: [4, 3, 5, 6, 7, 9, 12, 15, 18], projected: [21, 24, 27, 30], yTitle: 'Defoliation (%)' }
   },
   drought: {
     places: MAINE_TOWNS, level: 'drought', trend: 'dt', cell: [0.09, 0.13],
     word: 'Drought severity', labels: { 1: 'Low', 2: 'Moderate', 3: 'Severe' },
-    hotspots: DROUGHT_HOTSPOTS, hotEmoji: '💧', hotColor: '#0277bd', hotTitle: 'Drought-stress hotspot',
-    chart: { observed: [1.2, 2.0, 1.5, 2.4, 2.1, 2.8, 3.0, 3.3, 3.5], projected: [3.7, 3.9, 4.1, 4.3], color: '#e07b39', projColor: '#b34700', yTitle: 'Drought index' }
+    hotspots: DROUGHT_HOTSPOTS, hotTitle: 'Drought-stress hotspot',
+    chart: { observed: [1.2, 2.0, 1.5, 2.4, 2.1, 2.8, 3.0, 3.3, 3.5], projected: [3.7, 3.9, 4.1, 4.3], yTitle: 'Drought index' }
   },
   fire: {
     places: TEXAS_PLACES, level: 'fire', trend: 'ft', cell: [0.2, 0.24],
     word: 'Wildfire risk', labels: { 1: 'Low', 2: 'Moderate', 3: 'High' },
-    hotspots: FIRE_HOTSPOTS, hotEmoji: '🔥', hotColor: '#e65100', hotTitle: 'Fire hotspot',
-    chart: { observed: [41, 38, 47, 44, 62, 55, 58, 66, 71], projected: [74, 78, 82, 86], color: '#e65100', projColor: '#bf360c', yTitle: 'Days per year' }
+    hotspots: FIRE_HOTSPOTS, hotTitle: 'Fire hotspot',
+    chart: { observed: [41, 38, 47, 44, 62, 55, 58, 66, 71], projected: [74, 78, 82, 86], yTitle: 'Days per year' }
   }
 };
 
@@ -530,7 +439,7 @@ function makeHazardMap(name) {
   const hz = HAZARDS[name];
   const ctx = {
     hz: hz, year: YEAR_MIN, levels: { 1: true, 2: true, 3: true }, timer: null,
-    statEl: $(name + '-highstat'), detailEl: $(name + '-detail'), legendEl: $(name + '-legend')
+    statEl: $(name + '-highstat')
   };
 
   const bm = basemaps();
@@ -540,77 +449,56 @@ function makeHazardMap(name) {
   ctx.hotGroup = L.featureGroup().addTo(ctx.map);
 
   hz.hotspots.forEach(function (h) {
-    const icon = L.divIcon({
-      className: 'risk-hot',
-      html: '<div class="pulse-wrap"><span class="pulse-ring" style="--pc:' + hz.hotColor + '"></span><span class="pulse-core">' + hz.hotEmoji + '</span></div>',
-      iconSize: [30, 30], iconAnchor: [15, 15]
-    });
+    const icon = L.divIcon({ className: 'risk-hot', html: '<span class="hot-mark"></span>', iconSize: [24, 24], iconAnchor: [12, 12] });
     L.marker([h.lat, h.lon], { icon: icon })
       .bindPopup('<strong>' + hz.hotTitle + '</strong><br>' + h.name)
       .addTo(ctx.hotGroup);
   });
 
   buildControls(ctx, $(name + '-controls'));
-  buildLegend(ctx);
   render(ctx);
   ctx.map.fitBounds(ctx.placeGroup.getBounds().pad(0.06));
   return ctx;
 }
 
-function chip(ctx, lv) {
-  return '<span class="lv-chip" data-lv="' + lv + '"><span class="sw" style="background:' + RISK_COLORS[lv] + '"></span>' + ctx.hz.labels[lv] + '</span>';
-}
-
+/* The panel of a map: the year, the risk levels (with the number of places at each), and the hotspots */
 function buildControls(ctx, el) {
+  const hz = ctx.hz;
+  const level = function (lv) {
+    return '<label class="lv-row"><input type="checkbox" data-lv="' + lv + '" checked><span class="sw" style="background:' + RISK_COLORS[lv] + '"></span>' + hz.labels[lv] + '<span class="lv-count" data-c="' + lv + '">0</span></label>';
+  };
   el.innerHTML =
-    '<h5>Projection year</h5>' +
-    '<div class="mp-yearline"><span class="mp-year" data-year></span>' +
-    '<button class="mp-play" type="button" data-play>▶ Play</button></div>' +
-    '<input type="range" class="mp-slider" min="' + YEAR_MIN + '" max="' + YEAR_MAX + '" step="1" value="' + ctx.year + '" data-slider aria-label="Projection year">' +
-    '<div class="mp-ends"><span>' + YEAR_MIN + '</span><span>' + YEAR_MAX + '</span></div>' +
-    '<div class="mp-label">Filter risk levels</div>' +
-    '<div class="lv-chips">' + chip(ctx, 3) + chip(ctx, 2) + chip(ctx, 1) + '</div>' +
-    '<label class="mp-toggle"><input type="checkbox" data-hot checked> Show hotspots</label>';
+    '<div class="yr-row"><span>Year <b data-year></b></span><button class="btn" type="button" data-play>Play</button></div>' +
+    '<input type="range" min="' + YEAR_MIN + '" max="' + YEAR_MAX + '" step="1" value="' + ctx.year + '" data-slider aria-label="Projection year">' +
+    '<div class="yr-ends"><span>' + YEAR_MIN + '</span><span>' + YEAR_MAX + '</span></div>' +
+    '<b>' + hz.word + '</b>' + level(3) + level(2) + level(1) +
+    '<label class="lv-row"><input type="checkbox" data-hot checked><span class="hot-mark"></span>' + hz.hotTitle + 's<span class="lv-count">' + hz.hotspots.length + '</span></label>';
 
+  ctx.panelEl = el;
   ctx.yearEl = el.querySelector('[data-year]');
   ctx.slider = el.querySelector('[data-slider]');
   ctx.playBtn = el.querySelector('[data-play]');
 
   ctx.slider.addEventListener('input', function () { ctx.year = parseInt(this.value, 10); render(ctx); });
   ctx.playBtn.addEventListener('click', function () { togglePlay(ctx); });
-  el.querySelectorAll('.lv-chip').forEach(function (c) {
-    c.addEventListener('click', function () {
-      const lv = parseInt(this.getAttribute('data-lv'), 10);
-      ctx.levels[lv] = !ctx.levels[lv];
-      this.classList.toggle('off', !ctx.levels[lv]);
-      render(ctx);
-    });
+  el.querySelectorAll('[data-lv]').forEach(function (c) {
+    c.addEventListener('change', function () { ctx.levels[this.getAttribute('data-lv')] = this.checked; render(ctx); });
   });
   el.querySelector('[data-hot]').addEventListener('change', function () {
     if (this.checked) ctx.hotGroup.addTo(ctx.map); else ctx.map.removeLayer(ctx.hotGroup);
   });
 }
 
-function buildLegend(ctx) {
-  const hz = ctx.hz;
-  const row = function (lv) {
-    return '<div class="lg-row"><span class="sw" style="background:' + RISK_COLORS[lv] + '"></span>' + hz.labels[lv] + '<span class="lg-count" data-c="' + lv + '">0</span></div>';
-  };
-  ctx.legendEl.innerHTML =
-    '<div class="lg-title">' + hz.word + '</div>' + row(3) + row(2) + row(1) +
-    '<div class="lg-row"><span class="mk">' + hz.hotEmoji + '</span>' + hz.hotTitle + '<span class="lg-count">' + hz.hotspots.length + '</span></div>';
-}
-
 function stopPlay(ctx) {
   if (!ctx.timer) return;
   clearInterval(ctx.timer);
   ctx.timer = null;
-  ctx.playBtn.textContent = '▶ Play';
+  ctx.playBtn.textContent = 'Play';
 }
 
 function togglePlay(ctx) {
   if (ctx.timer) { stopPlay(ctx); return; }
-  ctx.playBtn.textContent = '⏸ Pause';
+  ctx.playBtn.textContent = 'Pause';
   if (ctx.year >= YEAR_MAX) ctx.year = YEAR_MIN;
   ctx.timer = setInterval(function () {
     ctx.year = ctx.year >= YEAR_MAX ? YEAR_MIN : ctx.year + 1;
@@ -634,30 +522,22 @@ function render(ctx) {
     box.bindTooltip(p.name + ': ' + hz.labels[lv], { sticky: true, direction: 'top' });
     box.on('mouseover', function () { this.setStyle({ weight: 3, fillOpacity: 0.85 }); this.bringToFront(); });
     box.on('mouseout', function () { this.setStyle({ weight: 1, fillOpacity: 0.6 }); });
-    box.on('click', function () { showDetail(ctx, p, lv); });
+    box.bindPopup(placeDetail(ctx, p, lv));
     ctx.placeGroup.addLayer(box);
   });
 
   ctx.yearEl.textContent = ctx.year;
   for (let k = 1; k <= 3; k++) {
-    const c = ctx.legendEl.querySelector('[data-c="' + k + '"]');
-    if (c) c.textContent = counts[k];
+    ctx.panelEl.querySelector('[data-c="' + k + '"]').textContent = counts[k];
   }
   if (ctx.statEl) ctx.statEl.textContent = counts[3] + ' / ' + hz.places.length;
 }
 
-function showDetail(ctx, p, lv) {
+/* What a click on a place shows */
+function placeDetail(ctx, p, lv) {
   const hz = ctx.hz;
-  const trendText = p[hz.trend] ? 'Rising: projected to intensify through ' + YEAR_MAX + '.' : 'Stable over the projection window.';
-  ctx.detailEl.style.display = 'block';
-  ctx.detailEl.innerHTML =
-    '<span class="md-close" data-x>✕</span>' +
-    '<div class="md-name">' + p.name + '</div>' +
-    '<span class="md-badge" style="background:' + RISK_COLORS[lv] + '">' + hz.labels[lv] + ' in ' + ctx.year + '</span>' +
-    '<div class="md-line"><b>' + hz.word + ':</b> ' + hz.labels[lv] + '</div>' +
-    '<div class="md-line"><b>Baseline (' + YEAR_MIN + '):</b> ' + hz.labels[p[hz.level]] + '</div>' +
-    '<div class="md-line">' + trendText + '</div>';
-  ctx.detailEl.querySelector('[data-x]').addEventListener('click', function () { ctx.detailEl.style.display = 'none'; });
+  return '<b>' + p.name + '</b><br>' + hz.word + ' in ' + ctx.year + ': ' + hz.labels[lv] + '<br>Baseline (' + YEAR_MIN + '): ' + hz.labels[p[hz.level]] + '<br>' +
+    (p[hz.trend] ? 'Rising: projected to intensify through ' + YEAR_MAX + '.' : 'Stable over the projection window.');
 }
 
 /* ================= Trend chart: observed, then projected ================= */
@@ -671,17 +551,14 @@ function trendChart(canvasId, c) {
     data: {
       labels: OBSERVED_YEARS.concat(PROJECTED_YEARS),
       datasets: [
-        { label: 'Observed', data: observed, borderColor: c.color, backgroundColor: c.color + '20', borderWidth: 2.5, pointRadius: 3, pointBackgroundColor: c.color, tension: 0.3, fill: true, spanGaps: false },
-        { label: 'Projected', data: projected, borderColor: c.projColor, borderWidth: 2, borderDash: [6, 4], pointRadius: 3, pointBackgroundColor: c.projColor, tension: 0.3, fill: false, spanGaps: true }
+        { label: 'Observed', data: observed, borderColor: CHART_COLORS.green, backgroundColor: CHART_COLORS.green + '1a', borderWidth: 2, pointRadius: 3, pointBackgroundColor: CHART_COLORS.green, tension: 0.3, fill: true, spanGaps: false },
+        { label: 'Projected', data: projected, borderColor: CHART_COLORS.amber, borderWidth: 2, borderDash: [6, 4], pointRadius: 3, pointBackgroundColor: CHART_COLORS.amber, tension: 0.3, fill: false, spanGaps: true }
       ]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { position: 'top', labels: { font: { size: 10 }, boxWidth: 14 } } },
-      scales: {
-        x: { grid: { color: '#eef3ef' }, ticks: { font: { size: 10 } } },
-        y: { beginAtZero: true, grid: { color: '#eef3ef' }, ticks: { font: { size: 10 } }, title: { display: true, text: c.yTitle, font: { size: 10 } } }
-      }
+      plugins: { legend: { position: 'top', align: 'start', labels: { usePointStyle: true, pointStyle: 'line', pointStyleWidth: 26 } } },
+      scales: { y: { beginAtZero: true, title: { display: true, text: c.yTitle } } }
     }
   });
 }
@@ -700,6 +577,6 @@ function activate(name) {
 document.addEventListener('pagetab', function (e) { activate(e.detail.tab); });
 })();
 </script>
-<script src="../js/site.js"></script>
+<script src="../js/site.js?v=2"></script>
 </body>
 </html>

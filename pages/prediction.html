@@ -17,68 +17,38 @@
   <link rel="icon" type="image/png" href="../assets/images/favicon.png" />
   <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
-  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="preload" href="../assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../css/style.css?v=2" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="../js/chart-style.js"></script>
   <style>
-    .pred-layout {
-      display: grid;
-      grid-template-columns: 300px 1fr;
-      gap: 1.5rem;
-    }
-    .pred-sidebar { display: flex; flex-direction: column; gap: 1rem; }
-    .chart-tall { height: 320px; position: relative; }
-    .model-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      background: var(--green-pale);
-      border: 1px solid var(--border);
-      border-radius: 100px;
-      padding: 0.3rem 0.9rem;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--green-mid);
-    }
-    .accuracy-bar-wrap { margin-top: 0.5rem; }
-    .accuracy-label { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-mid); margin-bottom: 0.25rem; }
-    .accuracy-bar { height: 8px; background: var(--green-pale); border-radius: 4px; overflow: hidden; }
-    .accuracy-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--green-bright), var(--green-mid)); }
-    .result-highlight {
-      background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
-      color: white;
-      border-radius: var(--radius-md);
-      padding: 1.25rem 1.5rem;
-      text-align: center;
-      margin-top: 0.75rem;
-    }
-    .result-highlight .big { font-size: 2.25rem; font-weight: 700; font-family: 'Playfair Display', serif; color: var(--green-light); }
-    .result-highlight .lbl { font-size: 0.82rem; color: rgba(255,255,255,0.7); margin-top: 0.25rem; }
-    .scenario-card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1rem 1.25rem;
-      cursor: pointer;
-      transition: all var(--transition);
-    }
-    .scenario-card:hover, .scenario-card.active { border-color: var(--green-bright); box-shadow: var(--shadow-sm); }
-    .scenario-card.active { background: var(--green-pale); }
-    .scenario-card h5 { font-size: 0.9rem; color: var(--green-dark); margin-bottom: 0.2rem; font-family: 'Inter', sans-serif; font-weight: 600; }
-    .scenario-card p { font-size: 0.78rem; color: var(--text-mid); }
-    /* Fill the full page width (no centered max-width strip) */
-    .section { max-width: none; }
-    @media (max-width: 900px) { .pred-layout { grid-template-columns: 1fr; } }
+    .pred-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 40px 56px; }
+    .pred-main { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
+    .choice { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); cursor: pointer; font-size: 15px; }
+    .choice:last-of-type { border-bottom: 1px solid var(--line); }
+    .choice input { margin-top: 5px; }
+    .choice b { display: block; }
+    fieldset { border: 0; }
+    legend { font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+    .chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 14px; }
+    .result { font-size: 18px; }
+    .result b { font-size: 26px; margin: 0 4px; }
+    .chart-box { position: relative; height: 220px; }
+    .chart-box.tall { height: 340px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; }
+    .two h3 { margin-bottom: 10px; }
+    .table-scroll { overflow-x: auto; }
+    @media (max-width: 1000px) { .pred-layout { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
   </style>
 </head>
 <body>
 
-<!-- Navigation -->
-<nav class="navbar">
-  <a class="nav-brand" href="../index.html">
-    <img src="../assets/images/DigiSylva_mark.png" alt="" class="brand-mark" />
-    <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
-  </a>
-  <ul class="nav-links">
+<!-- Menu bar -->
+<nav class="navbar" aria-label="Main menu">
+  <a class="nav-brand" href="../index.html"><img src="../assets/images/DigiSylva_mark_small.png" alt="" width="43" height="40" /><span>DigiSylva</span></a>
+  <button class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  <ul class="nav-links" id="nav-links">
     <li><a href="../index.html">Home</a></li>
     <li><a href="explorer.html">Forest Explorer</a></li>
     <li><a href="inventory.html">Forest Inventory</a></li>
@@ -91,173 +61,118 @@
     <li><a href="news.html">News</a></li>
     <li><a href="team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 <span>Search</span></button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" /><path d="M10.3 10.3 15 15" /></svg><span>Search</span></button>
 </nav>
 
-<div class="page-wrapper">
-  <div class="page-header">
-    <div class="page-header-inner">
-      <h1>Forest Prediction</h1>
-      <p>Forecasting forest change</p>
-    </div>
+<div class="page-header">
+  <div class="wrap page-header-inner">
+    <h1>Forest Prediction</h1>
+    <p>Forecasting forest change</p>
+  </div>
+</div>
+
+<main class="wrap page-body">
+
+  <div class="page-tabs" role="tablist">
+    <button class="page-tab active" type="button" role="tab" data-tab="howland">Howland Research Forest</button>
   </div>
 
-  <div class="section">
-
-    <div class="page-tabs" role="tablist">
-      <button class="page-tab active" type="button" role="tab" data-tab="howland">Howland Research Forest</button>
-    </div>
-
-    <div class="page-panel" id="panel-howland" role="tabpanel">
+  <div class="page-panel" id="panel-howland" role="tabpanel">
     <div class="pred-layout">
 
-      <!-- SIDEBAR: Controls -->
-      <div class="pred-sidebar">
-
-        <div class="prediction-controls">
-          <h4 style="color:var(--green-dark);margin-bottom:1rem;font-size:0.9rem;letter-spacing:0.05em;">🎛 Prediction Settings</h4>
-
+      <!-- Settings -->
+      <div>
+        <div class="panel">
+          <h3>Settings</h3>
           <div class="form-group">
-            <label>Variable</label>
+            <label for="pred-var">Variable</label>
             <select class="form-select" id="pred-var" onchange="updatePrediction()">
-              <option value="AGB">Aboveground Biomass (AGB)</option>
-              <option value="CHM">Canopy Height (CHM)</option>
+              <option value="AGB">Aboveground biomass (AGB)</option>
+              <option value="CHM">Canopy height (CHM)</option>
             </select>
           </div>
-
           <div class="form-group">
-            <label>Projection Horizon</label>
+            <label for="pred-horizon">Projection horizon</label>
             <select class="form-select" id="pred-horizon" onchange="updatePrediction()">
               <option value="2027">2027 (2 years)</option>
               <option value="2030">2030 (5 years)</option>
               <option value="2035">2035 (10 years)</option>
             </select>
           </div>
-
           <div class="form-group">
-            <label>Model</label>
+            <label for="pred-model">Model</label>
             <select class="form-select" id="pred-model" onchange="updatePrediction()">
-              <option value="linear">Linear Trend</option>
-              <option value="loess">LOESS Smoothing</option>
-              <option value="rf">Random Forest (Demo)</option>
+              <option value="linear">Linear trend</option>
+              <option value="loess">LOESS smoothing</option>
+              <option value="rf">Random forest (demo)</option>
             </select>
           </div>
-
-          <div class="form-group">
-            <label>Scenario</label>
-            <div style="display:flex;flex-direction:column;gap:0.5rem;margin-top:0.25rem;">
-              <div class="scenario-card active" onclick="setScenario('baseline',this)">
-                <h5>🌿 Business as Usual</h5>
-                <p>Current management practices continue.</p>
-              </div>
-              <div class="scenario-card" onclick="setScenario('warming',this)">
-                <h5>🌡 Climate Warming (+2°C)</h5>
-                <p>Accelerated warming reduces biomass density.</p>
-              </div>
-              <div class="scenario-card" onclick="setScenario('mgmt',this)">
-                <h5>🪓 Active Management</h5>
-                <p>Enhanced harvest accelerates canopy turnover.</p>
-              </div>
-            </div>
-          </div>
+          <fieldset>
+            <legend>Scenario</legend>
+            <label class="choice"><input type="radio" name="scenario" value="baseline" checked onchange="setScenario(this.value)" /><span><b>Business as usual</b>Current management practices continue.</span></label>
+            <label class="choice"><input type="radio" name="scenario" value="warming" onchange="setScenario(this.value)" /><span><b>Climate warming (+2°C)</b>Accelerated warming reduces biomass density.</span></label>
+            <label class="choice"><input type="radio" name="scenario" value="mgmt" onchange="setScenario(this.value)" /><span><b>Active management</b>Enhanced harvest accelerates canopy turnover.</span></label>
+          </fieldset>
         </div>
 
-        <!-- Model Accuracy -->
-        <div class="map-controls">
-          <h4>🎯 Model Performance</h4>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
-            <span class="model-badge">R² = 0.87</span>
-            <span class="model-badge">RMSE = 0.42</span>
-          </div>
-          <div class="accuracy-bar-wrap">
-            <div class="accuracy-label"><span>AGB Fit</span><span>87%</span></div>
-            <div class="accuracy-bar"><div class="accuracy-fill" style="width:87%"></div></div>
-          </div>
-          <div class="accuracy-bar-wrap" style="margin-top:0.5rem;">
-            <div class="accuracy-label"><span>CHM Fit</span><span>91%</span></div>
-            <div class="accuracy-bar"><div class="accuracy-fill" style="width:91%"></div></div>
-          </div>
-          <p style="font-size:0.75rem;color:var(--text-light);margin-top:0.6rem;line-height:1.5;">
-            Performance metrics based on leave-one-out cross-validation using Howland LiDAR time series (2012-2023). More data will be added as new acquisitions become available.
-          </p>
-        </div>
-
-        <!-- Predicted value -->
-        <div class="result-highlight">
-          <div class="lbl" style="margin-bottom:0.25rem;">Projected Mean AGB</div>
-          <div class="big" id="pred-result-val">6.72</div>
-          <div class="lbl" id="pred-result-year">by 2027 · Baseline Scenario</div>
-        </div>
-
-      </div><!-- end sidebar -->
-
-      <!-- MAIN CHARTS -->
-      <div style="display:flex;flex-direction:column;gap:1.5rem;">
-
-        <!-- AGB Trend + Projection -->
-        <div class="chart-wrap">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-            <div>
-              <h4 style="color:var(--green-dark);margin-bottom:0.2rem;">Biomass and Canopy Height Time Series with Projection</h4>
-              <p style="font-size:0.82rem;color:var(--text-light);">Howland Research Forest · 2012-2025 observed + projected trend</p>
-            </div>
-            <button class="btn btn-sm btn-dark" onclick="downloadChart()">⬇ Export Chart</button>
-          </div>
-          <div class="chart-tall">
-            <canvas id="main-chart"></canvas>
-          </div>
-        </div>
-
-        <!-- Two smaller charts -->
-        <div class="grid-2">
-          <div class="chart-wrap">
-            <h4 style="color:var(--green-dark);margin-bottom:0.2rem;font-size:0.95rem;">AGB Annual Distribution</h4>
-            <p style="font-size:0.78rem;color:var(--text-light);margin-bottom:0.75rem;">Mean ± Std Dev by year</p>
-            <div style="height:200px;position:relative;">
-              <canvas id="bar-chart"></canvas>
-            </div>
-          </div>
-          <div class="chart-wrap">
-            <h4 style="color:var(--green-dark);margin-bottom:0.2rem;font-size:0.95rem;">CHM Change Analysis</h4>
-            <p style="font-size:0.78rem;color:var(--text-light);margin-bottom:0.75rem;">Mean canopy height (m) by year</p>
-            <div style="height:200px;position:relative;">
-              <canvas id="chm-chart"></canvas>
-            </div>
-          </div>
-        </div>
-
-        <!-- Data Table -->
-        <div class="chart-wrap">
-          <h4 style="color:var(--green-dark);margin-bottom:0.75rem;font-size:0.95rem;">📋 Observed and Predicted Data Summary</h4>
-          <table style="width:100%;border-collapse:collapse;font-size:0.85rem;">
-            <thead>
-              <tr style="background:var(--green-pale);">
-                <th style="padding:0.5rem 0.75rem;text-align:left;color:var(--green-dark);font-weight:600;">Year</th>
-                <th style="padding:0.5rem 0.75rem;text-align:right;color:var(--green-dark);">Mean AGB</th>
-                <th style="padding:0.5rem 0.75rem;text-align:right;color:var(--green-dark);">Std AGB</th>
-                <th style="padding:0.5rem 0.75rem;text-align:right;color:var(--green-dark);">Mean CHM (m)</th>
-                <th style="padding:0.5rem 0.75rem;text-align:right;color:var(--green-dark);">Std CHM (m)</th>
-                <th style="padding:0.5rem 0.75rem;text-align:center;color:var(--green-dark);">Status</th>
-              </tr>
-            </thead>
-            <tbody id="data-table-body">
-            </tbody>
+        <div class="panel">
+          <h3>Model performance</h3>
+          <table class="data-table">
+            <tr><td>R²</td><td>0.87</td></tr>
+            <tr><td>RMSE</td><td>0.42</td></tr>
+            <tr><td>AGB fit</td><td>87%</td></tr>
+            <tr><td>CHM fit</td><td>91%</td></tr>
           </table>
+          <p class="note" style="margin-top:8px;">Performance metrics based on leave-one-out cross-validation using Howland LiDAR time series (2012-2023). More data will be added as new acquisitions become available.</p>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="pred-main">
+        <section>
+          <div class="chart-head">
+            <div>
+              <h2>Observed and projected values</h2>
+              <p class="result"><span id="pred-result-lbl">Projected mean AGB</span> <b id="pred-result-val">6.72</b> <span id="pred-result-year">in 2027, business as usual</span></p>
+              <p class="note">Howland Research Forest, 2012-2025 observed, then the projected trend.</p>
+            </div>
+            <button class="btn" type="button" onclick="downloadChart()">Save chart as PNG</button>
+          </div>
+          <div class="chart-box tall"><canvas id="main-chart"></canvas></div>
+        </section>
+
+        <div class="two">
+          <section>
+            <h3>AGB by year</h3>
+            <div class="chart-box"><canvas id="bar-chart"></canvas></div>
+          </section>
+          <section>
+            <h3>Mean canopy height by year</h3>
+            <div class="chart-box"><canvas id="chm-chart"></canvas></div>
+          </section>
         </div>
 
-      </div><!-- end main charts -->
+        <section>
+          <h3 style="margin-bottom:8px;">Observed data</h3>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th>Year</th><th>Mean AGB</th><th>Std AGB</th><th>Mean CHM (m)</th><th>Std CHM (m)</th><th>Status</th></tr></thead>
+              <tbody id="data-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
 
     </div>
-    </div><!-- end page-panel -->
-
   </div>
-</div><!-- end page-wrapper -->
 
-<footer>
-  <div class="footer-inner">
-    <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</span>
-    </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-cols">
+    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</div>
+    <div><b>Contact</b><br /><a href="mailto:xinyuan.wei@ag.tamu.edu">xinyuan.wei@ag.tamu.edu</a></div>
+    <div><b>About</b><br /><a href="team-info.html">Team Info</a>, <a href="publications.html">Publications</a>, <a href="news.html">News</a></div>
   </div>
 </footer>
 
@@ -294,10 +209,8 @@ function linReg(xs, ys) {
 let currentScenario = 'baseline';
 let mainChart, barChart, chmChart;
 
-function setScenario(s, el) {
+function setScenario(s) {
   currentScenario = s;
-  document.querySelectorAll('.scenario-card').forEach(c => c.classList.remove('active'));
-  el.classList.add('active');
   updatePrediction();
 }
 
@@ -324,11 +237,12 @@ function updatePrediction() {
   }
   const projMeans = projYears.map(y => Math.max(0, predict(y) * mult));
 
-  // Result highlight
+  // Projected value
   const lastProj = projMeans[projMeans.length - 1] || (ys[ys.length-1] * mult);
   document.getElementById('pred-result-val').textContent = lastProj.toFixed(2);
-  const scenLabel = { baseline: 'Baseline Scenario', warming: 'Climate Warming Scenario', mgmt: 'Active Management Scenario' }[currentScenario];
-  document.getElementById('pred-result-year').textContent = `by ${horizon} · ${scenLabel}`;
+  const scenLabel = { baseline: 'business as usual', warming: 'climate warming (+2°C)', mgmt: 'active management' }[currentScenario];
+  document.getElementById('pred-result-lbl').textContent = variable === 'AGB' ? 'Projected mean AGB' : 'Projected mean canopy height (m)';
+  document.getElementById('pred-result-year').textContent = `in ${horizon}, ${scenLabel}`;
 
   rebuildMainChart(variable, obs, xs, ys, projYears, projMeans);
   rebuildBarChart();
@@ -356,8 +270,8 @@ function rebuildMainChart(variable, obs, xs, ys, projYears, projMeans) {
     return null;
   });
 
-  const color = variable === 'AGB' ? '#52b788' : '#2171b5';
-  const projColor = variable === 'AGB' ? '#c9a84c' : '#e07b39';
+  const color = variable === 'AGB' ? CHART_COLORS.green : CHART_COLORS.blue;
+  const projColor = CHART_COLORS.amber;
 
   if (mainChart) mainChart.destroy();
   const ctx = document.getElementById('main-chart').getContext('2d');
@@ -367,11 +281,11 @@ function rebuildMainChart(variable, obs, xs, ys, projYears, projMeans) {
       labels: allLabels,
       datasets: [
         {
-          label: `Observed Mean ${variable}`,
+          label: `Observed mean ${variable}`,
           data: obsData,
           borderColor: color,
-          backgroundColor: color + '20',
-          borderWidth: 2.5,
+          backgroundColor: color + '1a',
+          borderWidth: 2,
           pointRadius: 5,
           pointBackgroundColor: color,
           tension: 0.3,
@@ -379,7 +293,7 @@ function rebuildMainChart(variable, obs, xs, ys, projYears, projMeans) {
           spanGaps: false
         },
         {
-          label: 'Projected (Scenario)',
+          label: 'Projected',
           data: projData,
           borderColor: projColor,
           backgroundColor: projColor + '15',
@@ -392,7 +306,7 @@ function rebuildMainChart(variable, obs, xs, ys, projYears, projMeans) {
           spanGaps: false
         },
         {
-          label: 'Connect',
+          label: 'Connect',                                        // joins the two lines; not in the legend
           data: connectData,
           borderColor: projColor,
           borderWidth: 1.5,
@@ -407,16 +321,11 @@ function rebuildMainChart(variable, obs, xs, ys, projYears, projMeans) {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { position: 'top', labels: { font: { size: 11 }, boxWidth: 20 } },
-        tooltip: { mode: 'index', intersect: false }
+        legend: { position: 'top', align: 'start', labels: { usePointStyle: true, pointStyle: 'line', pointStyleWidth: 28, filter: item => item.text !== 'Connect' } },
+        tooltip: { mode: 'index', intersect: false, filter: item => item.dataset.label !== 'Connect' }
       },
       scales: {
-        x: { grid: { color: '#e8f5e9' }, ticks: { font: { size: 11 } } },
-        y: {
-          grid: { color: '#e8f5e9' },
-          ticks: { font: { size: 11 } },
-          title: { display: true, text: variable === 'AGB' ? 'Mean AGB (relative)' : 'Mean CHM (m)', font: { size: 11 } }
-        }
+        y: { title: { display: true, text: variable === 'AGB' ? 'Mean AGB (relative)' : 'Mean CHM (m)' } }
       }
     }
   });
@@ -435,28 +344,21 @@ function rebuildBarChart() {
         {
           label: 'Mean AGB',
           data: validI.map(i => obs.mean[i]),
-          backgroundColor: '#52b78890',
-          borderColor: '#2d6a4f',
-          borderWidth: 1,
-          borderRadius: 4
+          backgroundColor: CHART_COLORS.green,
+          maxBarThickness: 24
         },
         {
-          label: '± Std Dev',
+          label: 'Standard deviation',
           data: validI.map(i => obs.std[i]),
-          backgroundColor: '#95d5b250',
-          borderColor: '#95d5b2',
-          borderWidth: 1,
-          borderRadius: 4
+          backgroundColor: '#a9b5ab',
+          maxBarThickness: 24
         }
       ]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { position: 'top', labels: { font: { size: 10 }, boxWidth: 14 } } },
-      scales: {
-        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
-        y: { grid: { color: '#e8f5e9' }, ticks: { font: { size: 10 } } }
-      }
+      plugins: { legend: { position: 'top', align: 'start', labels: { boxWidth: 12, boxHeight: 12 } } },
+      scales: { x: { grid: { display: false } } }
     }
   });
 }
@@ -472,11 +374,11 @@ function rebuildChmChart() {
       datasets: [{
         label: 'Mean CHM (m)',
         data: obs.mean,
-        borderColor: '#2171b5',
-        backgroundColor: 'rgba(33,113,181,0.1)',
-        borderWidth: 2.5,
+        borderColor: CHART_COLORS.blue,
+        backgroundColor: CHART_COLORS.blue + '1a',
+        borderWidth: 2,
         pointRadius: 5,
-        pointBackgroundColor: '#08306b',
+        pointBackgroundColor: CHART_COLORS.blue,
         tension: 0.35,
         fill: true,
         spanGaps: true
@@ -485,10 +387,7 @@ function rebuildChmChart() {
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
-      scales: {
-        x: { grid: { color: '#e8f5e9' }, ticks: { font: { size: 10 } } },
-        y: { grid: { color: '#e8f5e9' }, ticks: { font: { size: 10 } }, title: { display: true, text: 'CHM (m)', font: { size: 10 } } }
-      }
+      scales: { y: { title: { display: true, text: 'CHM (m)' } } }
     }
   });
 }
@@ -499,23 +398,11 @@ function buildTable() {
   const tbody = document.getElementById('data-table-body');
   const allYears = [...new Set([...agb.years, ...chm.years])].sort();
   tbody.innerHTML = allYears.map(y => {
-    const ai = agb.years.indexOf(y);
-    const ci = chm.years.indexOf(y);
-    const agbM = ai >= 0 && agb.mean[ai] !== null ? agb.mean[ai].toFixed(3) : '-';
-    const agbS = ai >= 0 && agb.std[ai] !== null ? agb.std[ai].toFixed(3) : '-';
-    const chmM = ci >= 0 && chm.mean[ci] !== null ? chm.mean[ci].toFixed(2) : '-';
-    const chmS = ci >= 0 && chm.std[ci] !== null ? chm.std[ci].toFixed(2) : '-';
-    const isObs = agb.years.includes(y) || chm.years.includes(y);
-    const badgeStyle = isObs ? 'background:var(--green-pale);color:var(--green-mid);' : 'background:#fff8e1;color:#c9a84c;';
-    const badgeText = isObs ? 'Observed' : 'Projected';
-    return `<tr style="border-bottom:1px solid var(--border);">
-      <td style="padding:0.5rem 0.75rem;font-weight:600;color:var(--green-dark);">${y}</td>
-      <td style="padding:0.5rem 0.75rem;text-align:right;">${agbM}</td>
-      <td style="padding:0.5rem 0.75rem;text-align:right;">${agbS}</td>
-      <td style="padding:0.5rem 0.75rem;text-align:right;">${chmM}</td>
-      <td style="padding:0.5rem 0.75rem;text-align:right;">${chmS}</td>
-      <td style="padding:0.5rem 0.75rem;text-align:center;"><span style="font-size:0.72rem;font-weight:600;padding:0.2rem 0.6rem;border-radius:100px;${badgeStyle}">${badgeText}</span></td>
-    </tr>`;
+    const cell = (d, key, digits) => {
+      const k = d.years.indexOf(y);
+      return k >= 0 && d[key][k] !== null ? d[key][k].toFixed(digits) : '-';
+    };
+    return `<tr><td>${y}</td><td>${cell(agb, 'mean', 3)}</td><td>${cell(agb, 'std', 3)}</td><td>${cell(chm, 'mean', 2)}</td><td>${cell(chm, 'std', 2)}</td><td>Observed</td></tr>`;
   }).join('');
 }
 
@@ -529,10 +416,9 @@ function downloadChart() {
 
 document.addEventListener('DOMContentLoaded', () => {
   updatePrediction();
-  buildTable();
 });
 </script>
 
-<script src="../js/site.js"></script>
+<script src="../js/site.js?v=2"></script>
 </body>
 </html>

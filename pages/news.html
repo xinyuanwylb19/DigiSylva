@@ -17,46 +17,26 @@
   <link rel="icon" type="image/png" href="../assets/images/favicon.png" />
   <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
-  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="preload" href="../assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../css/style.css?v=2" />
   <style>
-    .news-layout { display: grid; grid-template-columns: 1fr 320px; gap: 2rem; align-items: start; }
-    .news-feed { display: flex; flex-direction: column; gap: 1.5rem; }
-    .news-item {
-      background: white; border: 1px solid var(--border); border-radius: var(--radius-md);
-      overflow: hidden; box-shadow: var(--shadow-sm); display: flex; transition: all var(--transition);
-    }
-    .news-item:hover { box-shadow: var(--shadow-md); transform: translateX(3px); }
-    .news-item-accent { width: 6px; flex-shrink: 0; }
-    .news-item-body { padding: 1.25rem 1.5rem; flex: 1; }
-    .news-item-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
-    .news-category { font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 100px; letter-spacing: 0.05em; }
-    .cat-publication { background: #e8f5e9; color: #2d6a4f; }
-    .cat-platform { background: #e3f2fd; color: #1565c0; }
-    .news-date-tag { font-size: 0.75rem; color: var(--text-light); margin-left: auto; }
-    .news-item-body h4 { color: var(--green-dark); font-size: 1rem; margin-bottom: 0.4rem; line-height: 1.4; }
-    .news-item-body p { font-size: 0.875rem; color: var(--text-mid); line-height: 1.65; }
-    .news-link { display: inline-block; margin-top: 0.6rem; font-size: 0.82rem; font-weight: 600; color: var(--green-mid); }
-    .sidebar-widget {
-      background: white; border: 1px solid var(--border); border-radius: var(--radius-md);
-      padding: 1.25rem; box-shadow: var(--shadow-sm); margin-bottom: 1.25rem;
-    }
-    .sidebar-widget h4 { color: var(--green-dark); font-size: 0.9rem; letter-spacing: 0.05em; margin-bottom: 1rem; }
-    .widget-note { font-size: 0.72rem; color: var(--text-light); text-align: center; margin-top: 0.4rem; }
-    .widget-text { font-size: 0.82rem; color: var(--text-mid); margin-bottom: 0.75rem; line-height: 1.6; }
-    .nl-msg { font-size: 0.74rem; margin-top: 0.5rem; text-align: center; min-height: 1em; }
-
-    @media (max-width: 900px) { .news-layout { grid-template-columns: 1fr; } }
+    .news-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px 80px; align-items: start; }
+    .news-item h2 { font-size: 21px; margin-bottom: 4px; }
+    .news-item a { display: inline-block; margin-top: 8px; }
+    .newsletter { border-top: 1px solid var(--line); padding-top: 24px; }
+    .newsletter h2 { font-size: 21px; }
+    .newsletter p { margin: 6px 0 12px; }
+    .newsletter .btn { width: 100%; margin-top: 8px; }
+    @media (max-width: 1000px) { .news-layout { grid-template-columns: minmax(0, 1fr); } }
   </style>
 </head>
 <body>
 
-<!-- Navigation -->
-<nav class="navbar">
-  <a class="nav-brand" href="../index.html">
-    <img src="../assets/images/DigiSylva_mark.png" alt="" class="brand-mark" />
-    <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
-  </a>
-  <ul class="nav-links">
+<!-- Menu bar -->
+<nav class="navbar" aria-label="Main menu">
+  <a class="nav-brand" href="../index.html"><img src="../assets/images/DigiSylva_mark_small.png" alt="" width="43" height="40" /><span>DigiSylva</span></a>
+  <button class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  <ul class="nav-links" id="nav-links">
     <li><a href="../index.html">Home</a></li>
     <li><a href="explorer.html">Forest Explorer</a></li>
     <li><a href="inventory.html">Forest Inventory</a></li>
@@ -69,72 +49,53 @@
     <li><a href="news.html" class="active" aria-current="page">News</a></li>
     <li><a href="team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 <span>Search</span></button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" /><path d="M10.3 10.3 15 15" /></svg><span>Search</span></button>
 </nav>
 
-<div class="page-wrapper">
-  <div class="page-header">
-    <div class="page-header-inner">
-      <h1>News</h1>
-      <p>New publications, software releases, and platform updates</p>
-    </div>
+<div class="page-header">
+  <div class="wrap page-header-inner">
+    <h1>News</h1>
+    <p>New publications, software releases, and platform updates</p>
   </div>
+</div>
 
-  <div class="section">
-    <div class="info-page">
+<main class="wrap page-body news-layout">
 
-      <div class="news-layout">
-
-        <div class="news-feed">
-          <div class="news-item">
-            <div class="news-item-accent" style="background:#2171b5;"></div>
-            <div class="news-item-body">
-              <div class="news-item-header">
-                <span class="news-category cat-publication">📄 New Publication</span>
-                <span class="news-date-tag">January 31, 2026</span>
-              </div>
-              <h4>PyFIA Python Package Released - Simplifying FIA Data Processing</h4>
-              <p>The DigiSylva team has released <strong>PyFIA</strong>, an open-source Python package for analyzing and visualizing U.S. Forest Inventory and Analysis (FIA) data, lowering barriers to forest science for both academics and practitioners.</p>
-              <a class="news-link" href="https://doi.org/10.1186/s13021-025-00364-7" target="_blank" rel="noopener">→ Read the Paper</a>
-            </div>
-          </div>
-
-          <div class="news-item">
-            <div class="news-item-accent" style="background:var(--green-bright);"></div>
-            <div class="news-item-body">
-              <div class="news-item-header">
-                <span class="news-category cat-platform">🚀 Platform Launch</span>
-                <span class="news-date-tag">December 20, 2025</span>
-              </div>
-              <h4>DigiSylva Platform Launched (Beta)</h4>
-              <p>We are excited to announce the launch of <strong>DigiSylva</strong> - a new digital forest intelligence platform. The platform provides interactive visualization of forest maps, prediction tools, and an AI-powered forest advisor for the Northeastern United States.</p>
-              <a class="news-link" href="map.html">→ Explore the Forest Map</a>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="sidebar-widget">
-            <h4>📬 Newsletter</h4>
-            <p class="widget-text">Stay updated with the latest DigiSylva news, data releases, and publications. Sign up for our occasional newsletter.</p>
-            <input type="email" id="nl-email" class="form-input" placeholder="your@email.edu" style="margin-bottom:0.5rem;" />
-            <button class="btn btn-primary" id="nl-button" type="button" style="width:100%;justify-content:center;">Subscribe</button>
-            <p class="nl-msg" id="nl-msg"></p>
-            <p class="widget-note">No spam · Unsubscribe anytime</p>
-          </div>
-        </div>
-
+  <div>
+    <article class="split news-item">
+      <time datetime="2026-01-31">January 31, 2026</time>
+      <div>
+        <h2>PyFIA Python package released</h2>
+        <p>The DigiSylva team has released PyFIA, an open-source Python package for analyzing and visualizing U.S. Forest Inventory and Analysis (FIA) data.</p>
+        <a href="https://doi.org/10.1186/s13021-025-00364-7" target="_blank" rel="noopener">Read the paper</a>
       </div>
-
-    </div>
+    </article>
+    <article class="split news-item">
+      <time datetime="2025-12-20">December 20, 2025</time>
+      <div>
+        <h2>DigiSylva is online (beta)</h2>
+        <p>DigiSylva brings forest maps, predictions, tools, and answers to common questions about forests together in one place.</p>
+        <a href="map.html">Open the Forest Map</a>
+      </div>
+    </article>
   </div>
-</div><!-- page-wrapper -->
 
-<footer>
-  <div class="footer-inner">
-    <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</span>
-    </div>
+  <aside class="newsletter">
+    <h2>Newsletter</h2>
+    <p>Occasional news by email about DigiSylva, its data releases, and publications.</p>
+    <input type="email" id="nl-email" class="form-input" placeholder="your@email.edu" aria-label="Your email address" />
+    <button class="btn btn-primary" id="nl-button" type="button">Subscribe</button>
+    <p class="note" id="nl-msg" role="status"></p>
+    <p class="note">You can unsubscribe at any time.</p>
+  </aside>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-cols">
+    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</div>
+    <div><b>Contact</b><br /><a href="mailto:xinyuan.wei@ag.tamu.edu">xinyuan.wei@ag.tamu.edu</a></div>
+    <div><b>About</b><br /><a href="team-info.html">Team Info</a>, <a href="publications.html">Publications</a>, <a href="news.html">News</a></div>
   </div>
 </footer>
 
@@ -149,7 +110,7 @@ const msg = document.getElementById('nl-msg');
 function subscribe() {
   const email = (emailBox.value || '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    msg.style.color = '#d84315';
+    msg.className = 'note err';
     msg.textContent = 'Please enter a valid email address.';
     emailBox.focus();
     return;
@@ -157,14 +118,14 @@ function subscribe() {
   const subject = encodeURIComponent('DigiSylva newsletter signup');
   const body = encodeURIComponent('Please add this address to the DigiSylva newsletter list:\n\n' + email + '\n\nThank you.');
   window.location.href = 'mailto:' + NEWSLETTER_TO + '?subject=' + subject + '&body=' + body;
-  msg.style.color = 'var(--green-mid)';
-  msg.textContent = 'Thanks! Your email app will open to confirm.';
+  msg.className = 'note';
+  msg.textContent = 'Your email app will open. Send the message to sign up.';
   emailBox.value = '';
 }
 document.getElementById('nl-button').addEventListener('click', subscribe);
 emailBox.addEventListener('keydown', function (e) { if (e.key === 'Enter') subscribe(); });
 })();
 </script>
-<script src="../js/site.js"></script>
+<script src="../js/site.js?v=2"></script>
 </body>
 </html>

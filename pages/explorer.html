@@ -17,166 +17,39 @@
   <link rel="icon" type="image/png" href="../assets/images/favicon.png" />
   <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
+  <link rel="preload" href="../assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../css/style.css?v=2" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap');
-    :root {
-      --bg: #0c1a13; --panel: #17392b; --panel2: #204a39; --line: #2e5b47;
-      --text: #e8eef4; --muted: #a9c4b6; --accent: #4da3ff; --accent2: #37c978;
-      --warn: #ffb020; --danger: #ff6b6b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
-    body { display: flex; flex-direction: column; }
-    #app { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-    /* DigiSylva navigation bar and footer: the same as css/style.css on the other pages */
-    .ds-nav { display: flex; align-items: center; height: 64px; background: #1b4332; padding: 0 2rem; flex-shrink: 0; box-shadow: 0 2px 12px rgba(0,0,0,.25); font-family: 'Inter', sans-serif; }
-    .ds-brand { display: flex; align-items: center; gap: .5rem; margin-right: 2rem; text-decoration: none; flex-shrink: 0; }
-    .ds-brand-mark { height: 40px; width: auto; display: block; }
-    .ds-brand .digisylva-logo { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; letter-spacing: .02em; line-height: 1; font-size: 1.3rem; }
-    .ds-brand .d-digi { color: #6cb5ff; }
-    .ds-brand .d-s { color: #52b788; }
-    .ds-brand .d-y { color: #5cbf90; }
-    .ds-brand .d-l { color: #6ac79b; }
-    .ds-brand .d-v { color: #7ed0a8; }
-    .ds-brand .d-a { color: #95d5b2; }
-    .ds-links { display: flex; align-items: center; gap: .25rem; list-style: none; margin: 0; padding: 0; flex: 1; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-    .ds-links::-webkit-scrollbar { display: none; }
-    .ds-links a { display: block; padding: .45rem clamp(.35rem, -.3rem + 1vw, .85rem); color: rgba(255,255,255,.82); font-size: clamp(.75rem, .2rem + .75vw, .875rem); font-weight: 500; border-radius: 6px; text-decoration: none; white-space: nowrap; }
-    .ds-links a:hover { background: rgba(255,255,255,.12); color: #fff; }
-    .ds-links a.active { background: #52b788; color: #1b4332; font-weight: 600; }
-    .ds-search { margin-left: auto; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 6px; color: rgba(255,255,255,.85); cursor: pointer; padding: .35rem .85rem; font-size: .8rem; font-weight: 500; white-space: nowrap; display: flex; align-items: center; gap: .35rem; flex-shrink: 0; }
-    .ds-search:hover { background: rgba(255,255,255,.22); color: #fff; }
-    .ds-footer { background: #1b4332; color: rgba(255,255,255,.72); padding: .9rem 1.5rem; text-align: center; font-family: 'Inter', sans-serif; font-size: .8rem; flex-shrink: 0; }
-
-    header {
-      display: flex; align-items: center; gap: 12px; padding: 10px 16px;
-      background: var(--panel); border-bottom: 1px solid var(--line); z-index: 1000;
-    }
-    header h1 { font-size: 17px; font-weight: 600; white-space: nowrap; }
-    header .sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
-    #searchWrap { position: relative; margin-left: auto; width: 320px; max-width: 40vw; }
-    #searchBox {
-      width: 100%; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line);
-      background: var(--panel2); color: var(--text); font-size: 13px; outline: none;
-    }
-    #searchBox:focus { border-color: var(--accent); }
-    #searchResults {
-      position: absolute; top: 36px; left: 0; right: 0; background: var(--panel2);
-      border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: none;
-      max-height: 260px; overflow-y: auto; box-shadow: 0 8px 24px rgba(0,0,0,.5); z-index: 2000;
-    }
-    #searchResults div { padding: 8px 12px; font-size: 12.5px; cursor: pointer; border-bottom: 1px solid var(--line); }
-    #searchResults div:hover { background: var(--panel); }
-
-    #main { display: flex; flex: 1; min-height: 0; }
-    #sidebar {
-      width: 330px; min-width: 330px; background: var(--panel); border-right: 1px solid var(--line);
-      display: flex; flex-direction: column; overflow-y: auto;
-    }
-    .section { padding: 14px 16px; border-bottom: 1px solid var(--line); }
-    .section h2 { font-size: 11px; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
-    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-    .row:last-child { margin-bottom: 0; }
-    .row label { font-size: 13px; min-width: 52px; color: var(--text); }
-    select, input[type=range] {
-      flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line);
-      background: var(--panel2); color: var(--text); font-size: 13px;
-    }
-    .seg { display: flex; flex: 1; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-    .seg button {
-      flex: 1; padding: 6px 0; background: var(--panel2); color: var(--muted);
-      border: none; cursor: pointer; font-size: 12.5px;
-    }
-    .seg button.active { background: var(--accent); color: #05233f; font-weight: 600; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
-      padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel2);
-      color: var(--text); font-size: 13px; cursor: pointer; transition: background .15s;
-    }
-    .btn:hover { background: #2b3c4e; }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #05233f; font-weight: 600; }
-    .btn.primary:hover { background: #6cb5ff; }
-    .btn.green { background: var(--accent2); border-color: var(--accent2); color: #052b16; font-weight: 600; }
-    .btn.green:hover { background: #52dd90; }
-    .btn.small { width: auto; padding: 4px 9px; font-size: 12px; }
-    .btn:disabled { opacity: .5; cursor: not-allowed; }
-    .hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
-
-    #status {
-      font-size: 12px; color: var(--warn); padding: 0 16px; min-height: 0;
-    }
-    #status:not(:empty) { padding: 8px 16px; }
-    #srcHint { margin-top: 0; padding: 8px 16px; }             /* the note on the data source, below the status line */
-    #status:not(:empty) + #srcHint { padding-top: 0; }
-
-    #results { flex: 1; }
-    #resultsHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-    #resultsHead h2 { margin-bottom: 0; }
-    #sceneCount { font-size: 11.5px; color: var(--accent); }
-    .scene {
-      background: var(--panel2); border: 1px solid var(--line); border-radius: 8px;
-      padding: 9px 11px; margin-bottom: 8px; font-size: 12.5px;
-    }
-    .scene:hover { border-color: var(--accent); }
-    .scene .sid { font-family: Consolas, monospace; font-size: 11px; color: var(--accent); word-break: break-all; }
-    .scene .meta { color: var(--muted); margin: 4px 0 7px; font-size: 11.5px; }
-    .scene .acts { display: flex; gap: 6px; }
-    .empty { color: var(--muted); font-size: 12.5px; text-align: center; padding: 18px 8px; line-height: 1.5; }
-
-    #map { flex: 1; background: #0b0e13; }
-    .leaflet-container { font: inherit; }
-    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel2); color: var(--text); }
-    .leaflet-popup-content { font-size: 12.5px; line-height: 1.5; margin: 12px 14px; }
-    .leaflet-popup-content a { color: var(--accent); }
-    .pop-sid { font-family: Consolas, monospace; font-size: 11px; color: var(--accent); word-break: break-all; }
-    .leaflet-bar a { background-color: var(--panel2); color: var(--text); border-bottom-color: var(--line); }
-    .leaflet-bar a:hover { background-color: var(--panel); }
-    /* Draw/measure toolbar: keep light background so the sprite icons stay visible */
-    .leaflet-draw-toolbar a { background-color: #f4f6f8; }
-    .leaflet-draw-toolbar a:hover { background-color: #ffffff; }
-
-    #loader {
-      position: absolute; top: 76px; left: 50%; transform: translateX(-50%); z-index: 1500;
-      background: var(--panel2); border: 1px solid var(--accent); color: var(--text);
-      padding: 7px 16px; border-radius: 20px; font-size: 12.5px; display: none;
-      box-shadow: 0 4px 16px rgba(0,0,0,.4);
-    }
-    #loader.on { display: block; }
-    .spin {
-      display: inline-block; width: 11px; height: 11px; border: 2px solid var(--accent);
-      border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite;
-      vertical-align: -1px; margin-right: 7px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @media (max-width: 1560px) {
-      .ds-nav { padding: 0 1rem; }
-      .ds-brand { margin-right: 1rem; }
-      .ds-links { gap: .1rem; }
-      .ds-search { padding: .3rem .6rem; font-size: .75rem; }
-    }
-    @media (max-width: 1270px) {
-      .ds-brand-mark { height: 32px; }
-      .ds-brand .digisylva-logo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    }
-    @media (max-width: 1100px) {
-      .ds-search span { display: none; }
-    }
-    @media (max-width: 760px) {
-      #main { flex-direction: column; }
-      #sidebar { width: 100%; min-width: 0; max-height: 45%; order: 2; }
-    }
+    .map-layout { --side: 344px; }
+    .page-header { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .page-header-inner { align-items: center; }
+    #searchWrap { position: relative; margin-left: auto; width: 300px; }
+    #searchResults { position: absolute; top: 40px; left: 0; right: 0; z-index: 950; display: none; max-height: 300px; overflow-y: auto; background: #fff; border: 1px solid var(--edge); border-radius: 3px; font-size: 15px; }
+    #searchResults div { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid var(--line); }
+    #searchResults div:last-child { border-bottom: 0; }
+    #searchResults div:hover { background: var(--pale); }
+    .row { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; margin-bottom: 9px; }
+    .row label, .row-label { font-weight: 600; }
+    .panel .btn-group + .row { margin-top: 12px; }
+    #status:not(:empty) { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    #srcHint { margin-bottom: 18px; }                              /* the note on the data source, below the status line */
+    .res-head { display: flex; align-items: baseline; justify-content: space-between; }
+    #sceneActions .btn { width: 100%; margin-bottom: 12px; }
+    .scene { border-top: 1px solid var(--line); padding: 10px 0 12px; }
+    .sid, .pop-sid { font-weight: 600; word-break: break-all; line-height: 1.35; }
+    .scene .btn-group { margin-top: 6px; }
+    @media (max-width: 900px) { #searchWrap { margin-left: 0; width: 100%; } }
   </style>
 </head>
-<body>
-<!-- Navigation -->
-<nav class="ds-nav">
-  <a class="ds-brand" href="../index.html">
-    <img src="../assets/images/DigiSylva_mark.png" alt="" class="ds-brand-mark" />
-    <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
-  </a>
-  <ul class="ds-links">
+<body class="map-page">
+
+<!-- Menu bar -->
+<nav class="navbar" aria-label="Main menu">
+  <a class="nav-brand" href="../index.html"><img src="../assets/images/DigiSylva_mark_small.png" alt="" width="43" height="40" /><span>DigiSylva</span></a>
+  <button class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  <ul class="nav-links" id="nav-links">
     <li><a href="../index.html">Home</a></li>
     <li><a href="explorer.html" class="active" aria-current="page">Forest Explorer</a></li>
     <li><a href="inventory.html">Forest Inventory</a></li>
@@ -189,73 +62,75 @@
     <li><a href="news.html">News</a></li>
     <li><a href="team-info.html">Team Info</a></li>
   </ul>
-  <button class="ds-search" type="button" title="Search address or place">🔍 <span>Search</span></button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" /><path d="M10.3 10.3 15 15" /></svg><span>Search</span></button>
 </nav>
-<div id="app">
-  <header>
+
+<div class="page-header">
+  <div class="wrap page-header-inner">
     <h1>Forest Explorer</h1>
-    <div class="sub">USGS 3D Elevation Program (3DEP) and USDA National Agriculture Imagery Program (NAIP)</div>
+    <p>USGS 3D Elevation Program (3DEP) and USDA National Agriculture Imagery Program (NAIP)</p>
     <div id="searchWrap">
-      <input id="searchBox" type="text" placeholder="Search address or place… (press Enter)" autocomplete="off">
+      <input id="searchBox" class="form-input" type="text" placeholder="Find an address or a place" title="Type an address, a place, or coordinates, then press Enter" autocomplete="off" />
       <div id="searchResults"></div>
     </div>
-  </header>
-  <div id="main">
-    <div id="sidebar">
-      <div class="section">
-        <h2>Data source</h2>
-        <div class="row">
-          <label>Source</label>
-          <div class="seg" id="srcSeg">
-            <button data-src="naip" class="active" title="USDA NAIP aerial imagery">NAIP</button>
-            <button data-src="3dep" title="USGS 3DEP LiDAR - DEM, CHM, and ALS point clouds">3DEP</button>
-          </div>
-        </div>
-        <div class="row" id="yearRow">
-          <label for="yearSel">Year</label>
-          <select id="yearSel"></select>
-        </div>
-        <div class="row" id="viewRow">
-          <label>View</label>
-          <div class="seg" id="modeSeg"></div>
-        </div>
-        <div class="row">
-          <label for="opacity">Opacity</label>
-          <input id="opacity" type="range" min="0" max="100" value="100">
-        </div>
-      </div>
-      <div class="section">
-        <h2>Coverage and Download</h2>
-        <div class="row"><button class="btn" id="btnCoverage">🗺️ Show Coverage</button></div>
-        <div class="row">
-          <button class="btn primary" id="btnSelect">⬚ Draw Area</button>
-          <button class="btn" id="btnClear">✕ Clear Area</button>
-        </div>
-        <div class="row" id="covYearRow" style="display:none;">
-          <label for="covYearSel">Year</label>
-          <select id="covYearSel"></select>
-        </div>
-      </div>
-      <div id="status"></div>
-      <div class="hint" id="srcHint">Blank areas = no NAIP imagery for the selected year. Try another year or click <b>"Show coverage"</b>.</div>
-      <div class="section" id="results">
-        <div id="resultsHead">
-          <h2>Scenes</h2>
-          <span id="sceneCount"></span>
-        </div>
-        <div id="sceneActions" style="display:none; margin-bottom:8px;">
-          <button class="btn green" id="btnUrlList">⬇ Export download-URL list (.txt)</button>
-        </div>
-        <div id="sceneList"><div class="empty">Draw an area on the map to list downloadable tiles.</div></div>
-      </div>
-    </div>
-    <div id="map"></div>
   </div>
 </div>
-<div id="loader"><span class="spin"></span><span id="loaderText">Loading…</span></div>
 
-<footer class="ds-footer">
-  <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</span>
+<div class="map-layout">
+
+  <div class="map-wrap">
+    <div id="map"></div>
+    <div class="map-status" id="loader" role="status"><span class="spin"></span><span id="loaderText">Loading...</span></div>
+  </div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="panel">
+      <h3>Data source</h3>
+      <div class="row">
+        <span class="row-label">Source</span>
+        <div class="btn-group" id="srcSeg">
+          <button type="button" data-src="naip" class="btn-toggle active" title="USDA NAIP aerial imagery">NAIP</button>
+          <button type="button" data-src="3dep" class="btn-toggle" title="USGS 3DEP LiDAR - DEM, CHM, and ALS point clouds">3DEP</button>
+        </div>
+      </div>
+      <div class="row" id="yearRow">
+        <label for="yearSel">Year</label>
+        <select id="yearSel" class="form-select"></select>
+      </div>
+      <div class="row" id="viewRow">
+        <span class="row-label">View</span>
+        <div class="btn-group" id="modeSeg"></div>
+      </div>
+      <div class="row">
+        <label for="opacity">Opacity</label>
+        <input id="opacity" type="range" min="0" max="100" value="100" />
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Coverage and download</h3>
+      <div class="btn-group">
+        <button class="btn" type="button" id="btnCoverage">Show coverage</button>
+        <button class="btn btn-primary" type="button" id="btnSelect">Draw area</button>
+        <button class="btn" type="button" id="btnClear">Clear area</button>
+      </div>
+      <div class="row" id="covYearRow" style="display:none;">
+        <label for="covYearSel">Year</label>
+        <select id="covYearSel" class="form-select"></select>
+      </div>
+    </div>
+    <div id="status" role="status"></div>
+    <div class="note" id="srcHint">Blank areas = no NAIP imagery for the selected year. Try another year or click <b>"Show coverage"</b>.</div>
+    <div class="panel" id="results">
+      <div class="res-head"><h3>Scenes</h3><span id="sceneCount"></span></div>
+      <div id="sceneActions" style="display:none;"><button class="btn" type="button" id="btnUrlList">Save download links (.txt)</button></div>
+      <div id="sceneList"><div class="note">Draw an area on the map to list downloadable tiles.</div></div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <div class="wrap">© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</div>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -286,7 +161,7 @@ const SOURCES = {
   naip: {
     label: 'NAIP', hasYear: true, hasView: true,
     collection: 'naip', asset: 'image', minZoom: 6,
-    attribution: 'NAIP &copy; USDA FSA · tiles via Microsoft Planetary Computer',
+    attribution: 'NAIP &copy; USDA FSA, tiles via Microsoft Planetary Computer',
     defaultView: 'rgb',
     hint: 'Blank areas = no NAIP imagery for the selected year. Try another year or click <b>"Show coverage"</b>.',
     views: {
@@ -297,7 +172,7 @@ const SOURCES = {
   },
   '3dep': {
     label: '3DEP', hasYear: false, hasView: true, minZoom: 8,
-    attribution: 'USGS 3DEP LiDAR &copy; USGS · tiles via Microsoft Planetary Computer',
+    attribution: 'USGS 3DEP LiDAR &copy; USGS, tiles via Microsoft Planetary Computer',
     defaultView: 'dem',
     views: {
       dem: {
@@ -562,7 +437,7 @@ $('btnClear').onclick = () => {
   drawnItems.clearLayers(); coverageLayer.clearLayers();
   lastScenes = []; allCoverageFeats = []; coverageYear = 'all';
   $('covYearRow').style.display = 'none';
-  $('sceneList').innerHTML = '<div class="empty">Draw an area on the map to list downloadable tiles.</div>';
+  $('sceneList').innerHTML = '<div class="note">Draw an area on the map to list downloadable tiles.</div>';
   $('sceneCount').textContent = ''; $('sceneActions').style.display = 'none';
   status('');
 };
@@ -580,9 +455,9 @@ async function searchArea(bounds) {
 
 function sceneExtraMeta(p) {
   const bits = [];
-  if (p.gsd) bits.push('📏 ' + p.gsd + ' m');
+  if (p.gsd) bits.push(p.gsd + ' m');
   if (p['naip:state']) bits.push(String(p['naip:state']).toUpperCase());
-  return bits.length ? ' · ' + bits.join(' · ') : '';
+  return bits.map(b => ', ' + b).join('');
 }
 
 function renderScenes() {
@@ -592,7 +467,7 @@ function renderScenes() {
     ? lastScenes.length + (lastScenes.length === SEARCH_LIMIT ? '+' : '') + ' found' : '';
   $('sceneActions').style.display = lastScenes.length ? 'block' : 'none';
   if (!lastScenes.length) {
-    list.innerHTML = '<div class="empty">No ' + C.label + ' scenes' + (C.hasYear ? ' for <b>' + currentYear + '</b>' : '') +
+    list.innerHTML = '<div class="note">No ' + C.label + ' scenes' + (C.hasYear ? ' for <b>' + currentYear + '</b>' : '') +
       ' in that area.<br>' + (C.hasYear ? 'Try a different year (see "Show coverage").' : 'Try "Show coverage" or a different area.') + '</div>';
     status('');
     return;
@@ -603,16 +478,16 @@ function renderScenes() {
     const p = it.properties || {};
     const div = document.createElement('div');
     div.className = 'scene';
-    let acts = '<button class="btn small" data-zoom="' + i + '">Zoom</button>';
+    let acts = '<button class="btn" type="button" data-zoom="' + i + '">Zoom</button>';
     if (C.isPointCloud) {
-      acts += '<button class="btn small green" data-dl="' + i + '">⬇ Point cloud</button>';
+      acts += '<button class="btn btn-primary" type="button" data-dl="' + i + '">Download point cloud</button>';
     } else {
-      acts += '<button class="btn small green" data-dl="' + i + '">⬇ GeoTIFF</button>';
+      acts += '<button class="btn btn-primary" type="button" data-dl="' + i + '">Download GeoTIFF</button>';
     }
     div.innerHTML =
       '<div class="sid">' + it.id + '</div>' +
-      '<div class="meta">📅 ' + (p.datetime || '').slice(0, 10) + sceneExtraMeta(p) + '</div>' +
-      '<div class="acts">' + acts + '</div>';
+      '<div class="note">' + (p.datetime || '').slice(0, 10) + sceneExtraMeta(p) + '</div>' +
+      '<div class="btn-group">' + acts + '</div>';
     list.appendChild(div);
   });
 }
@@ -672,7 +547,7 @@ $('btnUrlList').onclick = async () => {
     status('Export failed: ' + err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = '⬇ Export download-URL list (.txt)';
+    btn.textContent = 'Save download links (.txt)';
   }
 };
 
@@ -685,7 +560,7 @@ map.on('click', async (e) => {
     const j = await stacSearch(searchBase({ intersects: { type: 'Point', coordinates: [e.latlng.lng, e.latlng.lat] }, limit: 3 }));
     const feats = j.features || [];
     const html = feats.length
-      ? feats.map(scenePopupHtml).join('<hr style="border-color:#32424f;margin:8px 0">')
+      ? feats.map(scenePopupHtml).join('<hr style="border:0;border-top:1px solid #d9dfd9;margin:8px 0">')
       : 'No ' + C.label + (C.hasYear ? ' <b>' + currentYear + '</b>' : '') + ' scene here.<br>' + (C.hasYear ? 'Try another year or "Show coverage".' : 'Try "Show coverage".');
     L.popup({ maxWidth: 320 }).setLatLng(e.latlng).setContent(html).openOn(map);
   } catch (_) { /* silent */ }
@@ -700,9 +575,9 @@ function scenePopupHtml(it) {
   if (p['naip:state']) head += ' &nbsp;<b>State:</b> ' + String(p['naip:state']).toUpperCase();
   let dl;
   if (C.isPointCloud) {
-    dl = '<a href="#" onclick="window.__dlById(\'' + it.id + '\', this); return false;">⬇ Download point cloud (COPC)</a>';
+    dl = '<a href="#" onclick="window.__dlById(\'' + it.id + '\', this); return false;">Download point cloud (COPC)</a>';
   } else {
-    dl = '<a href="#" onclick="window.__dlById(\'' + it.id + '\', this); return false;">⬇ Download GeoTIFF</a>';
+    dl = '<a href="#" onclick="window.__dlById(\'' + it.id + '\', this); return false;">Download GeoTIFF</a>';
   }
   return head + '<br>' + dl;
 }
@@ -725,7 +600,7 @@ window.__dlById = async (id, el) => {
     const item = await fetchItemById(id);
     if (!item) throw new Error('scene not found');
     await downloadScene(item, null);
-    el.textContent = C.isPointCloud ? '⬇ Download point cloud (COPC)' : '⬇ Download GeoTIFF';
+    el.textContent = C.isPointCloud ? 'Download point cloud (COPC)' : 'Download GeoTIFF';
   } catch (err) {
     el.textContent = 'Failed - retry?';
   }
@@ -752,6 +627,8 @@ function buildViewSeg() {
   if (!src.hasView) return;
   Object.keys(src.views).forEach(k => {
     const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn-toggle';
     b.setAttribute('data-mode', k);
     b.title = src.views[k].title || '';
     b.textContent = src.views[k].label || k;
@@ -853,11 +730,9 @@ document.addEventListener('click', (e) => {
 });
 
 /* ================= Init ================= */
-/* the Search button in the menu bar finds a place on this page */
-document.querySelector('.ds-search').addEventListener('click', () => $('searchBox').focus());
 applySourceUI();
 updateNaipLayer();
 </script>
-
+<script src="../js/site.js?v=2"></script>
 </body>
 </html>

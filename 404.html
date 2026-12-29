@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="/assets/images/favicon.png" />
   <link rel="icon" href="/assets/images/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
-  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/style.css?v=2" />
   <script>
   /* GitHub Pages shows this page for any address that does not exist.
      Pages that moved in December 2026 are forwarded to their new address. */
@@ -34,22 +34,14 @@
     }
   })();
   </script>
-  <style>
-    .not-found { text-align: center; padding-top: 6rem; padding-bottom: 6rem; }
-    .not-found h1 { color: var(--green-dark); margin-bottom: 0.75rem; }
-    .not-found p { max-width: 520px; margin: 0 auto 2rem; }
-    .not-found-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
-  </style>
 </head>
 <body>
 
-<!-- Navigation -->
-<nav class="navbar">
-  <a class="nav-brand" href="/">
-    <img src="/assets/images/DigiSylva_mark.png" alt="" class="brand-mark" />
-    <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
-  </a>
-  <ul class="nav-links">
+<!-- Menu bar -->
+<nav class="navbar" aria-label="Main menu">
+  <a class="nav-brand" href="/"><img src="/assets/images/DigiSylva_mark_small.png" alt="" width="43" height="40" /><span>DigiSylva</span></a>
+  <button class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  <ul class="nav-links" id="nav-links">
     <li><a href="/">Home</a></li>
     <li><a href="/pages/explorer.html">Forest Explorer</a></li>
     <li><a href="/pages/inventory.html">Forest Inventory</a></li>
@@ -62,30 +54,27 @@
     <li><a href="/pages/news.html">News</a></li>
     <li><a href="/pages/team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 <span>Search</span></button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" /><path d="M10.3 10.3 15 15" /></svg><span>Search</span></button>
 </nav>
 
-<div class="page-wrapper">
-  <div class="section not-found">
-    <div class="section-tag">Error 404</div>
-    <h1>Page not found</h1>
-    <p>The page you are looking for does not exist or has moved. Use the menu above, or:</p>
-    <div class="not-found-actions">
-      <a class="btn btn-primary" href="/">🏠 Go to the home page</a>
-      <button class="btn btn-dark" id="nf-search" type="button">🔍 Search the site</button>
-    </div>
+<main class="wrap page-body" style="padding-top: 72px;">
+  <h1>Page not found</h1>
+  <p style="margin: 14px 0 26px;">The page you are looking for does not exist or has moved. Use the menu above, go to the home page, or search the site.</p>
+  <div class="btn-group">
+    <a class="btn btn-primary" href="/">Go to the home page</a>
+    <button class="btn" id="nf-search" type="button">Search the site</button>
   </div>
-</div><!-- page-wrapper -->
+</main>
 
-<footer>
-  <div class="footer-inner">
-    <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</span>
-    </div>
+<footer class="site-footer">
+  <div class="wrap foot-cols">
+    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</div>
+    <div><b>Contact</b><br /><a href="mailto:xinyuan.wei@ag.tamu.edu">xinyuan.wei@ag.tamu.edu</a></div>
+    <div><b>About</b><br /><a href="/pages/team-info.html">Team Info</a>, <a href="/pages/publications.html">Publications</a>, <a href="/pages/news.html">News</a></div>
   </div>
 </footer>
 
-<script src="/js/site.js"></script>
+<script src="/js/site.js?v=2"></script>
 <script>
 document.getElementById('nf-search').addEventListener('click', function () { openSearch(); });
 </script>

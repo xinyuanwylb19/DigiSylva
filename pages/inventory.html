@@ -17,143 +17,86 @@
   <link rel="icon" type="image/png" href="../assets/images/favicon.png" />
   <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
-  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="preload" href="../assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../css/style.css?v=2" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="../js/chart-style.js"></script>
   <style>
-    html, body { height: 100%; }
-    body { display: flex; flex-direction: column; padding-top: var(--nav-h); overflow: hidden; }
+    .map-layout { --side: 406px; }
+    .toolbar .form-input { width: 130px; }
+    .toolbar .form-input.bad { border-color: var(--red); }
 
-    .inv-toolbar {
-      padding: 0.6rem 1.5rem; background: white; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 0.6rem 1rem; flex-wrap: wrap; flex-shrink: 0;
-    }
-    .inv-toolbar .tb-group { display: inline-flex; align-items: center; gap: 0.6rem; }   /* a label stays with its control when the bar wraps */
-    .inv-toolbar .toolbar-label { font-size: 0.8rem; font-weight: 600; color: var(--text-light); letter-spacing: 0.05em; }
-    .inv-toolbar .form-select, .inv-toolbar .form-input { width: auto; padding: 0.4rem 0.7rem; font-size: 0.82rem; }
-    .inv-toolbar .form-input.bad { border-color: #d84315; }
-    .plot-count { font-size: 0.8rem; color: var(--green-mid); font-weight: 600; }
-    .toolbar-right { margin-left: auto; }
-    .site-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.2); flex-shrink: 0; }
-
-    .inv-layout { display: grid; grid-template-columns: 1fr 400px; flex: 1; min-height: 0; }
-    #inv-map { height: 100%; background: #eef3ee; }
-    .inv-card { background: white; border-left: 1px solid var(--border); overflow-y: auto; padding: 1.25rem 1.4rem; }
-
-    /* sites legend, drawn over the map */
-    .inv-legend { background: rgba(255,255,255,0.95); border-radius: 8px; box-shadow: var(--shadow-sm); padding: 0.3rem; display: flex; flex-direction: column; gap: 1px; }
-    .inv-legend button {
-      display: flex; align-items: center; gap: 0.4rem; border: none; background: none; cursor: pointer; text-align: left;
-      font-family: 'Inter', sans-serif; font-size: 0.74rem; font-weight: 500; color: var(--text-mid); padding: 0.16rem 0.4rem; border-radius: 5px;
-    }
-    .inv-legend button:hover { background: var(--green-pale); }
-    .inv-legend button.on { background: var(--green-pale); color: var(--green-dark); font-weight: 700; }
+    /* the sites, listed over the map */
+    .inv-legend { background: #fff; border: 1px solid var(--edge); border-radius: 3px; padding: 4px 0; display: flex; flex-direction: column; }
+    .inv-legend button { display: flex; align-items: center; gap: 8px; border: 0; background: none; cursor: pointer; text-align: left; font-size: 14.5px; color: var(--ink); padding: 3px 12px; }
+    .inv-legend button:hover { background: var(--pale); }
+    .inv-legend button.on { font-weight: 600; background: var(--pale); }
     .inv-legend .lg-code { display: none; }
-    .leaflet-bar a.inv-home { font-size: 18px; }
 
-    .inv-empty { color: var(--text-light); font-size: 0.9rem; text-align: center; padding: 3rem 1rem; line-height: 1.6; }
-    .inv-empty.err { color: #b3261e; }
-    .inv-empty .btn { margin-top: 1rem; }
-    .inv-spin {
-      width: 22px; height: 22px; border: 3px solid var(--green-bright); border-top-color: transparent; border-radius: 50%;
-      animation: invspin .8s linear infinite; margin: 0 auto 1rem;
-    }
-    @keyframes invspin { to { transform: rotate(360deg); } }
+    /* side panel: all sites, one site, or one plot */
+    .inv-card { font-size: 15px; }
+    .inv-card .site-dot { margin-right: 3px; }
+    .inv-card h2 { font-size: 24px; }
+    .inv-card h3 { font-size: 19px; border-top: 1px solid var(--line); margin-top: 20px; padding-top: 14px; margin-bottom: 6px; }
+    .inv-card .note { margin-top: 8px; }
+    .inv-card .btn-group { margin-top: 12px; }
+    .inv-card > .btn { margin-top: 6px; }
+    .inv-load { display: flex; align-items: center; gap: 10px; }
+    .inv-text { margin-top: 8px; }
+    .tiles { display: grid; grid-template-columns: repeat(3, auto); gap: 0 16px; border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+    .tile .val { font-size: 25px; font-weight: 600; line-height: 1.25; }
+    .tile .note { margin-top: 0; white-space: nowrap; }
+    .kv { display: grid; grid-template-columns: auto 1fr; }
+    .kv > div { padding: 5px 0; border-bottom: 1px solid var(--line); }
+    .kv .v { text-align: right; }
+    .chart-box { position: relative; margin: 8px 0 10px; }
+    .data-table { font-size: 14.5px; }
+    .data-table th, .data-table td { padding-left: 4px; padding-right: 4px; }
+    .data-table .l { text-align: left; }
+    .data-table tr.inv-year td { background: #f4f3cf; font-weight: 600; }
+    .sites-tbl tbody tr { cursor: pointer; }
+    .sites-tbl tbody tr:hover td { background: var(--ground); }
+    .sp-row { display: grid; grid-template-columns: 12px 1fr auto; column-gap: 8px; align-items: center; margin-bottom: 8px; }
+    .sp-sw { width: 12px; height: 12px; border-radius: 50%; }
+    .sp-name b { margin-right: 6px; }
+    .sp-n { color: var(--soft); white-space: nowrap; }
+    .sp-bar { grid-column: 1 / -1; height: 4px; background: #e9ede8; margin-top: 3px; }
+    .sp-bar i { display: block; height: 100%; }
 
-    .inv-back { background: none; border: none; color: var(--green-mid); font-family: 'Inter', sans-serif; font-size: 0.78rem; font-weight: 600; cursor: pointer; padding: 0; margin-bottom: 0.7rem; }
-    .inv-back:hover { color: var(--green-bright); }
-    .inv-plot-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.3rem; flex-wrap: wrap; }
-    .inv-plot-head h3 { color: var(--green-dark); font-family: 'Inter', sans-serif; font-size: 1.15rem; margin: 0; }
-    .site-badge { font-size: 0.7rem; font-weight: 700; color: #fff; padding: 0.15rem 0.55rem; border-radius: 100px; }
-    .inv-sub { font-size: 0.8rem; color: var(--text-light); line-height: 1.5; }
-    .inv-text { font-size: 0.8rem; color: var(--text-mid); line-height: 1.6; margin-top: 0.6rem; }
-
-    .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-top: 0.8rem; }
-    .tile { background: var(--green-pale); border-radius: 8px; padding: 0.5rem 0.3rem; text-align: center; min-width: 0; }
-    .tile .val { font-size: 1.05rem; font-weight: 700; color: var(--green-mid); font-family: 'Playfair Display', serif; white-space: nowrap; }
-    .tile .lbl { font-size: 0.66rem; color: var(--text-light); line-height: 1.35; }
-    .tile .rng { font-size: 0.64rem; color: var(--text-light); white-space: nowrap; }
-
-    .inv-sec-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--text-light); margin: 1.3rem 0 0.5rem; text-transform: uppercase; }
-    .inv-note { font-size: 0.72rem; color: var(--text-light); line-height: 1.55; margin-top: 0.5rem; }
-    .inv-note.err { color: #b3261e; }
-    .inv-note a, .inv-text a { font-weight: 600; }
-    .kv { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 0.9rem; }
-    .kv .k { font-size: 0.78rem; color: var(--text-light); }
-    .kv .v { font-size: 0.82rem; font-weight: 600; color: var(--green-dark); text-align: right; }
-    .chart-box { position: relative; margin-bottom: 0.6rem; }
-
-    table.inv-tbl { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
-    table.inv-tbl th { text-align: right; color: var(--green-dark); font-weight: 600; padding: 0.3rem 0.3rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    table.inv-tbl th:first-child { text-align: left; }
-    table.inv-tbl td { text-align: right; padding: 0.28rem 0.3rem; border-bottom: 1px solid #eef3ef; color: var(--text-mid); white-space: nowrap; }
-    table.inv-tbl td:first-child { text-align: left; font-weight: 600; color: var(--green-dark); }
-    table.inv-tbl tr.inv-year td { background: #fff8d6; color: var(--green-dark); font-weight: 700; }
-    table.inv-tbl td.l, table.inv-tbl th.l { text-align: left; }
-    table.sites-tbl tbody tr { cursor: pointer; }
-    table.sites-tbl tbody tr:hover td { background: var(--green-bg); }
-    table.sites-tbl td:first-child { white-space: normal; }
-    .site-cell { display: flex; align-items: center; gap: 0.4rem; }
-
-    .sp-row { display: grid; grid-template-columns: 11px 1fr auto; column-gap: 0.45rem; align-items: center; font-size: 0.78rem; margin-bottom: 0.45rem; color: var(--text-mid); }
-    .sp-sw { width: 11px; height: 11px; border-radius: 50%; }
-    .sp-name b { color: var(--green-dark); font-weight: 700; margin-right: 0.25rem; }
-    .sp-n { color: var(--text-light); font-size: 0.74rem; white-space: nowrap; }
-    .sp-bar { grid-column: 1 / -1; height: 4px; background: #eef3ef; border-radius: 2px; margin-top: 3px; overflow: hidden; }
-    .sp-bar i { display: block; height: 100%; border-radius: 2px; }
-
-    .tree-btn {
-      width: 100%; margin-top: 0.9rem; padding: 0.6rem; border: none; border-radius: var(--radius-sm);
-      background: var(--green-mid); color: #fff; font-weight: 600; font-size: 0.85rem; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-family: 'Inter', sans-serif;
-    }
-    .tree-btn:hover { background: var(--green-dark); }
-    .ds-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.7rem; }
-
-    /* Tree map modal */
-    .tm-overlay { position: fixed; inset: 0; background: rgba(10,20,12,0.6); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(3px); }
+    /* tree map window */
+    .tm-overlay { display: none; align-items: center; justify-content: center; padding: 16px; }
     .tm-overlay.on { display: flex; }
-    .tm-modal { background: #fff; border-radius: var(--radius-lg); width: 100%; max-width: 760px; max-height: 92vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 64px rgba(0,0,0,.4); }
-    .tm-head { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--border); }
-    .tm-titles { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.15rem 0.6rem; min-width: 0; }
-    .tm-head h4 { margin: 0; color: var(--green-dark); font-family: 'Inter', sans-serif; font-size: 1rem; }
-    .tm-head .tm-sub { font-size: 0.78rem; color: var(--text-light); }
-    .tm-close { margin-left: auto; flex-shrink: 0; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-light); line-height: 1; padding: 0.1rem 0.2rem; }
-    .tm-body { display: grid; grid-template-columns: 1fr 210px; gap: 1rem; padding: 1.25rem; overflow: auto; }
+    .tm-modal { background: #fff; border-radius: 3px; width: 100%; max-width: 860px; max-height: 92vh; overflow: hidden; display: flex; flex-direction: column; }
+    .tm-head { display: flex; align-items: baseline; gap: 12px; padding: 14px 22px 10px; border-bottom: 1px solid var(--line); }
+    .tm-head h4 { font-size: 20px; white-space: nowrap; }
+    .tm-head .close-btn { margin-left: auto; }
+    .tm-body { display: grid; grid-template-columns: 1fr 230px; gap: 18px; padding: 18px 22px; overflow: auto; font-size: 15px; }
     #tm-svg-wrap { display: flex; align-items: center; justify-content: center; }
-    .tm-legend { font-size: 0.76rem; }
-    .tm-legend .lg-title { font-weight: 700; color: var(--green-dark); margin-bottom: 0.5rem; font-size: 0.72rem; letter-spacing: 0.05em; }
-    .tm-legend .lg-row { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem; color: var(--text-mid); }
-    .tm-legend .lg-sw { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
-    .tm-note { font-size: 0.72rem; color: var(--text-light); margin-top: 0.6rem; line-height: 1.5; }
+    .lg-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .tm-body h4 { margin-bottom: 6px; }
+    .tm-body .note { margin-top: 10px; }
     .tm-table { grid-column: 1 / -1; overflow-x: auto; }
     .tree-dot { cursor: pointer; }
-    .tm-tip { position: fixed; background: #1b4332; color: #fff; font-size: 0.72rem; padding: 0.3rem 0.5rem; border-radius: 5px; pointer-events: none; z-index: 10001; display: none; white-space: nowrap; }
+    .tm-tip { position: fixed; background: var(--deep); color: #fff; font-size: 14.5px; padding: 4px 10px; border-radius: 3px; pointer-events: none; z-index: 3001; display: none; white-space: nowrap; }
 
     @media (max-width: 900px) {
-      body { display: block; overflow: auto; }
-      .inv-layout { grid-template-columns: 1fr; }
-      #inv-map { height: 55vh; }
-      .inv-card { border-left: none; border-top: 1px solid var(--border); overflow: visible; }
-      .tm-body { grid-template-columns: 1fr; }
-      .toolbar-right { margin-left: 0; }
-      .inv-toolbar { padding: 0.6rem 1rem; }
-      .page-header p { white-space: normal; }
+      .tm-body { grid-template-columns: minmax(0, 1fr); }
+      .tm-head { flex-wrap: wrap; row-gap: 0; }
+      #tm-sub { order: 3; width: 100%; }
       .inv-legend .lg-full { display: none; }
       .inv-legend .lg-code { display: inline; }
     }
   </style>
 </head>
-<body>
+<body class="map-page">
 
-<!-- Navigation -->
-<nav class="navbar">
-  <a class="nav-brand" href="../index.html">
-    <img src="../assets/images/DigiSylva_mark.png" alt="" class="brand-mark" />
-    <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
-  </a>
-  <ul class="nav-links">
+<!-- Menu bar -->
+<nav class="navbar" aria-label="Main menu">
+  <a class="nav-brand" href="../index.html"><img src="../assets/images/DigiSylva_mark_small.png" alt="" width="43" height="40" /><span>DigiSylva</span></a>
+  <button class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  <ul class="nav-links" id="nav-links">
     <li><a href="../index.html">Home</a></li>
     <li><a href="explorer.html">Forest Explorer</a></li>
     <li><a href="inventory.html" class="active" aria-current="page">Forest Inventory</a></li>
@@ -166,65 +109,60 @@
     <li><a href="news.html">News</a></li>
     <li><a href="team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 <span>Search</span></button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" /><path d="M10.3 10.3 15 15" /></svg><span>Search</span></button>
 </nav>
 
-<!-- Page Header -->
 <div class="page-header">
-  <div class="page-header-inner">
+  <div class="wrap page-header-inner">
     <h1>Forest Inventory</h1>
     <p>Field plots with accurate locations, tree measurements, and airborne laser scanning metrics</p>
   </div>
 </div>
 
-<!-- Toolbar -->
-<div class="inv-toolbar">
-  <label class="tb-group"><span class="toolbar-label">Site:</span>
-    <select id="site-select" class="form-select" style="min-width:150px;" title="Show the plots of one site">
-      <option value="ALL">All sites</option>
-    </select>
-  </label>
-  <label class="tb-group"><span class="toolbar-label">Plot:</span>
-    <input id="plot-box" class="form-input" type="text" list="plot-list" style="width:118px;" placeholder="e.g. HL_008" autocomplete="off" title="Type a plot ID, then press Enter" />
-  </label>
-  <datalist id="plot-list"></datalist>
-  <label class="tb-group"><span class="toolbar-label">Base:</span>
-    <select id="base-select" class="form-select" style="min-width:110px;" title="Base map">
+<!-- Tools -->
+<div class="toolbar">
+  <div class="tb-group">
+    <label class="toolbar-label" for="site-select">Site:</label>
+    <select id="site-select" class="form-select" title="Show the plots of one site"><option value="ALL">All sites</option></select>
+  </div>
+  <div class="tb-group">
+    <label class="toolbar-label" for="plot-box">Plot:</label>
+    <input id="plot-box" class="form-input" type="text" list="plot-list" placeholder="e.g. HL_008" autocomplete="off" title="Type a plot ID, then press Enter" />
+    <datalist id="plot-list"></datalist>
+  </div>
+  <div class="tb-group">
+    <label class="toolbar-label" for="base-select">Base map:</label>
+    <select id="base-select" class="form-select">
       <option value="streets">Streets</option>
       <option value="satellite">Satellite</option>
       <option value="topo">Topo</option>
     </select>
-  </label>
-  <span id="plot-count" class="plot-count"></span>
+  </div>
+  <span id="plot-count"></span>
   <div class="toolbar-right">
-    <a class="btn btn-sm btn-dark" href="https://doi.org/10.7910/DVN/A3EUOQ" target="_blank" rel="noopener" title="Open the DigiSylva dataset on Harvard Dataverse">⬇ Dataset</a>
+    <a class="btn btn-primary" href="https://doi.org/10.7910/DVN/A3EUOQ" target="_blank" rel="noopener" title="Open the DigiSylva dataset on Harvard Dataverse">Get the dataset</a>
   </div>
 </div>
 
-<!-- Layout -->
-<div class="inv-layout">
-  <div id="inv-map"></div>
-  <div class="inv-card" id="inv-card">
-    <div class="inv-empty"><div class="inv-spin"></div>Reading the DigiSylva inventory tables...</div>
-  </div>
+<div class="map-layout">
+  <div class="map-wrap"><div id="inv-map"></div></div>
+  <div class="sidebar inv-card" id="inv-card"><p class="inv-load"><span class="spin"></span>Reading the DigiSylva inventory tables...</p></div>
 </div>
 
-<!-- Tree map modal -->
-<div class="tm-overlay" id="tm-overlay">
+<!-- Tree map window -->
+<div class="overlay tm-overlay" id="tm-overlay" role="dialog" aria-modal="true" aria-labelledby="tm-title">
   <div class="tm-modal">
     <div class="tm-head">
-      <div class="tm-titles">
-        <h4 id="tm-title">Tree map</h4>
-        <span class="tm-sub" id="tm-sub"></span>
-      </div>
-      <button class="tm-close" id="tm-close" type="button" title="Close">✕</button>
+      <h4 id="tm-title">Tree map</h4>
+      <span id="tm-sub"></span>
+      <button class="close-btn" id="tm-close" type="button">Close</button>
     </div>
     <div class="tm-body">
       <div id="tm-svg-wrap"></div>
-      <div class="tm-legend">
-        <div class="lg-title">SPECIES</div>
+      <div>
+        <h4>Species</h4>
         <div id="tm-legend-list"></div>
-        <div class="tm-note">Each dot is a tree, placed by its azimuth and distance from the plot center. North is up, and the outer circle is the plot boundary. Dot size grows with DBH. Hollow dots are snags (standing dead trees).</div>
+        <div class="note">Each dot is a tree, placed by its azimuth and distance from the plot center. North is up, and the outer circle is the plot boundary. Dot size grows with DBH. Hollow dots are snags (standing dead trees).</div>
       </div>
       <div class="tm-table" id="tm-table"></div>
     </div>
@@ -232,12 +170,8 @@
 </div>
 <div class="tm-tip" id="tm-tip"></div>
 
-<footer>
-  <div class="footer-inner">
-    <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</span>
-    </div>
-  </div>
+<footer class="site-footer">
+  <div class="wrap">© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</div>
 </footer>
 
 <script>
@@ -651,12 +585,12 @@ function initMap() {
   const Home = L.Control.extend({                                        // under the zoom buttons: back to the opening view
     options: { position: 'topleft' },
     onAdd: function () {
-      const bar = L.DomUtil.create('div', 'leaflet-bar'), a = L.DomUtil.create('a', 'inv-home', bar);
+      const bar = L.DomUtil.create('div', 'leaflet-bar'), a = L.DomUtil.create('a', 'home-view', bar);
       a.href = '#';
       a.title = 'Show all sites on the map of the United States';
       a.setAttribute('role', 'button');
       a.setAttribute('aria-label', a.title);
-      a.textContent = '⌂';
+      a.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 8 8 2.5 14.5 8M3.5 6.8v6.7h9V6.8" /></svg>';
       L.DomEvent.disableClickPropagation(bar);
       L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); goHome(); });
       return bar;
@@ -814,7 +748,7 @@ function refreshCard() {
 }
 
 function tile(value, label, range) {
-  return '<div class="tile"><div class="val">' + value + '</div><div class="lbl">' + label + '</div>' + (range ? '<div class="rng">' + range + '</div>' : '') + '</div>';
+  return '<div class="tile"><div>' + label + '</div><div class="val">' + value + '</div>' + (range ? '<div class="note">' + range + '</div>' : '') + '</div>';
 }
 function yearSpan(years) {
   const list = Object.keys(years).map(Number).sort(function (a, b) { return a - b; });
@@ -822,6 +756,7 @@ function yearSpan(years) {
   if (list.length > 2 && list[list.length - 1] - list[0] === list.length - 1) return list[0] + '-' + list[list.length - 1];
   return list.join(list.length === 2 ? ' and ' : ', ');
 }
+function dot(site) { return '<span class="site-dot" style="background:' + siteColor(site) + '"></span> '; }
 function acqLabel(a) { return a.year + ' ' + a.src; }
 
 function speciesBars(counts, limit) {
@@ -833,40 +768,39 @@ function speciesBars(counts, limit) {
   const max = top.length ? top[0].n : 1;
   const row = function (color, label, n) {
     return '<div class="sp-row"><span class="sp-sw" style="background:' + color + '"></span><span class="sp-name">' + label + '</span>' +
-      '<span class="sp-n">' + fmt(n) + ' · ' + fmt(100 * n / total, 1) + '%</span>' +
+      '<span class="sp-n">' + fmt(n) + ' (' + fmt(100 * n / total, 1) + '%)</span>' +
       '<span class="sp-bar"><i style="width:' + (100 * n / max).toFixed(1) + '%;background:' + color + '"></i></span></div>';
   };
   let html = top.map(function (x) { return row(sppColor(x.sp), '<b>' + esc(x.sp) + '</b>' + esc(sppName(x.sp)), x.n); }).join('');
   if (rest.length) {
-    html += row('#b0bec5', esc(count(rest.length, 'other species').replace(/speciess$/, 'species')), rest.reduce(function (s, x) { return s + x.n; }, 0));
+    html += row('#a9b5ab', esc(count(rest.length, 'other species').replace(/speciess$/, 'species')), rest.reduce(function (s, x) { return s + x.n; }, 0));
   }
   return html;
 }
 
 function datasetBlock() {
-  let html = '<div class="inv-sec-title">Dataset</div>';
+  let html = '<h3>Dataset</h3>';
   html += '<div class="inv-text">' + esc(PAPER.authors) + ' ' + esc(PAPER.title) + ' <em>' + esc(PAPER.journal) + '</em> ' + esc(PAPER.status) + '. ' +
     '<a href="' + PAPER.url + '" target="_blank" rel="noopener">' + PAPER.url + '</a></div>';
-  html += '<div class="ds-actions"><a class="btn btn-sm btn-primary" href="' + DATASET.url + '" target="_blank" rel="noopener">⬇ Get the dataset</a>' +
-    '<a class="btn btn-sm btn-dark" href="' + PAPER.url + '" target="_blank" rel="noopener">📄 Read the paper</a></div>';
+  html += '<div class="btn-group"><a class="btn btn-primary" href="' + DATASET.url + '" target="_blank" rel="noopener">Get the dataset</a>' +
+    '<a class="btn" href="' + PAPER.url + '" target="_blank" rel="noopener">Read the paper</a></div>';
   return html;
 }
 
 function treeStatus() {
-  if (state.treeError) return '<div class="inv-note err">The tree table could not be read. <a href="#" data-act="retry">Try again</a></div>';
-  return '<div class="inv-note">Reading the tree table...</div>';
+  if (state.treeError) return '<div class="note err">The tree table could not be read. <a href="#" data-act="retry">Try again</a></div>';
+  return '<div class="note">Reading the tree table...</div>';
 }
 
 // What a number that needs the tree table shows until that table is read
-function pending() { return state.treeError ? '-' : '…'; }
+function pending() { return state.treeError ? '-' : '...'; }
 
 function renderSummary(keepScroll) {
   const site = state.site, list = visiblePlots(), s = summarize(list);
   const all = site === 'ALL';
-  let html = '<div class="inv-plot-head"><h3>' + (all ? 'All sites' : esc(siteName(site))) + '</h3>' +
-    (all ? '' : '<span class="site-badge" style="background:' + siteColor(site) + '">' + esc(site) + '</span>') + '</div>';
-  html += '<div class="inv-sub">' + count(s.plots, 'plot') + ' · ' + count(s.trees, 'tree') + ' measured' +
-    (s.snags ? ' (' + count(s.snags, 'snag') + ')' : '') + (s.years && Object.keys(s.years).length ? ' · inventoried in ' + yearSpan(s.years) : '') + '</div>';
+  let html = '<h2>' + (all ? 'All sites' : dot(site) + esc(siteName(site))) + '</h2>';
+  html += '<div class="inv-sub">' + count(s.plots, 'plot') + ', ' + count(s.trees, 'tree') + ' measured' +
+    (s.snags ? ' (' + count(s.snags, 'snag') + ')' : '') + (s.years && Object.keys(s.years).length ? ', inventoried in ' + yearSpan(s.years) : '') + '</div>';
   if (all) {
     const radius = stat(state.plots.map(function (p) { return p.radius; })), area = stat(state.plots.map(function (p) { return p.area; }));
     html += '<div class="inv-text">' + (radius && area && radius.min === radius.max && area.min === area.max
@@ -880,33 +814,33 @@ function renderSummary(keepScroll) {
     tile(s.agb ? fmt(s.agb.mean, 2) : pending(), 'AGB, kgC/m²', s.agb ? fmt(s.agb.min, 2) + ' - ' + fmt(s.agb.max, 2) : '') +
     tile(s.vol ? fmt(s.vol.mean, 1) : pending(), 'Volume, m³/ha', s.vol ? fmt(s.vol.min, 1) + ' - ' + fmt(s.vol.max, 1) : '') +
     tile(s.tph ? fmt(s.tph.mean, 0) : '-', 'Trees per hectare', s.tph ? fmt(s.tph.min, 0) + ' - ' + fmt(s.tph.max, 0) : '') + '</div>';
-  html += '<div class="inv-note">Mean of the plots, with the lowest and highest plot below it. Aboveground biomass (AGB) and stem volume are those of the inventory year. AGB is expressed as carbon and is the mean of four allometric methods.</div>';
+  html += '<div class="note">Mean of the plots, with the lowest and highest plot below it. Aboveground biomass (AGB) and stem volume are those of the inventory year. AGB is expressed as carbon and is the mean of four allometric methods.</div>';
   if (!state.trees) html += treeStatus();
 
   if (all) {
-    html += '<div class="inv-sec-title">Sites</div><table class="inv-tbl sites-tbl"><thead><tr><th>Site</th><th>Plots</th><th>Trees</th><th title="Mean aboveground biomass of the plots, kgC/m²">AGB</th><th title="Mean stem volume of the plots, m³/ha">Volume</th></tr></thead><tbody>';
+    html += '<h3>Sites</h3><table class="data-table sites-tbl"><thead><tr><th>Site</th><th>Plots</th><th>Trees</th><th title="Mean aboveground biomass of the plots, kgC/m²">AGB</th><th title="Mean stem volume of the plots, m³/ha">Volume</th></tr></thead><tbody>';
     siteList().forEach(function (code) {
       const t = summarize(state.plots.filter(function (p) { return p.site === code; }));
-      html += '<tr data-site="' + esc(code) + '" title="Show ' + esc(siteName(code)) + '"><td><span class="site-cell"><span class="site-dot" style="background:' + siteColor(code) + '"></span>' + esc(siteName(code)) + '</span></td>' +
+      html += '<tr data-site="' + esc(code) + '" title="Show ' + esc(siteName(code)) + '"><td>' + dot(code) + esc(siteName(code)) + '</td>' +
         '<td>' + fmt(t.plots) + '</td><td>' + fmt(t.trees) + '</td><td>' + (t.agb ? fmt(t.agb.mean, 2) : pending()) + '</td><td>' + (t.vol ? fmt(t.vol.mean, 1) : pending()) + '</td></tr>';
     });
-    html += '</tbody></table><div class="inv-note">AGB in kgC/m² and volume in m³/ha. Click a site to show only its plots.</div>';
+    html += '</tbody></table><div class="note">AGB in kgC/m² and volume in m³/ha. Click a site to show only its plots.</div>';
   } else if (s.years) {
     const years = Object.keys(s.years).sort();
-    html += '<div class="inv-sec-title">Inventory</div><div class="kv">' +
+    html += '<h3>Inventory</h3><div class="kv">' +
       years.map(function (y) { return '<div class="k">Measured in ' + esc(y) + '</div><div class="v">' + count(s.years[y], 'plot') + '</div>'; }).join('') +
       (s.empty ? '<div class="k">No trees of 10 cm DBH or more</div><div class="v">' + count(s.empty, 'plot') + '</div>' : '') + '</div>';
   }
 
   if (s.species && Object.keys(s.species).length) {
-    html += '<div class="inv-sec-title">Species</div>' + speciesBars(s.species, 8) +
-      '<div class="inv-note">Share of the measured trees, ' + count(Object.keys(s.species).length, 'species').replace(/speciess$/, 'species') + ' in all.</div>';
+    html += '<h3>Species</h3>' + speciesBars(s.species, 8) +
+      '<div class="note">Share of the measured trees, ' + count(Object.keys(s.species).length, 'species').replace(/speciess$/, 'species') + ' in all.</div>';
   }
 
   if (s.acq.length) {
-    html += '<div class="inv-sec-title">Airborne laser scanning</div><table class="inv-tbl"><thead><tr><th>Acquisition</th><th>Plots covered</th></tr></thead><tbody>' +
+    html += '<h3>Airborne laser scanning</h3><table class="data-table"><thead><tr><th>Acquisition</th><th>Plots covered</th></tr></thead><tbody>' +
       s.acq.map(function (x) { return '<tr><td>' + esc(acqLabel(x.acq)) + '</td><td>' + fmt(x.plots) + '</td></tr>'; }).join('') + '</tbody></table>' +
-      '<div class="inv-note">' + count(s.clouds, 'plot-level point cloud') + ' in all. Each plot has height metrics for the acquisitions that cover it. The point clouds themselves, with NAIP and HLS imagery of every plot, are in the dataset.</div>';
+      '<div class="note">' + count(s.clouds, 'plot-level point cloud') + ' in all. Each plot has height metrics for the acquisitions that cover it. The point clouds themselves, with NAIP and HLS imagery of every plot, are in the dataset.</div>';
   }
   html += datasetBlock();
   setCard(html, keepScroll);
@@ -917,19 +851,19 @@ function renderPlot(p, keepScroll) {
   const at = atInventory(p);
   const snags = trees ? trees.filter(function (t) { return t.snag; }).length : 0;
   const noTrees = trees !== null && trees.length === 0;
-  const back = state.site === 'ALL' ? 'All sites' : siteName(state.site);
+  const back = state.site === 'ALL' ? 'all sites' : siteName(state.site);
 
-  let html = '<button class="inv-back" type="button" data-act="back">← ' + esc(back) + '</button>';
-  html += '<div class="inv-plot-head"><h3>' + esc(p.id) + '</h3><span class="site-badge" style="background:' + siteColor(p.site) + '">' + esc(siteName(p.site)) + '</span></div>';
-  html += '<div class="inv-sub">' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + (p.year !== null ? ' · inventoried in ' + p.year : '') + '</div>';
+  let html = '<button class="close-btn" type="button" data-act="back">Back to ' + esc(back) + '</button>';
+  html += '<h2>' + dot(p.site) + esc(p.id) + '</h2>';
+  html += '<div class="inv-sub">' + esc(siteName(p.site)) + (p.year !== null ? ', inventoried in ' + p.year : '') + '<br>' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + '</div>';
 
   html += '<div class="tiles">' +
     tile(at ? fmt(at.agb, 2) : pending(), 'AGB, kgC/m²') + tile(at ? fmt(at.vol, 1) : pending(), 'Volume, m³/ha') + tile(fmt(p.tph, 0), 'Trees per hectare') + '</div>';
-  if (noTrees) html += '<div class="inv-note">No trees with a DBH of 10 cm or more were recorded in this plot, so its biomass and volume are zero.</div>';
-  else if (at) html += '<div class="inv-note">Aboveground biomass (AGB) and stem volume ' + (at.year !== null ? 'in the inventory year, ' + at.year : 'of the measured trees') + '. AGB is expressed as carbon and is the mean of four allometric methods.</div>';
+  if (noTrees) html += '<div class="note">No trees with a DBH of 10 cm or more were recorded in this plot, so its biomass and volume are zero.</div>';
+  else if (at) html += '<div class="note">Aboveground biomass (AGB) and stem volume ' + (at.year !== null ? 'in the inventory year, ' + at.year : 'of the measured trees') + '. AGB is expressed as carbon and is the mean of four allometric methods.</div>';
   else if (!state.trees) html += treeStatus();
 
-  html += '<div class="inv-sec-title">Plot</div><div class="kv">' +
+  html += '<h3>Plot</h3><div class="kv">' +
     '<div class="k">Trees measured</div><div class="v">' + fmt(p.nTrees) + (snags ? ' (' + count(snags, 'snag') + ')' : '') + '</div>';
   if (trees && trees.length) {
     const dbh = stat(trees.map(function (t) { return t.dbh; }));
@@ -940,9 +874,9 @@ function renderPlot(p, keepScroll) {
     '<div class="k">Coordinate system</div><div class="v">NAD83 / UTM zone ' + DATASET.utmZone + 'N</div></div>';
 
   if (state.years.length) {
-    html += '<div class="inv-sec-title">Aboveground biomass and volume</div>' +
-      '<div class="chart-box" style="height:190px;"><canvas id="agb-chart"></canvas></div>' +
-      '<table class="inv-tbl"><thead><tr><th>Year</th>' +
+    html += '<h3>Aboveground biomass and volume</h3>' +
+      '<div class="chart-box" style="height:250px;"><canvas id="agb-chart"></canvas></div>' +
+      '<table class="data-table"><thead><tr><th>Year</th>' +
       state.methods.map(function (k) { return '<th title="AGB, ' + esc(METHODS[k]) + ', kgC/m²">' + k + '</th>'; }).join('') +
       '<th title="AGB, mean of the methods, kgC/m²">Mean</th><th title="Stem volume, m³/ha">Volume</th></tr></thead><tbody>' +
       state.years.map(function (y, i) {
@@ -950,34 +884,34 @@ function renderPlot(p, keepScroll) {
           state.methods.map(function (k) { return '<td>' + fmt(p.agb[k][i], 2) + '</td>'; }).join('') +
           '<td>' + fmt(p.agb.mean[i], 2) + '</td><td>' + fmt(p.vol[i], 1) + '</td></tr>';
       }).join('') + '</tbody></table>' +
-      '<div class="inv-note">AGB in kgC/m² (multiply by 10 for MgC/ha): ' +
+      '<div class="note">AGB in kgC/m² (multiply by 10 for MgC/ha): ' +
       state.methods.map(function (k) { return k + ' ' + esc(METHODS[k]); }).join(', ') + (state.methods.length ? ', and their mean. ' : '') +
       'Volume in m³/ha (Westfall et al. 2024). ' +
       (p.year !== null ? 'The highlighted row is the field inventory year. ' : '') +
       (noTrees ? '' : 'The other years, those of the laser scanning acquisitions, are reconstructed from the measured trees with a fixed yearly diameter increment per species group, so they are approximate.') + '</div>';
   }
 
-  html += '<div class="inv-sec-title">Airborne laser scanning</div>';
+  html += '<h3>Airborne laser scanning</h3>';
   if (p.als.length) {
-    html += '<div class="chart-box" style="height:170px;"><canvas id="als-chart"></canvas></div>' +
-      '<table class="inv-tbl"><thead><tr><th>Acquisition</th><th title="Returns per square meter">Returns/m²</th><th title="Mean height of the returns, m">Mean</th><th title="Median height of the returns, m">P50</th><th title="90th percentile of the return heights, m">P90</th><th title="Highest return, m">Max</th></tr></thead><tbody>' +
+    html += '<div class="chart-box" style="height:230px;"><canvas id="als-chart"></canvas></div>' +
+      '<table class="data-table"><thead><tr><th>Acquisition</th><th title="Returns per square meter">Returns/m²</th><th title="Mean height of the returns, m">Mean</th><th title="Median height of the returns, m">P50</th><th title="90th percentile of the return heights, m">P90</th><th title="Highest return, m">Max</th></tr></thead><tbody>' +
       p.als.map(function (a) {
         return '<tr><td>' + esc(acqLabel(a)) + '</td><td>' + fmt(a.density, 2) + '</td><td>' + fmt(a.mean, 2) + '</td><td>' + fmt(a.p50, 2) + '</td><td>' + fmt(a.p90, 2) + '</td><td>' + fmt(a.max, 2) + '</td></tr>';
       }).join('') + '</tbody></table>' +
-      '<div class="inv-note">Heights above ground (m) of the laser returns inside the plot. The acquisitions differ in sensor and point density, so a difference between two of them is not only a change in the forest. The plot table of the dataset holds more height percentiles for each acquisition.</div>';
+      '<div class="note">Heights above ground (m) of the laser returns inside the plot. The acquisitions differ in sensor and point density, so a difference between two of them is not only a change in the forest. The plot table of the dataset holds more height percentiles for each acquisition.</div>';
   } else {
-    html += '<div class="inv-note">No laser scanning metrics for this plot.</div>';
+    html += '<div class="note">No laser scanning metrics for this plot.</div>';
   }
 
-  html += '<div class="inv-sec-title">Trees</div>';
+  html += '<h3>Trees</h3>';
   if (trees === null) html += treeStatus();
-  else if (!trees.length) html += '<div class="inv-note">No trees with a DBH of 10 cm or more were recorded in this plot.</div>';
+  else if (!trees.length) html += '<div class="note">No trees with a DBH of 10 cm or more were recorded in this plot.</div>';
   else {
     const counts = {};
     trees.forEach(function (t) { counts[t.sp] = (counts[t.sp] || 0) + 1; });
-    html += speciesBars(counts, 0) + '<button class="tree-btn" type="button" data-act="treemap">🌳 View tree map (' + count(trees.length, 'tree') + ')</button>';
+    html += speciesBars(counts, 0) + '<button class="btn btn-primary" type="button" data-act="treemap">View tree map (' + count(trees.length, 'tree') + ')</button>';
   }
-  html += '<div class="inv-note" style="margin-top:1rem;">Source: DigiSylva dataset, <a href="' + DATASET.url + '" target="_blank" rel="noopener">doi:' + esc(DATASET.doi) + '</a>.</div>';
+  html += '<div class="note" style="margin-top:1rem;">Source: DigiSylva dataset, <a href="' + DATASET.url + '" target="_blank" rel="noopener">doi:' + esc(DATASET.doi) + '</a>.</div>';
 
   setCard(html, keepScroll);
   drawAgbChart(p);
@@ -992,24 +926,24 @@ function drawAgbChart(p) {
   const points = function (list) { return years.map(function (y, i) { return { x: y, y: list[i] }; }); };
   const low = years.map(function (y, i) { const v = state.methods.map(function (k) { return p.agb[k][i]; }).filter(function (x) { return x !== null; }); return v.length ? Math.min.apply(null, v) : null; });
   const high = years.map(function (y, i) { const v = state.methods.map(function (k) { return p.agb[k][i]; }).filter(function (x) { return x !== null; }); return v.length ? Math.max.apply(null, v) : null; });
-  const tick = { font: { size: 9 } };
+  const green = CHART_COLORS.green, amber = CHART_COLORS.amber;
   charts.agb = new Chart(canvas.getContext('2d'), {
     type: 'line',
     data: { datasets: [
       { label: 'Lowest method', data: points(low), borderWidth: 0, pointRadius: 0, pointHitRadius: 0, fill: false, tension: 0.25, yAxisID: 'y' },
-      { label: 'Range of the methods', data: points(high), borderWidth: 0, pointRadius: 0, pointHitRadius: 0, backgroundColor: 'rgba(45,106,79,0.18)', fill: '-1', tension: 0.25, yAxisID: 'y' },
-      { label: 'AGB (kgC/m²)', data: points(p.agb.mean), borderColor: '#2d6a4f', backgroundColor: '#2d6a4f', borderWidth: 2, tension: 0.25, fill: false, yAxisID: 'y',
+      { label: 'Range of the methods', data: points(high), borderWidth: 0, pointRadius: 0, pointHitRadius: 0, backgroundColor: green + '30', fill: '-1', tension: 0.25, yAxisID: 'y' },
+      { label: 'AGB (kgC/m²)', data: points(p.agb.mean), borderColor: green, backgroundColor: green, borderWidth: 2, tension: 0.25, fill: false, yAxisID: 'y',
         pointRadius: years.map(function (y) { return y === p.year ? 6 : 2.5; }),
         pointHoverRadius: years.map(function (y) { return y === p.year ? 7 : 4; }),
-        pointBackgroundColor: years.map(function (y) { return y === p.year ? '#ffd000' : '#2d6a4f'; }),
-        pointBorderColor: '#1b4332', pointBorderWidth: years.map(function (y) { return y === p.year ? 2 : 0; }) },
-      { label: 'Volume (m³/ha)', data: points(p.vol), borderColor: '#c9a84c', backgroundColor: '#c9a84c', borderWidth: 2, pointRadius: 2.5, tension: 0.25, fill: false, yAxisID: 'y2' }
+        pointBackgroundColor: years.map(function (y) { return y === p.year ? '#ffd000' : green; }),
+        pointBorderColor: '#123524', pointBorderWidth: years.map(function (y) { return y === p.year ? 2 : 0; }) },
+      { label: 'Volume (m³/ha)', data: points(p.vol), borderColor: amber, backgroundColor: amber, borderWidth: 2, pointRadius: 2.5, tension: 0.25, fill: false, yAxisID: 'y2' }
     ] },
     options: {
       responsive: true, maintainAspectRatio: false, animation: false,
       interaction: { mode: 'index', intersect: false },
       plugins: {
-        legend: { labels: { font: { size: 10 }, boxWidth: 12, filter: function (item) { return item.datasetIndex !== 0; } } },
+        legend: { labels: { boxWidth: 12, boxHeight: 8, filter: function (item) { return item.datasetIndex !== 0; } } },
         tooltip: {
           filter: function (item) { return item.datasetIndex >= 2; },
           callbacks: {
@@ -1030,9 +964,9 @@ function drawAgbChart(p) {
       scales: {
         x: { type: 'linear', min: years[0] - 0.6, max: years[years.length - 1] + 0.6, grid: { display: false },
              afterBuildTicks: function (axis) { axis.ticks = years.map(function (y) { return { value: y }; }); },
-             ticks: { font: { size: 9 }, autoSkip: false, minRotation: 90, maxRotation: 90, callback: function (v) { return String(v); } } },
-        y: { position: 'left', beginAtZero: true, ticks: Object.assign({ color: '#2d6a4f' }, tick), title: { display: true, text: 'kgC/m²', color: '#2d6a4f', font: { size: 9 } } },
-        y2: { position: 'right', beginAtZero: true, ticks: Object.assign({ color: '#a5873a' }, tick), grid: { drawOnChartArea: false }, title: { display: true, text: 'm³/ha', color: '#a5873a', font: { size: 9 } } }
+             ticks: { autoSkip: false, minRotation: 90, maxRotation: 90, callback: function (v) { return String(v); } } },
+        y: { position: 'left', beginAtZero: true, title: { display: true, text: 'AGB (kgC/m²)' } },
+        y2: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: 'Volume (m³/ha)' } }
       }
     }
   });
@@ -1047,20 +981,20 @@ function drawAlsChart(p) {
   charts.als = new Chart(canvas.getContext('2d'), {
     type: 'line',
     data: { labels: p.als.map(function (a) { return [String(a.year), a.src]; }),
-            datasets: [line('Max', 'max', '#1b4332', [4, 3]), line('P90', 'p90', '#2d6a4f'), line('P50', 'p50', '#52b788'), line('Mean', 'mean', '#c9a84c')] },
+            datasets: [line('Max', 'max', CHART_COLORS.gray, [4, 3]), line('P90', 'p90', CHART_COLORS.green), line('P50', 'p50', CHART_COLORS.blue), line('Mean', 'mean', CHART_COLORS.amber)] },
     options: {
       responsive: true, maintainAspectRatio: false, animation: false,
       interaction: { mode: 'index', intersect: false },
       plugins: {
-        legend: { labels: { font: { size: 10 }, boxWidth: 12 } },
+        legend: { labels: { usePointStyle: true, pointStyle: 'line', pointStyleWidth: 20 } },
         tooltip: { callbacks: {
           title: function (items) { return items.length ? acqLabel(p.als[items[0].dataIndex]) : ''; },
           label: function (item) { return ' ' + item.dataset.label + ': ' + fmt(item.parsed.y, 2) + ' m'; }
         } }
       },
       scales: {
-        x: { grid: { display: false }, ticks: { font: { size: 9 }, autoSkip: false, maxRotation: 0 } },
-        y: { beginAtZero: true, ticks: { font: { size: 9 } }, title: { display: true, text: 'Height above ground (m)', font: { size: 9 } } }
+        x: { grid: { display: false }, ticks: { font: { size: 11 }, autoSkip: false, maxRotation: 0 } },
+        y: { beginAtZero: true, title: { display: true, text: 'Height above ground (m)' } }
       }
     }
   });
@@ -1069,8 +1003,8 @@ function drawAlsChart(p) {
 /* ----------------------------------------------------------- the tree map */
 let shownTrees = [];
 function treeLine(t) {
-  return 'Tree ' + t.n + ' · ' + t.sp + (sppName(t.sp) ? ' ' + sppName(t.sp) : '') + (t.snag ? ' (snag)' : '') +
-    ' · DBH ' + fmt(t.dbh, 1) + ' cm · height ' + fmt(t.h, 1) + ' m';
+  return 'Tree ' + t.n + ', ' + t.sp + (sppName(t.sp) ? ' ' + sppName(t.sp) : '') + (t.snag ? ' (snag)' : '') +
+    ', DBH ' + fmt(t.dbh, 1) + ' cm, height ' + fmt(t.h, 1) + ' m';
 }
 function openTreeMap() {
   const p = state.plot;
@@ -1080,18 +1014,18 @@ function openTreeMap() {
   const snags = all.filter(function (t) { return t.snag; }).length;
   const R = p.radius || Math.max.apply(null, placed.map(function (t) { return t.d; }).concat([8])) + 1;
   $('tm-title').textContent = 'Tree map - ' + p.id;
-  $('tm-sub').textContent = siteName(p.site) + ' · ' + count(all.length, 'tree') + (snags ? ' (' + count(snags, 'snag') + ')' : '') + ' · radius ' + fmt(R, 2) + ' m';
+  $('tm-sub').textContent = siteName(p.site) + ', ' + count(all.length, 'tree') + (snags ? ' (' + count(snags, 'snag') + ')' : '') + ', radius ' + fmt(R, 2) + ' m';
 
   const size = 400, cx = size / 2, cy = size / 2, scale = (size / 2 - 26) / R;
   const dotRadius = function (dbh) { return Math.max(3.5, Math.min(14, 2 + 0.17 * (dbh || 10))); };
   shownTrees = placed.slice().sort(function (a, b) { return (b.dbh || 0) - (a.dbh || 0); });       // large first, so small trees stay on top
   let svg = '<svg id="tm-svg" viewBox="0 0 ' + size + ' ' + size + '" width="100%" style="max-width:' + size + 'px;" role="img" aria-label="Map of the trees in plot ' + esc(p.id) + '">';
-  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R * scale) + '" fill="#f3f8f3" stroke="#2d6a4f" stroke-width="1.5"/>';
-  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R * scale / 2) + '" fill="none" stroke="#cfe3d2" stroke-width="1" stroke-dasharray="3 3"/>';
-  svg += '<line x1="' + cx + '" y1="' + (cy - R * scale) + '" x2="' + cx + '" y2="' + (cy + R * scale) + '" stroke="#e3efe4" stroke-width="1"/>';
-  svg += '<line x1="' + (cx - R * scale) + '" y1="' + cy + '" x2="' + (cx + R * scale) + '" y2="' + cy + '" stroke="#e3efe4" stroke-width="1"/>';
-  svg += '<text x="' + cx + '" y="' + (cy - R * scale - 8) + '" text-anchor="middle" font-size="11" fill="#2d6a4f" font-weight="700">N</text>';
-  svg += '<text x="' + (cx + R * scale / 2 + 3) + '" y="' + (cy + 11) + '" font-size="9" fill="#8aa893">' + fmt(R / 2, 2) + ' m</text>';
+  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R * scale) + '" fill="#f3f5f1" stroke="#1d6a43" stroke-width="1.5"/>';
+  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R * scale / 2) + '" fill="none" stroke="#c3ccc4" stroke-width="1"/>';
+  svg += '<line x1="' + cx + '" y1="' + (cy - R * scale) + '" x2="' + cx + '" y2="' + (cy + R * scale) + '" stroke="#dde3dd" stroke-width="1"/>';
+  svg += '<line x1="' + (cx - R * scale) + '" y1="' + cy + '" x2="' + (cx + R * scale) + '" y2="' + cy + '" stroke="#dde3dd" stroke-width="1"/>';
+  svg += '<text x="' + cx + '" y="' + (cy - R * scale - 8) + '" text-anchor="middle" font-size="15" fill="#1c2620" font-weight="600">N</text>';
+  svg += '<text x="' + (cx + R * scale / 2 + 3) + '" y="' + (cy + 14) + '" font-size="13" fill="#55625a">' + fmt(R / 2, 2) + ' m</text>';
   shownTrees.forEach(function (t, i) {
     const a = t.az * Math.PI / 180, color = sppColor(t.sp);
     const x = cx + t.d * scale * Math.sin(a), y = cy - t.d * scale * Math.cos(a);
@@ -1103,16 +1037,16 @@ function openTreeMap() {
   const counts = {};
   all.forEach(function (t) { counts[t.sp] = (counts[t.sp] || 0) + 1; });
   $('tm-legend-list').innerHTML = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || (a < b ? -1 : 1); }).map(function (sp) {
-    return '<div class="lg-row"><span class="lg-sw" style="background:' + sppColor(sp) + '"></span><span><b>' + esc(sp) + '</b> ' + esc(sppName(sp)) + ' (' + counts[sp] + ')</span></div>';
+    return '<div class="lg-row"><span class="site-dot" style="background:' + sppColor(sp) + '"></span><span><b>' + esc(sp) + '</b> ' + esc(sppName(sp)) + ' (' + counts[sp] + ')</span></div>';
   }).join('');
 
   const byNumber = all.slice().sort(function (a, b) { return (parseFloat(a.n) || 0) - (parseFloat(b.n) || 0); });
-  $('tm-table').innerHTML = '<table class="inv-tbl"><thead><tr><th>Tree</th><th class="l">Species</th><th>DBH (cm)</th><th>Height (m)</th><th>Biomass (kgC)</th><th>Volume (m³)</th><th>Azimuth (°)</th><th>Distance (m)</th></tr></thead><tbody>' +
+  $('tm-table').innerHTML = '<table class="data-table"><thead><tr><th>Tree</th><th class="l">Species</th><th>DBH (cm)</th><th>Height (m)</th><th>Biomass (kgC)</th><th>Volume (m³)</th><th>Azimuth (°)</th><th>Distance (m)</th></tr></thead><tbody>' +
     byNumber.map(function (t) {
       return '<tr><td>' + esc(t.n) + '</td><td class="l">' + esc(t.sp) + (sppName(t.sp) ? ' ' + esc(sppName(t.sp)) : '') + (t.snag ? ' (snag)' : '') + '</td><td>' + fmt(t.dbh, 1) + '</td><td>' + fmt(t.h, 1) +
         '</td><td>' + fmt(t.bio, 2) + '</td><td>' + fmt(t.vol, 2) + '</td><td>' + fmt(t.az, 0) + '</td><td>' + fmt(t.d, 2) + '</td></tr>';
     }).join('') + '</tbody></table>' +
-    '<div class="tm-note">DBH, azimuth and distance were measured in the field' + (p.year !== null ? ' in ' + p.year : '') + '. Height is estimated from DBH. Biomass is aboveground biomass as carbon, the mean of four allometric methods, and volume is stem volume.</div>';
+    '<div class="note">DBH, azimuth and distance were measured in the field' + (p.year !== null ? ' in ' + p.year : '') + '. Height is estimated from DBH. Biomass is aboveground biomass as carbon, the mean of four allometric methods, and volume is stem volume.</div>';
 
   $('tm-overlay').classList.add('on');
 }
@@ -1134,13 +1068,13 @@ function showTip(e) {
 
 /* ------------------------------------------------------------------ start */
 function showLoadError(err) {
-  $('inv-card').innerHTML = '<div class="inv-empty err">The inventory tables could not be read.<br><span style="font-size:0.8rem;">' + esc(err && err.message ? err.message : err) + '</span><br>' +
-    '<button class="btn btn-sm btn-primary" type="button" data-act="reload">Try again</button><br><br>' +
-    '<a href="' + DATASET.url + '" target="_blank" rel="noopener">Open the dataset on Harvard Dataverse</a></div>';
+  $('inv-card').innerHTML = '<div class="note err">The inventory tables could not be read. ' + esc(err && err.message ? err.message : err) + '</div>' +
+    '<p style="margin:12px 0;"><button class="btn btn-primary" type="button" data-act="reload">Try again</button></p>' +
+    '<a href="' + DATASET.url + '" target="_blank" rel="noopener">Open the dataset on Harvard Dataverse</a>';
 }
 
 async function start() {
-  $('inv-card').innerHTML = '<div class="inv-empty"><div class="inv-spin"></div>Reading the DigiSylva inventory tables...</div>';
+  $('inv-card').innerHTML = '<p class="inv-load"><span class="spin"></span>Reading the DigiSylva inventory tables...</p>';
   try {
     await loadDataset();
   } catch (err) {
@@ -1203,7 +1137,7 @@ function wire() {
 
 document.addEventListener('DOMContentLoaded', function () {
   if (typeof L === 'undefined') {
-    $('inv-card').innerHTML = '<div class="inv-empty err">The map library could not be loaded. Check the connection and reload the page.</div>';
+    $('inv-card').innerHTML = '<div class="note err">The map library could not be loaded. Check the connection and reload the page.</div>';
     return;
   }
   initMap();
@@ -1214,6 +1148,6 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 </script>
 
-<script src="../js/site.js"></script>
+<script src="../js/site.js?v=2"></script>
 </body>
 </html>

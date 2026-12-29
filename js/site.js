@@ -1,7 +1,8 @@
 /* ============================================================
    DigiSylva - shared page script
-   1. Site search (the Search button in the menu, or Ctrl+K)
-   2. Page tabs (.page-tabs / .page-tab) on Forest Prediction and Forest Risk Monitoring
+   1. Menu button (small screens only: it opens and closes the list of tabs)
+   2. Site search (the Search button in the menu, or Ctrl+K)
+   3. Page tabs (.page-tabs / .page-tab) on Forest Prediction and Forest Risk Monitoring
    Load it at the end of <body>, after the page's own scripts.
    ============================================================ */
 
@@ -15,7 +16,23 @@ const SITE_ROOT = (function () {
   return src ? src.replace(/js\/site\.js(?:[?#].*)?$/, '') : '/';
 })();
 
-/* ---------- 1. Site search ---------- */
+/* ---------- 1. Menu button ---------- */
+
+document.querySelectorAll('.nav-menu-btn').forEach(function (btn) {
+  const bar = btn.closest('.navbar');
+  function open(on) {
+    bar.classList.toggle('open', on);
+    btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    btn.textContent = on ? 'Close' : 'Menu';
+  }
+  btn.addEventListener('click', function () { open(!bar.classList.contains('open')); });
+  document.addEventListener('click', function (e) { if (!bar.contains(e.target)) open(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && bar.classList.contains('open')) { open(false); btn.focus(); }
+  });
+});
+
+/* ---------- 2. Site search ---------- */
 
 /* url: 'index.html', or a page in pages/ with an optional #tab */
 const SEARCH_INDEX = [
@@ -23,7 +40,7 @@ const SEARCH_INDEX = [
     title: 'Home - DigiSylva',
     url: 'index.html',
     keywords: ['home', 'platform', 'features', 'digital forest', 'overview', 'United States'],
-    snippet: 'An integrated platform for forest digitalization, monitoring, mapping, and ecosystem sustainability across the United States.'
+    snippet: 'Forest data, maps, and tools across the United States: aerial images, LiDAR, field plots, annual biomass maps, predictions, and risk monitoring.'
   },
   {
     title: 'Forest Explorer - Aerial Imagery and LiDAR',
@@ -71,13 +88,13 @@ const SEARCH_INDEX = [
     title: 'Publications',
     url: 'publications.html',
     keywords: ['publications', 'papers', 'journal', 'peer-reviewed', 'research', 'articles'],
-    snippet: 'Peer-reviewed publications from the DigiSylva team, 2025-2026.'
+    snippet: 'Papers from the DigiSylva team, 2025-2026.'
   },
   {
     title: 'News - Updates from DigiSylva',
     url: 'news.html',
     keywords: ['news', 'updates', 'announcements', 'release', 'launch', 'newsletter', 'PyFIA'],
-    snippet: 'Latest from DigiSylva: new publications, software releases, and platform updates.'
+    snippet: 'New publications, software releases, and platform updates.'
   },
   {
     title: 'Team Info - Members, Collaborators, and Funding',
@@ -236,7 +253,7 @@ function createSearchModal() {
 
   const overlay = document.createElement('div');
   overlay.id = 'sylva-search-overlay';
-  overlay.className = 'search-overlay';
+  overlay.className = 'overlay search-overlay';
   overlay.hidden = true;
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
@@ -244,18 +261,13 @@ function createSearchModal() {
   overlay.innerHTML =
     '<div class="search-modal">' +
       '<div class="search-header">' +
-        '<span class="search-icon" aria-hidden="true">🔍</span>' +
-        '<input type="text" id="sylva-search-input" placeholder="Search DigiSylva…" autocomplete="off" spellcheck="false" aria-label="Search DigiSylva" />' +
-        '<button class="search-close" id="sylva-search-close" type="button" title="Close" aria-label="Close">✕</button>' +
+        '<input type="text" id="sylva-search-input" placeholder="Search DigiSylva" autocomplete="off" spellcheck="false" aria-label="Search DigiSylva" />' +
+        '<button class="close-btn" id="sylva-search-close" type="button">Close</button>' +
       '</div>' +
       '<div class="search-results" id="sylva-search-results">' +
         '<div class="search-no-results" id="sylva-search-empty" hidden>No results found. Try different keywords.</div>' +
       '</div>' +
-      '<div class="search-footer">' +
-        '<span><kbd>↵</kbd> Open</span>' +
-        '<span><kbd>ESC</kbd> Close</span>' +
-        '<span><kbd>Ctrl</kbd>+<kbd>K</kbd> Shortcut</span>' +
-      '</div>' +
+      '<div class="search-footer">Enter opens the first result, Esc closes. Ctrl+K opens this search on any page.</div>' +
     '</div>';
   document.body.appendChild(overlay);
 
@@ -345,8 +357,7 @@ function runSearch(query) {
     a.href = SITE_ROOT + pagePath(item.url);
     a.innerHTML =
       '<div class="search-result-title">' + highlight(item.title, words) + '</div>' +
-      '<div class="search-result-snippet">' + highlight(item.snippet, words) + '</div>' +
-      '<div class="search-result-url">DigiSylva · ' + escapeHtml(pagePath(item.url)) + '</div>';
+      '<div class="search-result-snippet">' + highlight(item.snippet, words) + '</div>';
     resultsEl.insertBefore(a, emptyEl);
   });
 }
@@ -365,8 +376,8 @@ document.addEventListener('keydown', function (e) {
 window.openSearch = openSearch;
 window.closeSearch = closeSearch;
 
-/* ---------- 2. Page tabs ----------
-   <div class="page-tabs"><button class="page-tab" data-tab="name">…</button></div>
+/* ---------- 3. Page tabs ----------
+   <div class="page-tabs"><button class="page-tab" data-tab="name">Name</button></div>
    <div class="page-panel" id="panel-name">…</div>
    The open tab is kept in the address (page.html#name), so a link can open it.
    Each change sends a 'pagetab' event on document, with event.detail.tab = name. */

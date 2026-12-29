@@ -17,38 +17,26 @@
   <link rel="icon" type="image/png" href="../assets/images/favicon.png" />
   <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
-  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="preload" href="../assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../css/style.css?v=2" />
   <style>
-    .filter-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem; }
-    .filter-btn {
-      padding: 0.4rem 1rem; font-size: 0.82rem; font-weight: 500; font-family: 'Inter', sans-serif;
-      border: 1px solid var(--border); border-radius: 100px; background: white; color: var(--text-mid);
-      cursor: pointer; transition: all var(--transition);
-    }
-    .filter-btn:hover { border-color: var(--green-bright); color: var(--green-mid); }
-    .filter-btn.active { background: var(--green-mid); color: white; border-color: var(--green-mid); }
-    .year-section { margin-bottom: 3rem; }
-    .year-section:last-child { margin-bottom: 0; }
-    .year-heading { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
-    .year-pill {
-      background: var(--green-dark); color: white; font-size: 1.1rem; font-weight: 700;
-      padding: 0.35rem 1.1rem; border-radius: 100px; font-family: 'Playfair Display', serif;
-    }
-    .year-line { flex: 1; height: 1px; background: var(--border); }
-    .pub-count { font-size: 0.8rem; color: var(--text-light); white-space: nowrap; }
-    .journal-link { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--green-mid); font-size: 0.8rem; font-weight: 600; margin-top: 0.5rem; }
-    .journal-link:hover { color: var(--green-dark); text-decoration: underline; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 26px; }
+    .filter-btn { background: none; border: 0; border-bottom: 3px solid transparent; padding: 4px 0; font-size: 17px; color: var(--green); cursor: pointer; }
+    .filter-btn:hover { border-bottom-color: var(--line); }
+    .filter-btn.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--green); }
+    .pub-count { color: var(--soft); }
+    .pub-card { max-width: 900px; margin-bottom: 26px; }
+    .pub-card:last-child { margin-bottom: 0; }
+    .pub-card h3 { font-size: 19px; margin-bottom: 3px; }
   </style>
 </head>
 <body>
 
-<!-- Navigation -->
-<nav class="navbar">
-  <a class="nav-brand" href="../index.html">
-    <img src="../assets/images/DigiSylva_mark.png" alt="" class="brand-mark" />
-    <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
-  </a>
-  <ul class="nav-links">
+<!-- Menu bar -->
+<nav class="navbar" aria-label="Main menu">
+  <a class="nav-brand" href="../index.html"><img src="../assets/images/DigiSylva_mark_small.png" alt="" width="43" height="40" /><span>DigiSylva</span></a>
+  <button class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  <ul class="nav-links" id="nav-links">
     <li><a href="../index.html">Home</a></li>
     <li><a href="explorer.html">Forest Explorer</a></li>
     <li><a href="inventory.html">Forest Inventory</a></li>
@@ -61,145 +49,100 @@
     <li><a href="news.html">News</a></li>
     <li><a href="team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 <span>Search</span></button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" /><path d="M10.3 10.3 15 15" /></svg><span>Search</span></button>
 </nav>
 
-<div class="page-wrapper">
-  <div class="page-header">
-    <div class="page-header-inner">
-      <h1>Publications</h1>
-      <p>Papers from the DigiSylva team</p>
-    </div>
+<div class="page-header">
+  <div class="wrap page-header-inner">
+    <h1>Publications</h1>
+    <p>Papers from the DigiSylva team</p>
+  </div>
+</div>
+
+<main class="wrap page-body">
+
+  <div class="filter-bar" role="group" aria-label="Show papers by topic">
+    <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">All Publications</button>
+    <button class="filter-btn" type="button" data-filter="forest" aria-pressed="false">Forest Ecology</button>
+    <button class="filter-btn" type="button" data-filter="carbon" aria-pressed="false">Carbon and Biomass</button>
+    <button class="filter-btn" type="button" data-filter="climate" aria-pressed="false">Climate</button>
+    <button class="filter-btn" type="button" data-filter="remote" aria-pressed="false">Remote Sensing and Data</button>
   </div>
 
-  <div class="section">
-    <div class="info-page">
-
-      <div class="filter-bar">
-        <button class="filter-btn active" type="button" data-filter="all">All Publications</button>
-        <button class="filter-btn" type="button" data-filter="forest">Forest Ecology</button>
-        <button class="filter-btn" type="button" data-filter="carbon">Carbon and Biomass</button>
-        <button class="filter-btn" type="button" data-filter="climate">Climate</button>
-        <button class="filter-btn" type="button" data-filter="remote">Remote Sensing and Data</button>
-      </div>
-
-      <!-- 2026 -->
-      <div class="year-section">
-        <div class="year-heading">
-          <div class="year-pill">2026</div>
-          <div class="year-line"></div>
-          <div class="pub-count"></div>
-        </div>
-        <article class="pub-card" data-tags="carbon">
-          <div class="pub-year-badge">2026<br>FOR</div>
-          <div class="pub-content">
-            <h4>WPsC Tracker: an interactive web-based tool for wood products carbon tracking</h4>
-            <div class="pub-authors">Zhao, J., Wei, X., Hayes, D., Daigneault, A., Woodall, C., Poulter, B., and Weiskittel, A.</div>
-            <div class="pub-journal">Forestry: An International Journal of Forest Research, 99(5), cpag086</div>
-            <a class="journal-link" href="https://doi.org/10.1093/forestry/cpag086" target="_blank" rel="noopener">🔗 DOI: 10.1093/forestry/cpag086</a>
-          </div>
-        </article>
-        <article class="pub-card" data-tags="forest carbon remote">
-          <div class="pub-year-badge">2026<br>ESSD</div>
-          <div class="pub-content">
-            <h4>DigiSylva: a plot-level dataset of forest attributes integrating field and airborne laser scanning measurements across the boreal-temperate ecotone of the northeastern United States</h4>
-            <div class="pub-authors">Wei, X., Hayes, D., Ma, L., Zhao, J., Daniels, G., White, J., Owen, A., Sandilands, D., Katel, S., Zhang, C., Hurtt, G., and Weiskittel, A.</div>
-            <div class="pub-journal">Earth System Science Data Discussions (preprint)</div>
-            <a class="journal-link" href="https://doi.org/10.5194/essd-2026-773" target="_blank" rel="noopener">🔗 DOI: 10.5194/essd-2026-773</a>
-          </div>
-        </article>
-        <article class="pub-card" data-tags="forest climate">
-          <div class="pub-year-badge">2026<br>TFP</div>
-          <div class="pub-content">
-            <h4>A spatial agent-based modeling approach for assessing recreational service delivery in forest parks under climate and vegetation stressors</h4>
-            <div class="pub-authors">Zhu, Z., Zhu, H., Wei, X., Zhao, J., Liu, J., and Lin, S.</div>
-            <div class="pub-journal">Trees, Forests and People, 28, 101553</div>
-            <a class="journal-link" href="https://doi.org/10.1016/j.tfp.2026.101553" target="_blank" rel="noopener">🔗 DOI: 10.1016/j.tfp.2026.101553</a>
-          </div>
-        </article>
-        <article class="pub-card" data-tags="forest carbon">
-          <div class="pub-year-badge">2026<br>CJFR</div>
-          <div class="pub-content">
-            <h4>Pre-fire forest type as an integrated indicator of long-term post-fire aboveground biomass recovery in boreal forests</h4>
-            <div class="pub-authors">Diao, J., Wei, X., and Ma, L.</div>
-            <div class="pub-journal">Canadian Journal of Forest Research, 56, 1-14</div>
-            <a class="journal-link" href="https://doi.org/10.1139/cjfr-2026-0207" target="_blank" rel="noopener">🔗 DOI: 10.1139/cjfr-2026-0207</a>
-          </div>
-        </article>
-        <article class="pub-card" data-tags="forest carbon remote">
-          <div class="pub-year-badge">2026<br>EMS</div>
-          <div class="pub-content">
-            <h4>FIALab: an application for analyzing, mapping, and modeling forest attributes from the U.S. Forest Inventory and Analysis database</h4>
-            <div class="pub-authors">Zhao, J., Wei, X., Hayes, D., Daigneault, A., and Weiskittel, A.</div>
-            <div class="pub-journal">Environmental Modelling &amp; Software, 206, 107183</div>
-            <a class="journal-link" href="https://doi.org/10.1016/j.envsoft.2026.107183" target="_blank" rel="noopener">🔗 DOI: 10.1016/j.envsoft.2026.107183</a>
-          </div>
-        </article>
-        <article class="pub-card" data-tags="forest climate">
-          <div class="pub-year-badge">2026<br>GECCO</div>
-          <div class="pub-content">
-            <h4>Identifying potential climate refugia for coastal spruce-fir forests along the Gulf of Maine</h4>
-            <div class="pub-authors">Wason, J., Wei, X., Birkel, S., Hayes, D., Nelson, P., Bosley-Smith, C., Fraver, S., Gellman, R., Grega, M., MacDonald, E., McHale, G., Rogers, N., and Seirup, C.</div>
-            <div class="pub-journal">Global Ecology and Conservation, 70, e04385</div>
-            <a class="journal-link" href="https://doi.org/10.1016/j.gecco.2026.e04385" target="_blank" rel="noopener">🔗 DOI: 10.1016/j.gecco.2026.e04385</a>
-          </div>
-        </article>
-        <article class="pub-card" data-tags="forest carbon remote">
-          <div class="pub-year-badge">2026<br>NEE</div>
-          <div class="pub-content">
-            <h4>Widespread carbon accumulation in mature forests remains underestimated by satellite observations</h4>
-            <div class="pub-authors">Ma, L., Hurtt, G., Tang, H., Hao, D., Ciais, P., Pan, Y., Sitch, S., Friedlingstein, P., Dubayah, R., Nunes, M. H., and Wei, X.</div>
-            <div class="pub-journal">Nature Ecology &amp; Evolution, 10(10), 1864-1872</div>
-            <a class="journal-link" href="https://doi.org/10.1038/s41559-026-03151-w" target="_blank" rel="noopener">🔗 DOI: 10.1038/s41559-026-03151-w</a>
-          </div>
-        </article>
-        <article class="pub-card" data-tags="carbon remote">
-          <div class="pub-year-badge">2026<br>CBM</div>
-          <div class="pub-content">
-            <h4>PyFIA: analyzing and visualizing forest attributes using the United States Forest Inventory and Analysis database</h4>
-            <div class="pub-authors">Wei, X., Hayes, D., McHale, G., Zhao, J., Weiskittel, A., and Daigneault, A.</div>
-            <div class="pub-journal">Carbon Balance and Management, 21(1), 18</div>
-            <a class="journal-link" href="https://doi.org/10.1186/s13021-025-00364-7" target="_blank" rel="noopener">🔗 DOI: 10.1186/s13021-025-00364-7</a>
-          </div>
-        </article>
-      </div>
-
-      <!-- 2025 -->
-      <div class="year-section">
-        <div class="year-heading">
-          <div class="year-pill">2025</div>
-          <div class="year-line"></div>
-          <div class="pub-count"></div>
-        </div>
-        <article class="pub-card" data-tags="forest carbon climate">
-          <div class="pub-year-badge">2025<br>FEM</div>
-          <div class="pub-content">
-            <h4>Warming-driven shifts in dominant tree species potentially reduce aboveground biomass in northeastern United States forests</h4>
-            <div class="pub-authors">Wei, X., Hayes, D. J., Weiskittel, A., and Zhao, J.</div>
-            <div class="pub-journal">Forest Ecology and Management, 580, 122536</div>
-            <a class="journal-link" href="https://doi.org/10.1016/j.foreco.2024.122536" target="_blank" rel="noopener">🔗 DOI: 10.1016/j.foreco.2024.122536</a>
-          </div>
-        </article>
-        <article class="pub-card" data-tags="forest climate">
-          <div class="pub-year-badge">2025<br>FEM</div>
-          <div class="pub-content">
-            <h4>Forest type, landowner practices, and climate shape tree species diversity in Maine, USA</h4>
-            <div class="pub-authors">Zhao, J., Daigneault, A., Wei, X., Salcido, E., and Weiskittel, A.</div>
-            <div class="pub-journal">Forest Ecology and Management, 593, 122919</div>
-            <a class="journal-link" href="https://doi.org/10.1016/j.foreco.2025.122919" target="_blank" rel="noopener">🔗 DOI: 10.1016/j.foreco.2025.122919</a>
-          </div>
-        </article>
-      </div>
-
+  <section class="split year-section">
+    <div>
+      <h2>2026</h2>
+      <p class="pub-count"></p>
     </div>
-  </div>
-</div><!-- page-wrapper -->
-
-<footer>
-  <div class="footer-inner">
-    <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</span>
+    <div>
+      <article class="pub-card" data-tags="carbon">
+        <h3><a href="https://doi.org/10.1093/forestry/cpag086" target="_blank" rel="noopener">WPsC Tracker: an interactive web-based tool for wood products carbon tracking</a></h3>
+        <p>Zhao, J., Wei, X., Hayes, D., Daigneault, A., Woodall, C., Poulter, B., and Weiskittel, A.</p>
+        <p><em>Forestry: An International Journal of Forest Research, 99(5), cpag086</em>. <a href="https://doi.org/10.1093/forestry/cpag086" target="_blank" rel="noopener">doi:10.1093/forestry/cpag086</a></p>
+      </article>
+      <article class="pub-card" data-tags="forest carbon remote">
+        <h3><a href="https://doi.org/10.5194/essd-2026-773" target="_blank" rel="noopener">DigiSylva: a plot-level dataset of forest attributes integrating field and airborne laser scanning measurements across the boreal-temperate ecotone of the northeastern United States</a></h3>
+        <p>Wei, X., Hayes, D., Ma, L., Zhao, J., Daniels, G., White, J., Owen, A., Sandilands, D., Katel, S., Zhang, C., Hurtt, G., and Weiskittel, A.</p>
+        <p><em>Earth System Science Data Discussions (preprint)</em>. <a href="https://doi.org/10.5194/essd-2026-773" target="_blank" rel="noopener">doi:10.5194/essd-2026-773</a></p>
+      </article>
+      <article class="pub-card" data-tags="forest climate">
+        <h3><a href="https://doi.org/10.1016/j.tfp.2026.101553" target="_blank" rel="noopener">A spatial agent-based modeling approach for assessing recreational service delivery in forest parks under climate and vegetation stressors</a></h3>
+        <p>Zhu, Z., Zhu, H., Wei, X., Zhao, J., Liu, J., and Lin, S.</p>
+        <p><em>Trees, Forests and People, 28, 101553</em>. <a href="https://doi.org/10.1016/j.tfp.2026.101553" target="_blank" rel="noopener">doi:10.1016/j.tfp.2026.101553</a></p>
+      </article>
+      <article class="pub-card" data-tags="forest carbon">
+        <h3><a href="https://doi.org/10.1139/cjfr-2026-0207" target="_blank" rel="noopener">Pre-fire forest type as an integrated indicator of long-term post-fire aboveground biomass recovery in boreal forests</a></h3>
+        <p>Diao, J., Wei, X., and Ma, L.</p>
+        <p><em>Canadian Journal of Forest Research, 56, 1-14</em>. <a href="https://doi.org/10.1139/cjfr-2026-0207" target="_blank" rel="noopener">doi:10.1139/cjfr-2026-0207</a></p>
+      </article>
+      <article class="pub-card" data-tags="forest carbon remote">
+        <h3><a href="https://doi.org/10.1016/j.envsoft.2026.107183" target="_blank" rel="noopener">FIALab: an application for analyzing, mapping, and modeling forest attributes from the U.S. Forest Inventory and Analysis database</a></h3>
+        <p>Zhao, J., Wei, X., Hayes, D., Daigneault, A., and Weiskittel, A.</p>
+        <p><em>Environmental Modelling &amp; Software, 206, 107183</em>. <a href="https://doi.org/10.1016/j.envsoft.2026.107183" target="_blank" rel="noopener">doi:10.1016/j.envsoft.2026.107183</a></p>
+      </article>
+      <article class="pub-card" data-tags="forest climate">
+        <h3><a href="https://doi.org/10.1016/j.gecco.2026.e04385" target="_blank" rel="noopener">Identifying potential climate refugia for coastal spruce-fir forests along the Gulf of Maine</a></h3>
+        <p>Wason, J., Wei, X., Birkel, S., Hayes, D., Nelson, P., Bosley-Smith, C., Fraver, S., Gellman, R., Grega, M., MacDonald, E., McHale, G., Rogers, N., and Seirup, C.</p>
+        <p><em>Global Ecology and Conservation, 70, e04385</em>. <a href="https://doi.org/10.1016/j.gecco.2026.e04385" target="_blank" rel="noopener">doi:10.1016/j.gecco.2026.e04385</a></p>
+      </article>
+      <article class="pub-card" data-tags="forest carbon remote">
+        <h3><a href="https://doi.org/10.1038/s41559-026-03151-w" target="_blank" rel="noopener">Widespread carbon accumulation in mature forests remains underestimated by satellite observations</a></h3>
+        <p>Ma, L., Hurtt, G., Tang, H., Hao, D., Ciais, P., Pan, Y., Sitch, S., Friedlingstein, P., Dubayah, R., Nunes, M. H., and Wei, X.</p>
+        <p><em>Nature Ecology &amp; Evolution, 10(10), 1864-1872</em>. <a href="https://doi.org/10.1038/s41559-026-03151-w" target="_blank" rel="noopener">doi:10.1038/s41559-026-03151-w</a></p>
+      </article>
+      <article class="pub-card" data-tags="carbon remote">
+        <h3><a href="https://doi.org/10.1186/s13021-025-00364-7" target="_blank" rel="noopener">PyFIA: analyzing and visualizing forest attributes using the United States Forest Inventory and Analysis database</a></h3>
+        <p>Wei, X., Hayes, D., McHale, G., Zhao, J., Weiskittel, A., and Daigneault, A.</p>
+        <p><em>Carbon Balance and Management, 21(1), 18</em>. <a href="https://doi.org/10.1186/s13021-025-00364-7" target="_blank" rel="noopener">doi:10.1186/s13021-025-00364-7</a></p>
+      </article>
     </div>
+  </section>
+  <section class="split year-section">
+    <div>
+      <h2>2025</h2>
+      <p class="pub-count"></p>
+    </div>
+    <div>
+      <article class="pub-card" data-tags="forest carbon climate">
+        <h3><a href="https://doi.org/10.1016/j.foreco.2024.122536" target="_blank" rel="noopener">Warming-driven shifts in dominant tree species potentially reduce aboveground biomass in northeastern United States forests</a></h3>
+        <p>Wei, X., Hayes, D. J., Weiskittel, A., and Zhao, J.</p>
+        <p><em>Forest Ecology and Management, 580, 122536</em>. <a href="https://doi.org/10.1016/j.foreco.2024.122536" target="_blank" rel="noopener">doi:10.1016/j.foreco.2024.122536</a></p>
+      </article>
+      <article class="pub-card" data-tags="forest climate">
+        <h3><a href="https://doi.org/10.1016/j.foreco.2025.122919" target="_blank" rel="noopener">Forest type, landowner practices, and climate shape tree species diversity in Maine, USA</a></h3>
+        <p>Zhao, J., Daigneault, A., Wei, X., Salcido, E., and Weiskittel, A.</p>
+        <p><em>Forest Ecology and Management, 593, 122919</em>. <a href="https://doi.org/10.1016/j.foreco.2025.122919" target="_blank" rel="noopener">doi:10.1016/j.foreco.2025.122919</a></p>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-cols">
+    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</div>
+    <div><b>Contact</b><br /><a href="mailto:xinyuan.wei@ag.tamu.edu">xinyuan.wei@ag.tamu.edu</a></div>
+    <div><b>About</b><br /><a href="team-info.html">Team Info</a>, <a href="publications.html">Publications</a>, <a href="news.html">News</a></div>
   </div>
 </footer>
 
@@ -216,7 +159,7 @@ document.querySelectorAll('.year-section').forEach(function (section) {
 document.querySelectorAll('.filter-btn').forEach(function (btn) {
   btn.addEventListener('click', function () {
     const type = btn.dataset.filter;
-    document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+    document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', b === btn); });
     document.querySelectorAll('.pub-card').forEach(function (card) {
       const tags = (card.dataset.tags || '').split(/\s+/);
       card.hidden = type !== 'all' && tags.indexOf(type) < 0;
@@ -228,6 +171,6 @@ document.querySelectorAll('.filter-btn').forEach(function (btn) {
 });
 })();
 </script>
-<script src="../js/site.js"></script>
+<script src="../js/site.js?v=2"></script>
 </body>
 </html>

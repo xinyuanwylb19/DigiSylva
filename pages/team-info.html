@@ -17,7 +17,8 @@
   <link rel="icon" type="image/png" href="../assets/images/favicon.png" />
   <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
-  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="preload" href="../assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../css/style.css?v=2" />
   <script>
   /* Publications and News were tabs of this page in December 2026: send their old addresses to the new pages */
   (function () {
@@ -26,46 +27,26 @@
   })();
   </script>
   <style>
-    .team-block { margin-bottom: 2.5rem; }
-    .team-block:last-child { margin-bottom: 0; }
-    .team-block-title {
-      color: var(--green-dark); font-family: 'Inter', sans-serif; font-weight: 700; font-size: 1.15rem;
-      margin-bottom: 1.25rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--green-pale);
-    }
-    .people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem 2rem; }
-    .person {
-      display: flex; align-items: center; gap: 1rem;
-      background: white; border: 1px solid var(--border);
-      border-radius: var(--radius-md); padding: 1rem 1.25rem; box-shadow: var(--shadow-sm);
-    }
-    .avatar-circle {
-      width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      color: #fff; font-weight: 700; font-size: 1.05rem;
-    }
-    .p-name { font-weight: 700; color: var(--text-dark); font-size: 1.02rem; margin-bottom: 0.1rem; }
-    .p-aff { font-size: 0.85rem; color: var(--text-light); line-height: 1.45; }
-    .p-email { font-size: 0.85rem; margin-top: 0.2rem; }
-    .p-email a { color: var(--green-mid); }
-    .fund-card {
-      background: #fffdf3; border: 1px solid #efe3ad; border-left: 4px solid var(--gold);
-      border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1rem;
-    }
-    .fund-card:last-child { margin-bottom: 0; }
-    .f-agency { font-weight: 700; color: var(--green-dark); margin-bottom: 0.5rem; }
-    .f-title { font-style: italic; color: #8a742f; font-size: 0.9rem; line-height: 1.55; margin-bottom: 0.4rem; }
-    .f-title:last-child { margin-bottom: 0; }
+    .members .person { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 0 32px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .members .person:first-child { padding-top: 0; }
+    .members .person:last-child { border-bottom: 0; padding-bottom: 0; }
+    .others { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px 32px; }
+    .others b { display: block; }
+    .person span { color: var(--soft); }
+    .fund { max-width: 900px; margin-bottom: 22px; }
+    .fund:last-child { margin-bottom: 0; }
+    .fund h3 { font-size: 17px; }
+    .fund p { margin-top: 4px; }
+    @media (max-width: 760px) { .members .person { grid-template-columns: minmax(0, 1fr); } }
   </style>
 </head>
 <body>
 
-<!-- Navigation -->
-<nav class="navbar">
-  <a class="nav-brand" href="../index.html">
-    <img src="../assets/images/DigiSylva_mark.png" alt="" class="brand-mark" />
-    <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
-  </a>
-  <ul class="nav-links">
+<!-- Menu bar -->
+<nav class="navbar" aria-label="Main menu">
+  <a class="nav-brand" href="../index.html"><img src="../assets/images/DigiSylva_mark_small.png" alt="" width="43" height="40" /><span>DigiSylva</span></a>
+  <button class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  <ul class="nav-links" id="nav-links">
     <li><a href="../index.html">Home</a></li>
     <li><a href="explorer.html">Forest Explorer</a></li>
     <li><a href="inventory.html">Forest Inventory</a></li>
@@ -78,159 +59,102 @@
     <li><a href="news.html">News</a></li>
     <li><a href="team-info.html" class="active" aria-current="page">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 <span>Search</span></button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" /><path d="M10.3 10.3 15 15" /></svg><span>Search</span></button>
 </nav>
 
-<div class="page-wrapper">
-  <div class="page-header">
-    <div class="page-header-inner">
-      <h1>Team Info</h1>
-      <p>Team members, collaborators, students, and funding</p>
-    </div>
+<div class="page-header">
+  <div class="wrap page-header-inner">
+    <h1>Team Info</h1>
+    <p>Team members, collaborators, students, and funding</p>
   </div>
+</div>
 
-  <div class="section">
-    <div class="info-page">
+<main class="wrap page-body">
 
-      <div class="team-block">
-        <div class="team-block-title">Team Members</div>
-        <div class="people-grid">
-          <div class="person">
-            <div class="avatar-circle" style="background:#2d6a4f;">XW</div>
-            <div>
-              <div class="p-name">Xinyuan Wei</div>
-              <div class="p-aff">Texas A&amp;M University</div>
-              <div class="p-aff">Texas A&amp;M AgriLife Research</div>
-              <div class="p-email"><a href="mailto:xinyuan.wei@ag.tamu.edu">xinyuan.wei@ag.tamu.edu</a></div>
-            </div>
-          </div>
-          <div class="person">
-            <div class="avatar-circle" style="background:#2563eb;">DH</div>
-            <div>
-              <div class="p-name">Daniel Hayes</div>
-              <div class="p-aff">University of Maine</div>
-              <div class="p-aff">Center for Research on Sustainable Forests</div>
-              <div class="p-email"><a href="mailto:daniel.j.hayes@maine.edu">daniel.j.hayes@maine.edu</a></div>
-            </div>
-          </div>
-          <div class="person">
-            <div class="avatar-circle" style="background:#8e24aa;">LM</div>
-            <div>
-              <div class="p-name">Lei Ma</div>
-              <div class="p-aff">University of Maryland</div>
-              <div class="p-email"><a href="mailto:lma6@umd.edu">lma6@umd.edu</a></div>
-            </div>
-          </div>
-          <div class="person">
-            <div class="avatar-circle" style="background:#be123c;">ZC</div>
-            <div>
-              <div class="p-name">Zhongqian Cheng</div>
-              <div class="p-aff">Texas A&amp;M AgriLife Research</div>
-              <div class="p-aff">Texas A&amp;M Forest Service</div>
-              <div class="p-email"><a href="mailto:zhongqian.cheng@ag.tamu.edu">zhongqian.cheng@ag.tamu.edu</a></div>
-            </div>
-          </div>
-          <div class="person">
-            <div class="avatar-circle" style="background:#7c3aed;">AW</div>
-            <div>
-              <div class="p-name">Aaron Weiskittel</div>
-              <div class="p-aff">University of Maine</div>
-              <div class="p-aff">Center for Research on Sustainable Forests</div>
-              <div class="p-email"><a href="mailto:aaron.weiskittel@maine.edu">aaron.weiskittel@maine.edu</a></div>
-            </div>
-          </div>
-        </div>
+  <section class="split">
+    <h2>Team members</h2>
+    <div class="members">
+      <div class="person">
+        <b>Xinyuan Wei</b>
+        <span>Texas A&amp;M University<br />Texas A&amp;M AgriLife Research</span>
+        <a href="mailto:xinyuan.wei@ag.tamu.edu">xinyuan.wei@ag.tamu.edu</a>
       </div>
-
-      <div class="team-block">
-        <div class="team-block-title">Collaborators</div>
-        <div class="people-grid">
-          <div class="person">
-            <div class="avatar-circle" style="background:#d97706;">JZ</div>
-            <div><div class="p-name">Jianheng Zhao</div><div class="p-aff">University of Maine</div></div>
-          </div>
-          <div class="person">
-            <div class="avatar-circle" style="background:#0d9488;">KS</div>
-            <div><div class="p-name">Kathleen Savage</div><div class="p-aff">Woodwell Climate</div></div>
-          </div>
-          <div class="person">
-            <div class="avatar-circle" style="background:#4f46e5;">AD</div>
-            <div><div class="p-name">Adam Daigneault</div><div class="p-aff">University of Maine</div></div>
-          </div>
-          <div class="person">
-            <div class="avatar-circle" style="background:#2e7d32;">CW</div>
-            <div><div class="p-name">Chris Woodall</div><div class="p-aff">CTrees</div></div>
-          </div>
-          <div class="person">
-            <div class="avatar-circle" style="background:#1565c0;">BP</div>
-            <div><div class="p-name">Benjamin Poulter</div><div class="p-aff">Spark Climate Solutions</div></div>
-          </div>
-          <div class="person">
-            <div class="avatar-circle" style="background:#0f766e;">DS</div>
-            <div><div class="p-name">David Sandilands</div><div class="p-aff">University of Maine</div></div>
-          </div>
-          <div class="person">
-            <div class="avatar-circle" style="background:#a16207;">TG</div>
-            <div><div class="p-name">Tony Guay</div><div class="p-aff">University of Maine</div></div>
-          </div>
-        </div>
+      <div class="person">
+        <b>Daniel Hayes</b>
+        <span>University of Maine<br />Center for Research on Sustainable Forests</span>
+        <a href="mailto:daniel.j.hayes@maine.edu">daniel.j.hayes@maine.edu</a>
       </div>
-
-      <div class="team-block">
-        <div class="team-block-title">Students</div>
-        <div class="people-grid">
-          <div class="person">
-            <div class="avatar-circle" style="background:#0e7490;">SK</div>
-            <div><div class="p-name">Shambhu Katel</div><div class="p-aff">MS · University of Maine</div></div>
-          </div>
-          <div class="person">
-            <div class="avatar-circle" style="background:#4338ca;">GD</div>
-            <div><div class="p-name">Grant Daniels</div><div class="p-aff">MS · University of Maine</div></div>
-          </div>
-          <div class="person">
-            <div class="avatar-circle" style="background:#ea580c;">AO</div>
-            <div><div class="p-name">Archibald Owen</div><div class="p-aff">MF · University of Maine</div></div>
-          </div>
-          <div class="person">
-            <div class="avatar-circle" style="background:#15803d;">CZ</div>
-            <div><div class="p-name">Chenye Zhang</div><div class="p-aff">Ph.D · University of Maine</div></div>
-          </div>
-          <div class="person">
-            <div class="avatar-circle" style="background:#0891b2;">SZ</div>
-            <div><div class="p-name">Shuyu Zhang</div><div class="p-aff">Ph.D · University of Maine</div></div>
-          </div>
-        </div>
+      <div class="person">
+        <b>Lei Ma</b>
+        <span>University of Maryland</span>
+        <a href="mailto:lma6@umd.edu">lma6@umd.edu</a>
       </div>
-
-      <div class="team-block">
-        <div class="team-block-title">Funding</div>
-        <div class="fund-card">
-          <div class="f-agency">Maine Space Grant Consortium</div>
-          <div class="f-title">SylvaScan: An AI-driven platform for digitizing, mapping, and monitoring Maine forest dynamics using airborne laser scanning</div>
-        </div>
-        <div class="fund-card">
-          <div class="f-agency">USDA - Northeastern States Research Cooperative</div>
-          <div class="f-title">Next-generation wood products carbon estimator: A tool for comprehensive stakeholder collaboration and decision-making</div>
-        </div>
-        <div class="fund-card">
-          <div class="f-agency">NASA - Carbon Monitoring System</div>
-          <div class="f-title">Supporting stakeholder data requirements for decision-making in managed forests: A landscape model-data framework for high resolution carbon accounting and uncertainty estimation</div>
-          <div class="f-title">Phase 2 prototype development of a scalable MRV framework that integrates inventory data, remote sensing, and landscape modeling to support stakeholder decision-making for carbon in managed forests</div>
-        </div>
+      <div class="person">
+        <b>Zhongqian Cheng</b>
+        <span>Texas A&amp;M AgriLife Research<br />Texas A&amp;M Forest Service</span>
+        <a href="mailto:zhongqian.cheng@ag.tamu.edu">zhongqian.cheng@ag.tamu.edu</a>
       </div>
-
+      <div class="person">
+        <b>Aaron Weiskittel</b>
+        <span>University of Maine<br />Center for Research on Sustainable Forests</span>
+        <a href="mailto:aaron.weiskittel@maine.edu">aaron.weiskittel@maine.edu</a>
+      </div>
     </div>
-  </div>
-</div><!-- page-wrapper -->
+  </section>
 
-<footer>
-  <div class="footer-inner">
-    <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</span>
+  <section class="split">
+    <h2>Collaborators</h2>
+    <div class="others">
+      <div class="person"><b>Jianheng Zhao</b><span>University of Maine</span></div>
+      <div class="person"><b>Kathleen Savage</b><span>Woodwell Climate</span></div>
+      <div class="person"><b>Adam Daigneault</b><span>University of Maine</span></div>
+      <div class="person"><b>Chris Woodall</b><span>CTrees</span></div>
+      <div class="person"><b>Benjamin Poulter</b><span>Spark Climate Solutions</span></div>
+      <div class="person"><b>David Sandilands</b><span>University of Maine</span></div>
+      <div class="person"><b>Tony Guay</b><span>University of Maine</span></div>
     </div>
+  </section>
+
+  <section class="split">
+    <h2>Students</h2>
+    <div class="others">
+      <div class="person"><b>Shambhu Katel</b><span>MS, University of Maine</span></div>
+      <div class="person"><b>Grant Daniels</b><span>MS, University of Maine</span></div>
+      <div class="person"><b>Archibald Owen</b><span>MF, University of Maine</span></div>
+      <div class="person"><b>Chenye Zhang</b><span>Ph.D, University of Maine</span></div>
+      <div class="person"><b>Shuyu Zhang</b><span>Ph.D, University of Maine</span></div>
+    </div>
+  </section>
+
+  <section class="split">
+    <h2>Funding</h2>
+    <div>
+      <div class="fund">
+        <h3>Maine Space Grant Consortium</h3>
+        <p>SylvaScan: An AI-driven platform for digitizing, mapping, and monitoring Maine forest dynamics using airborne laser scanning</p>
+      </div>
+      <div class="fund">
+        <h3>USDA - Northeastern States Research Cooperative</h3>
+        <p>Next-generation wood products carbon estimator: A tool for comprehensive stakeholder collaboration and decision-making</p>
+      </div>
+      <div class="fund">
+        <h3>NASA - Carbon Monitoring System</h3>
+        <p>Supporting stakeholder data requirements for decision-making in managed forests: A landscape model-data framework for high resolution carbon accounting and uncertainty estimation</p>
+        <p>Phase 2 prototype development of a scalable MRV framework that integrates inventory data, remote sensing, and landscape modeling to support stakeholder decision-making for carbon in managed forests</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-cols">
+    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</div>
+    <div><b>Contact</b><br /><a href="mailto:xinyuan.wei@ag.tamu.edu">xinyuan.wei@ag.tamu.edu</a></div>
+    <div><b>About</b><br /><a href="team-info.html">Team Info</a>, <a href="publications.html">Publications</a>, <a href="news.html">News</a></div>
   </div>
 </footer>
 
-<script src="../js/site.js"></script>
+<script src="../js/site.js?v=2"></script>
 </body>
 </html>

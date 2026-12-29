@@ -4,30 +4,71 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DigiSylva - Digital Forest Intelligence</title>
-  <meta name="description" content="DigiSylva is a digital forest intelligence platform for forest monitoring, biomass mapping, LiDAR, prediction, and risk across the United States." />
+  <meta name="description" content="Forest data, maps, and tools across the United States: aerial images, LiDAR, field plots, annual biomass maps, predictions, and risk monitoring." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://digisylva.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DigiSylva" />
   <meta property="og:title" content="DigiSylva - Digital Forest Intelligence" />
-  <meta property="og:description" content="DigiSylva is a digital forest intelligence platform for forest monitoring, biomass mapping, LiDAR, prediction, and risk across the United States." />
+  <meta property="og:description" content="Forest data, maps, and tools across the United States: aerial images, LiDAR, field plots, annual biomass maps, predictions, and risk monitoring." />
   <meta property="og:url" content="https://digisylva.com/" />
   <meta property="og:image" content="https://digisylva.com/assets/images/DigiSylva_logo_full.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="assets/images/favicon.png" />
   <link rel="icon" href="assets/images/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preload" href="assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/style.css?v=2" />
+  <style>
+    .hero { background: var(--deep); color: #fff; overflow: hidden; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); align-items: center; padding-bottom: 24px; }
+    .hero h1 { color: #fff; font-size: clamp(38px, 3.3vw, 50px); line-height: 1.1; }
+    .hero-text p { font-size: 20px; line-height: 1.45; color: #d3e0d5; margin-top: 20px; }
+    .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 26px; margin-top: 30px; font-size: 18px; font-weight: 600; }
+    .hero-links a { color: #fff; border-bottom: 2px solid #6fae5c; padding-bottom: 2px; }
+    .hero-links a:hover { text-decoration: none; border-bottom-color: #fff; }
+    .hero-links a:first-child { background: #eef0b4; color: var(--deep); border: 0; padding: 12px 22px; }
+    .hero-links a:first-child:hover { background: #fff; }
+    .hero-map { width: calc(100% + var(--gut)); max-width: none; height: auto; }
+    .hero-key { grid-column: 2; justify-self: end; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; color: #d3e0d5; }
+    .hero-key i { width: 150px; height: 10px; background: linear-gradient(90deg, #1b4530, #2c6b46, #57975a, #a3c873, #eef0b4); }
+
+    .find { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 76px; padding-top: 54px; padding-bottom: 44px; }
+    .find h2 { margin-bottom: 16px; }
+    .find-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+    .find-list div { border-top: 1px solid var(--line); padding: 14px 0 22px; }
+    .find-list a { font-size: 21px; font-weight: 600; }
+    .find-list p { margin-top: 2px; }
+
+    .photo { width: 100%; height: auto; }
+
+    .lower { background: var(--ground); padding: 48px 0 54px; }
+    .lower .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 40px 80px; }
+    .lower h2 { margin-bottom: 16px; }
+    .lower article { border-top: 1px solid var(--line); padding: 15px 0 17px; }
+    .lower h3 { font-size: 19px; margin-bottom: 3px; }
+    .lower article p { color: var(--soft); }
+    .more { display: inline-block; margin-top: 6px; font-weight: 600; }
+    .credit { display: block; margin-top: 10px; font-size: 14px; }
+
+    @media (max-width: 900px) {
+      .hero .wrap { grid-template-columns: minmax(0, 1fr); padding-top: 34px; gap: 22px; }
+      .hero-map { width: calc(100% + 2 * var(--gut)); margin: 0 calc(-1 * var(--gut)); }
+      .hero-key { grid-column: 1; justify-self: start; }
+      .hero-links a { font-size: 17px; }
+      .find { padding-top: 36px; }
+      .lower .wrap { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) { .find-list { grid-template-columns: minmax(0, 1fr); } }
+  </style>
 </head>
 <body>
 
-<!-- Navigation -->
-<nav class="navbar">
-  <a class="nav-brand" href="index.html">
-    <img src="assets/images/DigiSylva_mark.png" alt="" class="brand-mark" />
-    <span class="digisylva-logo"><span class="d-digi">Digi</span><span class="d-s">S</span><span class="d-y">y</span><span class="d-l">l</span><span class="d-v">v</span><span class="d-a">a</span></span>
-  </a>
-  <ul class="nav-links">
+<!-- Menu bar -->
+<nav class="navbar" aria-label="Main menu">
+  <a class="nav-brand" href="index.html"><img src="assets/images/DigiSylva_mark_small.png" alt="" width="43" height="40" /><span>DigiSylva</span></a>
+  <button class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  <ul class="nav-links" id="nav-links">
     <li><a href="index.html" class="active" aria-current="page">Home</a></li>
     <li><a href="pages/explorer.html">Forest Explorer</a></li>
     <li><a href="pages/inventory.html">Forest Inventory</a></li>
@@ -40,101 +81,81 @@
     <li><a href="pages/news.html">News</a></li>
     <li><a href="pages/team-info.html">Team Info</a></li>
   </ul>
-  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)">🔍 <span>Search</span></button>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" /><path d="M10.3 10.3 15 15" /></svg><span>Search</span></button>
 </nav>
 
-<div class="page-wrapper">
+<main>
 
-  <!-- Hero -->
-  <section class="hero">
-    <div class="hero-content">
-      <div class="hero-eyebrow">Digital Forest Intelligence Platform</div>
-      <img src="assets/images/DigiSylva_logo_full.png" alt="DigiSylva" class="hero-logo-img" />
-      <p>An integrated platform for forest digitalization, monitoring, mapping, and ecosystem sustainability across the United States.</p>
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-text">
+      <h1>Forest data, maps, and tools across the United States</h1>
+      <p>Aerial images and LiDAR from national programs, with field plots and annual biomass maps for a growing number of locations.</p>
+      <div class="hero-links"><a href="pages/map.html">Open the Forest Map</a><a href="pages/inventory.html">Browse the field plots</a></div>
     </div>
-  </section>
+    <img class="hero-map" src="assets/images/US_tree_cover_2000.webp" srcset="assets/images/US_tree_cover_1000.webp 1000w, assets/images/US_tree_cover_2000.webp 2000w" sizes="(max-width: 900px) 100vw, 960px" width="2000" height="1268" alt="Map of tree cover in the contiguous United States" />
+    <div class="hero-key">Tree cover in 2021: 0 <i></i> 100% (ESA WorldCover)</div>
+  </div>
+</section>
 
-  <!-- Platform features: one card per page -->
-  <div class="section">
-    <div class="section-header">
-      <div class="section-tag">Platform Features</div>
-      <h2>Forest Intelligence</h2>
-      <p>From aerial imagery and field inventory to biomass mapping, prediction, risk monitoring, and open tools, DigiSylva brings cutting-edge forest science to you.</p>
-    </div>
-    <div class="fn-grid">
-      <a href="pages/explorer.html" class="fn-card" style="--accent:#4d96ff;--soft:#e7f0ff;">
-        <div class="fn-icon" aria-hidden="true">🛰️</div>
-        <h4>Forest Explorer</h4>
-        <p>Browse and download aerial imagery and LiDAR elevation, canopy height, and point clouds.</p>
-        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
-      </a>
-      <a href="pages/inventory.html" class="fn-card" style="--accent:#2d9d5f;--soft:#e3f6ec;">
-        <div class="fn-icon" aria-hidden="true">🌲</div>
-        <h4>Forest Inventory</h4>
-        <p>Explore field inventory plots with biomass, volume, structure metrics, and tree maps.</p>
-        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
-      </a>
-      <a href="pages/map.html" class="fn-card" style="--accent:#0f9b8e;--soft:#e1f5f2;">
-        <div class="fn-icon" aria-hidden="true">🗺️</div>
-        <h4>Forest Map</h4>
-        <p>Interactive maps of forest attributes, such as aboveground biomass and stem volume, with annual layers.</p>
-        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
-      </a>
-      <a href="pages/prediction.html" class="fn-card" style="--accent:#e08a1e;--soft:#fbeed8;">
-        <div class="fn-icon" aria-hidden="true">📈</div>
-        <h4>Forest Prediction</h4>
-        <p>Project future biomass and canopy dynamics under climate and management scenarios.</p>
-        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
-      </a>
-      <a href="pages/risk.html" class="fn-card" style="--accent:#e0574f;--soft:#fbe6e4;">
-        <div class="fn-icon" aria-hidden="true">⚠️</div>
-        <h4>Forest Risk Monitoring</h4>
-        <p>Track insect, drought, and wildfire risk to forests, with outlooks for the coming years.</p>
-        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
-      </a>
-      <a href="pages/tool.html" class="fn-card" style="--accent:#8e5bd6;--soft:#efe7fb;">
-        <div class="fn-icon" aria-hidden="true">🧰</div>
-        <h4>Tool</h4>
-        <p>Open tools and software for forest carbon and inventory analysis.</p>
-        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
-      </a>
-      <a href="pages/ai-advisor.html" class="fn-card" style="--accent:#5b6ef0;--soft:#e7eafd;">
-        <div class="fn-icon" aria-hidden="true">🤖</div>
-        <h4>AI Advisor</h4>
-        <p>Ask science-based questions about forest carbon, biomass, and management.</p>
-        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
-      </a>
-      <a href="pages/publications.html" class="fn-card" style="--accent:#8d6e63;--soft:#f1ebe8;">
-        <div class="fn-icon" aria-hidden="true">📄</div>
-        <h4>Publications</h4>
-        <p>Read the team's papers on forest carbon, biomass, climate, and remote sensing.</p>
-        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
-      </a>
-      <a href="pages/news.html" class="fn-card" style="--accent:#0288d1;--soft:#e1f3fb;">
-        <div class="fn-icon" aria-hidden="true">📰</div>
-        <h4>News</h4>
-        <p>New publications, software releases, and platform updates.</p>
-        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
-      </a>
-      <a href="pages/team-info.html" class="fn-card" style="--accent:#3949ab;--soft:#e6e9f7;">
-        <div class="fn-icon" aria-hidden="true">👥</div>
-        <h4>Team Info</h4>
-        <p>Team members, collaborators, students, and funding behind DigiSylva.</p>
-        <div class="fn-arrow" aria-hidden="true">&rarr;</div>
-      </a>
+<section class="wrap find">
+  <!-- moving picture -->
+  <div>
+    <h2>What you can find here</h2>
+    <div class="find-list">
+      <div><a href="pages/explorer.html">Forest Explorer</a><p>Aerial images (NAIP) and LiDAR (3DEP). Draw an area on the map and download the files.</p></div>
+      <div><a href="pages/inventory.html">Forest Inventory</a><p>Field plots with tree measurements: species, height, stem diameter, biomass, and volume.</p></div>
+      <div><a href="pages/map.html">Forest Map</a><p>Maps of forest attributes at 15&nbsp;m resolution, with a layer for every year. Choose a location from the menu.</p></div>
+      <div><a href="pages/prediction.html">Forest Prediction</a><p>Biomass and canopy height in the coming years, under different climate and management scenarios.</p></div>
+      <div><a href="pages/risk.html">Forest Risk Monitoring</a><p>Insects, drought, and wildfire, with outlooks for the coming years.</p></div>
+      <div><a href="pages/tool.html">Tool</a><p>WPsC Tracker, PyFIA, FIALab, and ForestVoxel.</p></div>
+      <div><a href="pages/ai-advisor.html">AI Advisor</a><p>Questions and answers on forest carbon, biomass, and management.</p></div>
+      <div><a href="pages/team-info.html">Team Info</a><p>The people behind DigiSylva, and the grants that fund it.</p></div>
     </div>
   </div>
+</section>
 
-</div><!-- page-wrapper -->
+<img class="photo" src="assets/images/Acadia.jpg" srcset="assets/images/Acadia_1400.jpg 1400w, assets/images/Acadia_2800.jpg 2800w" sizes="100vw" width="4032" height="1515" loading="lazy" alt="Forest in fall colors on hills above a lake" />
 
-<footer>
-  <div class="footer-inner">
-    <div class="footer-bottom">
-      <span>© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</span>
+<section class="lower">
+  <div class="wrap">
+    <div>
+      <h2>Recent papers</h2>
+      <article>
+        <h3><a href="https://doi.org/10.1093/forestry/cpag086" target="_blank" rel="noopener">WPsC Tracker: an interactive web-based tool for wood products carbon tracking</a></h3>
+        <p>Zhao, J., Wei, X., Hayes, D., Daigneault, A., Woodall, C., Poulter, B., and Weiskittel, A. (2026). <em>Forestry</em>, 99(5), cpag086.</p>
+      </article>
+      <article>
+        <h3><a href="https://doi.org/10.1016/j.envsoft.2026.107183" target="_blank" rel="noopener">FIALab: an application for analyzing, mapping, and modeling forest attributes from the U.S. Forest Inventory and Analysis database</a></h3>
+        <p>Zhao, J., Wei, X., Hayes, D., Daigneault, A., and Weiskittel, A. (2026). <em>Environmental Modelling &amp; Software</em>, 206, 107183.</p>
+      </article>
+      <a class="more" href="pages/publications.html">All publications</a>
     </div>
+    <div>
+      <h2>News</h2>
+      <article>
+        <h3><a href="https://doi.org/10.1186/s13021-025-00364-7" target="_blank" rel="noopener">PyFIA Python package released</a></h3>
+        <p>January 31, 2026. An open-source package to analyze and map U.S. Forest Inventory and Analysis data.</p>
+      </article>
+      <article>
+        <h3><a href="pages/news.html">DigiSylva is online (beta)</a></h3>
+        <p>December 20, 2025. Forest maps, predictions, and tools in one place.</p>
+      </article>
+      <a class="more" href="pages/news.html">All news</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-cols">
+    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.<br /><span class="credit">Tree cover map: © <a href="https://esa-worldcover.org/" target="_blank" rel="noopener">ESA WorldCover</a> project 2021, contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, averaged and recolored.</span></div>
+    <div><b>Contact</b><br /><a href="mailto:xinyuan.wei@ag.tamu.edu">xinyuan.wei@ag.tamu.edu</a></div>
+    <div><b>About</b><br /><a href="pages/team-info.html">Team Info</a>, <a href="pages/publications.html">Publications</a>, <a href="pages/news.html">News</a></div>
   </div>
 </footer>
 
-<script src="js/site.js"></script>
+<script src="js/site.js?v=2"></script>
 </body>
 </html>

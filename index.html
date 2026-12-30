@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DigiSylva - Digital Forest Intelligence</title>
-  <meta name="description" content="Forest data, maps, and tools across the United States: aerial images, LiDAR, field plots, annual biomass maps, predictions, and risk monitoring." />
+  <meta name="description" content="DigiSylva: A digital forestry platform for forest exploration, data access, and tools." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://digisylva.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DigiSylva" />
   <meta property="og:title" content="DigiSylva - Digital Forest Intelligence" />
-  <meta property="og:description" content="Forest data, maps, and tools across the United States: aerial images, LiDAR, field plots, annual biomass maps, predictions, and risk monitoring." />
+  <meta property="og:description" content="DigiSylva: A digital forestry platform for forest exploration, data access, and tools." />
   <meta property="og:url" content="https://digisylva.com/" />
   <meta property="og:image" content="https://digisylva.com/assets/images/DigiSylva_logo_full.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -23,18 +23,25 @@
     /* top strip: the photo, a dark shade over it (stronger behind the text), then the text and the map */
     .hero { position: relative; background: var(--deep); color: #fff; overflow: hidden; }
     .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
-    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18, 53, 36, .5) 40%, rgba(18, 53, 36, .12) 70%); }
-    .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); row-gap: 8px; align-items: center; padding-top: 26px; padding-bottom: 26px; }
-    .hero h1 { color: #fff; font-size: clamp(38px, 3.3vw, 50px); line-height: 1.1; }
-    .hero-text p { font-size: 20px; line-height: 1.45; margin-top: 20px; }
-    .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 26px; margin-top: 30px; font-size: 18px; font-weight: 600; }
-    .hero-links a { color: var(--link-light); border-bottom: 2px solid; padding-bottom: 2px; }
-    .hero-links a:hover { text-decoration: none; color: #fff; }
-    .hero-links a:first-child { background: #eef0b4; color: var(--deep); border: 0; padding: 12px 22px; }
-    .hero-links a:first-child:hover { background: #fff; color: var(--deep); }
-    .hero-map { width: 100%; max-width: none; height: auto; }
-    .hero-key { grid-column: 2; justify-self: end; max-width: 100%; display: flex; align-items: center; gap: 10px; padding: 5px 12px 6px; background: var(--deep); font-size: 15px; white-space: nowrap; }
-    .hero-key i { flex: 0 1 150px; width: 150px; height: 12px; border: 1px solid rgba(238, 240, 180, .6); background: linear-gradient(90deg, #1b4530, #2c6b46, #57975a, #a3c873, #eef0b4); }
+    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18, 53, 36, .56) 40%, rgba(18, 53, 36, .42) 70%); }
+    .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px; align-items: center; padding-top: 44px; padding-bottom: 34px; }
+    .hero h1 { color: #fff; font-size: clamp(34px, 2.85vw, 44px); line-height: 1.16; text-wrap: balance; }
+    .hero-links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; font-size: 18px; font-weight: 600; }
+    .hero-links a { color: #fff; border: 2px solid #fff; padding: 10px 18px; }
+    .hero-links a:hover { text-decoration: none; background: #fff; color: var(--deep); }
+    .hero-links a:first-child { background: #eef0b4; border-color: #eef0b4; color: var(--deep); }
+    .hero-links a:first-child:hover { background: #fff; border-color: #fff; }
+    /* the moving world map: the picture, the canvas with the loss over it, and the year */
+    .world-map { position: relative; }
+    .world-map img { display: block; width: 100%; height: auto; }
+    .world-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .6s; }
+    .world-year { position: absolute; left: 8%; bottom: 9%; font-size: clamp(26px, 3.4vw, 52px); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .hero-key { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px 24px; margin-top: 14px; padding: 5px 14px 6px; background: var(--deep); font-size: 15px; }
+    .hero-key span { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .hero-key i { width: 90px; height: 12px; border: 1px solid rgba(238, 240, 180, .6); background: linear-gradient(90deg, #1c4231, #2a6a43 35%, #3d8a51 65%, #5fae68); }
+    .hero-key .loss i { background: linear-gradient(90deg, #8a4a34, #c8602f 30%, #f07c30 55%, #ff9a3c 78%, #ffc460); }
+    .hero-key .close-btn { color: var(--link-light); font-size: 15px; font-weight: 600; padding: 0; }
+    .world:not(.on) .loss, .world:not(.on) .close-btn { display: none; }
 
     .find { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: 36px clamp(40px, 4.8vw, 70px); align-items: center; padding-top: 54px; padding-bottom: 44px; }
     /* the moving picture: a still picture, and over it the canvas once the scan is read */
@@ -48,6 +55,7 @@
     .cloud .close-btn[hidden] { display: none; }
     .find-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
     .find-list div { border-top: 1px solid var(--line); padding: 14px 0 22px; }
+    .find-list div:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .find-list a { font-size: 21px; font-weight: 600; }
     .find-list p { margin-top: 2px; }
 
@@ -66,17 +74,18 @@
     }
     @media (max-width: 900px) {
       .hero-photo { object-position: 50% 50%; }
-      .hero::after { background: linear-gradient(180deg, rgba(18, 53, 36, .67), rgba(18, 53, 36, .65) 36%, rgba(18, 53, 36, .55) 56%, rgba(18, 53, 36, .16) 78%); }
-      .hero .wrap { grid-template-columns: minmax(0, 1fr); padding-top: 34px; row-gap: 22px; }
-      .hero-map { width: calc(100% + 2 * var(--gut) - 12px); margin: 0 calc(6px - var(--gut)); }
-      .hero-key { grid-column: 1; justify-self: start; }
-      .hero-links a { font-size: 17px; }
+      .hero::after { background: rgba(18, 53, 36, .56); }
+      .hero .wrap { grid-template-columns: minmax(0, 1fr); padding-top: 34px; padding-bottom: 26px; gap: 28px; }
+      .world-map { margin: 0 calc(6px - var(--gut)); }
+      .hero-key { justify-content: flex-start; }
       .find { padding-top: 36px; }
       .lower .wrap { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 600px) {
       .find-list { grid-template-columns: minmax(0, 1fr); }
-      .hero-key span { display: none; }
+      .world-year { left: 4%; }
+      .hero-key i { width: 64px; }
+      .hero-key .loss { order: 1; }
     }
   </style>
 </head>
@@ -111,12 +120,21 @@
   </picture>
   <div class="wrap">
     <div class="hero-text">
-      <h1>Forest data, maps, and tools across the United States</h1>
-      <p>Aerial images and LiDAR from national programs, with field plots and annual biomass maps for a growing number of locations.</p>
-      <div class="hero-links"><a href="pages/map.html">Open the Forest Map</a><a href="pages/inventory.html">Browse the field plots</a></div>
+      <h1>DigiSylva: A digital forestry platform for forest exploration, data access, and tools.</h1>
+      <div class="hero-links"><a href="pages/map.html">Open Forest Maps</a><a href="pages/inventory.html">Browse Inventory Sites</a></div>
     </div>
-    <img class="hero-map" src="assets/images/US_tree_cover_1840.webp" srcset="assets/images/US_tree_cover_1200.webp 1200w, assets/images/US_tree_cover_1840.webp 1840w" sizes="(max-width: 900px) 100vw, (max-width: 1440px) calc(100vw - 520px), 920px" width="1840" height="1166" alt="Map of tree cover in the contiguous United States" />
-    <div class="hero-key">Tree cover in 2021: 0 <i></i> 100%<span>(ESA WorldCover)</span></div>
+    <figure class="world" id="world" data-files="assets/data/forest-change/tree_cover_loss_WIDTH.bin">
+      <div class="world-map">
+        <img src="assets/images/world_tree_cover_1840.webp" srcset="assets/images/world_tree_cover_1200.webp 1200w, assets/images/world_tree_cover_1840.webp 1840w" sizes="(max-width: 900px) 100vw, (max-width: 1440px) calc(100vw - 524px), 916px" width="1840" height="800" alt="World map of the tree cover in 2000, and of the tree cover lost each year from 2001 to 2025" />
+        <canvas aria-hidden="true"></canvas>
+        <b class="world-year" aria-hidden="true">2000</b>
+      </div>
+      <figcaption class="hero-key">
+        <span>Tree cover in 2000: 0 <i></i> 100%</span>
+        <span class="loss">Loss since 2000: 2% <i></i> 40%+ of the land</span>
+        <button class="close-btn" type="button">Pause</button>
+      </figcaption>
+    </figure>
   </div>
 </section>
 
@@ -130,14 +148,13 @@
   </figure>
   <div>
     <div class="find-list">
-      <div><a href="pages/explorer.html">Forest Explorer</a><p>Aerial images (NAIP) and LiDAR (3DEP). Draw an area on the map and download the files.</p></div>
-      <div><a href="pages/inventory.html">Forest Inventory</a><p>Field plots with tree measurements: species, height, stem diameter, biomass, and volume.</p></div>
-      <div><a href="pages/map.html">Forest Map</a><p>Maps of forest attributes at 15&nbsp;m resolution, with a layer for every year. Choose a location from the menu.</p></div>
-      <div><a href="pages/prediction.html">Forest Prediction</a><p>Biomass and canopy height in the coming years, under different climate and management scenarios.</p></div>
-      <div><a href="pages/risk.html">Forest Risk Monitoring</a><p>Insects, drought, and wildfire, with outlooks for the coming years.</p></div>
+      <div><a href="pages/explorer.html">Forest Explorer</a><p>Aerial image and airborne laser scanning.</p></div>
+      <div><a href="pages/inventory.html">Forest Inventory</a><p>Plot-level forest inventory data.</p></div>
+      <div><a href="pages/map.html">Forest Map</a><p>Maps of forest attributes.</p></div>
+      <div><a href="pages/prediction.html">Forest Prediction</a><p>Process based forest prediction.</p></div>
+      <div><a href="pages/risk.html">Forest Risk Monitoring</a><p>Wildfire and insects monitoring.</p></div>
       <div><a href="pages/tool.html">Tool</a><p>WPsC Tracker, PyFIA, and FIALab.</p></div>
-      <div><a href="pages/ai-advisor.html">AI Advisor</a><p>Questions and answers on forest carbon, biomass, and management.</p></div>
-      <div><a href="pages/team-info.html">Team Info</a><p>The people behind DigiSylva, and the grants that fund it.</p></div>
+      <div><a href="pages/ai-advisor.html">AI Advisor</a><p>Questions and answers on forest and management.</p></div>
     </div>
   </div>
 </section>
@@ -173,13 +190,14 @@
 
 <footer class="site-footer">
   <div class="wrap foot-cols">
-    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.<br /><span class="credit">Tree cover map: © <a href="https://esa-worldcover.org/" target="_blank" rel="noopener">ESA WorldCover</a> project 2021, contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, averaged and recolored.</span></div>
+    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/30/2026.<br /><span class="credit">World map: Global Forest Change v1.13, 2000-2025. Source: Hansen/UMD/Google/USGS/NASA (<a href="https://doi.org/10.1126/science.1244693" target="_blank" rel="noopener">Hansen et al., 2013</a>), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, averaged and recolored.</span></div>
     <div><b>Contact</b><br /><a href="mailto:xinyuan.wei@ag.tamu.edu">xinyuan.wei@ag.tamu.edu</a></div>
     <div><b>About</b><br /><a href="pages/team-info.html">Team Info</a>, <a href="pages/publications.html">Publications</a>, <a href="pages/news.html">News</a></div>
   </div>
 </footer>
 
+<script src="js/forest-change.js"></script>
 <script src="js/point-cloud.js"></script>
-<script src="js/site.js?v=5"></script>
+<script src="js/site.js?v=6"></script>
 </body>
 </html>

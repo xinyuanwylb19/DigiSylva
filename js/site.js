@@ -39,8 +39,8 @@ const SEARCH_INDEX = [
   {
     title: 'Home - DigiSylva',
     url: 'index.html',
-    keywords: ['home', 'platform', 'features', 'digital forest', 'overview', 'United States'],
-    snippet: 'Forest data, maps, and tools across the United States: aerial images, LiDAR, field plots, annual biomass maps, predictions, and risk monitoring.'
+    keywords: ['home', 'platform', 'features', 'digital forest', 'digital forestry', 'overview', 'world map', 'tree cover loss', 'global forest change'],
+    snippet: 'DigiSylva: A digital forestry platform for forest exploration, data access, and tools.'
   },
   {
     title: 'Forest Explorer - Aerial Imagery and LiDAR',
@@ -52,7 +52,7 @@ const SEARCH_INDEX = [
     title: 'Forest Inventory - Field Plots',
     url: 'inventory.html',
     keywords: ['inventory', 'forest inventory', 'plots', 'field plots', 'trees', 'snags', 'biomass', 'AGB', 'carbon', 'volume', 'DBH', 'species', 'stem map', 'tree map', 'LiDAR', 'ALS', 'airborne laser scanning', 'dataset', 'Harvard Dataverse', 'Howland', 'Demeritt', 'Penobscot', 'Schoodic', 'Western Maine', 'TPH'],
-    snippet: 'Field inventory plots from the DigiSylva dataset on Harvard Dataverse: tree measurements, biomass carbon and stem volume by year, airborne laser scanning metrics, and per-plot tree maps.'
+    snippet: 'Field plot measurement and ALS point cloud from the DigiSylva dataset on Harvard Dataverse: trees, aboveground biomass and stem volume by year, laser scanning metrics, and a tree map of each plot.'
   },
   {
     title: 'Forest Map - Forest Attribute Maps',

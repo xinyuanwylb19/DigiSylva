@@ -140,7 +140,7 @@
       <div id="legend-title">Aboveground biomass</div>
       <div class="legend-bar" id="legend-bar"></div>
       <div class="legend-labels"><span id="leg-min">0</span><span id="leg-mid">-</span><span id="leg-max">-</span></div>
-      <div class="note" id="leg-unit">Unit: Mg/ha</div>
+      <div class="note" id="leg-unit">Unit: kg/m²</div>
       <div class="note" id="leg-detail">&nbsp;</div>
       <div class="note legend-cover" id="leg-cover" style="display:none;"><span class="cover-swatch"></span><span>Data available here. Zoom in to load the values.</span></div>
       <div class="legend-controls">
@@ -171,10 +171,10 @@
       <h3>Statistics</h3>
       <div class="scope-line" id="stats-scope">Current view</div>
       <table class="data-table" id="stats-mini" style="display:none;">
-        <tr><td>Mean (<span class="st-unit">Mg/ha</span>)</td><td id="st-mean">-</td></tr>
-        <tr><td>Median (<span class="st-unit">Mg/ha</span>)</td><td id="st-median">-</td></tr>
-        <tr><td>Standard deviation (<span class="st-unit">Mg/ha</span>)</td><td id="st-std">-</td></tr>
-        <tr><td>Min - max (<span class="st-unit">Mg/ha</span>)</td><td id="st-range">-</td></tr>
+        <tr><td>Mean (<span class="st-unit">kg/m²</span>)</td><td id="st-mean">-</td></tr>
+        <tr><td>Median (<span class="st-unit">kg/m²</span>)</td><td id="st-median">-</td></tr>
+        <tr><td>Standard deviation (<span class="st-unit">kg/m²</span>)</td><td id="st-std">-</td></tr>
+        <tr><td>Min - max (<span class="st-unit">kg/m²</span>)</td><td id="st-range">-</td></tr>
         <tr><td>Mapped area (ha)</td><td id="st-area">-</td></tr>
         <tr><td id="st-total-lbl">Total</td><td id="st-total">-</td></tr>
       </table>
@@ -209,7 +209,7 @@
 </div>
 
 <footer class="site-footer">
-  <div class="wrap">© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</div>
+  <div class="wrap">© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/30/2026.</div>
 </footer>
 
 <script>
@@ -267,10 +267,12 @@ const PREVIEW = {
   keep: 4                                                              // decoded previews held in memory
 };
 
-/* The files store integers; value x scale = quantity in `unit`. `max` is the top of the color scale. */
+/* The files store integers, ten times the AGB in Mg/ha or the volume in m³/ha. value x scale = quantity in
+   `unit`, shown with `digits` decimals; `perHa` = `totalUnit` on one hectare for each `unit` (1 kg/m² is
+   10 Mg/ha); `max` is the top of the color scale; `file` says what the files hold. */
 const VARS = {
-  AGB: { key: 'AGB', label: 'Aboveground biomass (AGB)', short: 'AGB',    unit: 'Mg/ha', totalUnit: 'Mg', scale: 0.1, max: 300, line: CHART_COLORS.green },
-  Vol: { key: 'Vol', label: 'Stem volume',               short: 'Volume', unit: 'm³/ha', totalUnit: 'm³', scale: 0.1, max: 600, line: CHART_COLORS.amber }
+  AGB: { key: 'AGB', label: 'Aboveground biomass (AGB)', short: 'AGB',    unit: 'kg/m²', digits: 2, totalUnit: 'Mg', perHa: 10, scale: 0.01, max: 30, file: 'Mg/ha x 10', line: CHART_COLORS.green },
+  Vol: { key: 'Vol', label: 'Stem volume',               short: 'Volume', unit: 'm³/ha', digits: 1, totalUnit: 'm³', perHa: 1,  scale: 0.1,  max: 600, file: 'm³/ha x 10', line: CHART_COLORS.amber }
 };
 
 const PALETTES = {
@@ -1265,12 +1267,12 @@ function updateHover() {
   if (pos.inside && pv) {                            // the map shows averages: read the cell that is drawn
     const lv = previewLevel(pv), c = Math.floor((pos.e - pv.x0) / lv.cx), r = Math.floor((pv.y0 - pos.n) / lv.cy);
     const raw = (c >= 0 && r >= 0 && c < lv.w && r < lv.h) ? lv.mean[r * lv.w + c] : pv.nodata;
-    text = raw === pv.nodata ? 'no data' : '≈ ' + fmtNum(raw * v.scale, 1) + ' ' + v.unit + ' (' + lv.cx.toLocaleString('en-US') + ' m average)';
+    text = raw === pv.nodata ? 'no data' : '≈ ' + fmtNum(raw * v.scale, v.digits) + ' ' + v.unit + ' (' + lv.cx.toLocaleString('en-US') + ' m average)';
   } else if (pos.inside) {
     const ti = ((pos.r / tiff.tileH) | 0) * tiff.nx + ((pos.c / tiff.tileW) | 0);
     const t = cache.get(layer.id + ':' + ti);
     if (t === undefined) text = tiff.hasData[ti] ? 'click to read this point' : 'no data';
-    else { const raw = tileValue(tiff, t, pos.c, pos.r); text = raw === null ? 'no data' : fmtNum(raw * v.scale, 1) + ' ' + v.unit; }
+    else { const raw = tileValue(tiff, t, pos.c, pos.r); text = raw === null ? 'no data' : fmtNum(raw * v.scale, v.digits) + ' ' + v.unit; }
   }
   el.textContent = '';
   const b = document.createElement('b');
@@ -1325,7 +1327,7 @@ async function refreshPointValue() {
     const val = await pixelValue(layer, pt.lat, pt.lng);
     if (gen !== pointGen) return;
     $('pt-value-label').textContent = v.short + ' ' + layer.year + ' (' + layer.tiff.px + ' m pixel)';     // always the full-resolution value
-    $('pt-value').textContent = val === null ? 'no data' : fmtNum(val, 1) + ' ' + v.unit;
+    $('pt-value').textContent = val === null ? 'no data' : fmtNum(val, v.digits) + ' ' + v.unit;
   } catch (err) {
     if (gen === pointGen) $('pt-value').textContent = 'could not be read';
   }
@@ -1476,7 +1478,7 @@ function previewStats(pv, latlngs) {
 function finishStats(res, v) {
   if (!res.n) return { n: 0, nodata: res.nodata };
   const mean = res.sum / res.n, ha = res.pixelHa;
-  const st = { n: res.n, nodata: res.nodata, area: res.n * ha, mean: mean * v.scale, total: res.sum * v.scale * ha,
+  const st = { n: res.n, nodata: res.nodata, area: res.n * ha, mean: mean * v.scale, total: res.sum * v.scale * v.perHa * ha,
                median: null, std: null, min: null, max: null };
   if (res.preview) return st;                                    // averages cannot give the spread of the pixels
   let acc = 0, median = mean;
@@ -1590,10 +1592,10 @@ function showStats(layer, tiff, res) {
   $('stats-mini').style.display = '';
   // the median, the spread, and the range need the pixels: their rows are left out while there are only averages
   const row = function (id, value) { $(id).textContent = value; $(id).parentNode.hidden = value === '-'; };
-  row('st-mean', fmtNum(st.mean, 1));
-  row('st-median', fmtNum(st.median, 1));
-  row('st-std', fmtNum(st.std, 1));
-  row('st-range', st.min === null ? '-' : fmtNum(st.min, 0) + ' - ' + fmtNum(st.max, 0));
+  row('st-mean', fmtNum(st.mean, v.digits));
+  row('st-median', fmtNum(st.median, v.digits));
+  row('st-std', fmtNum(st.std, v.digits));
+  row('st-range', st.min === null ? '-' : fmtNum(st.min, v.digits - 1) + ' - ' + fmtNum(st.max, v.digits - 1));
   document.querySelectorAll('.st-unit').forEach(function (el) { el.textContent = v.unit; });
   $('st-area').textContent = st.area >= 100 ? fmtBig(st.area) : fmtNum(st.area, 1);
   $('st-total').textContent = fmtBig(st.total);
@@ -1852,17 +1854,17 @@ function exportSeriesCsv() {
   const num = function (x, d) { return (x === null || x === undefined || !isFinite(x)) ? '' : x.toFixed(d); };
   if (s.kind === 'point') {
     lines.push('# Latitude ' + s.point.lat.toFixed(6) + ', longitude ' + s.point.lng.toFixed(6) + ' (WGS 84); values of the 15 m pixel at that location');
-    lines.push('year,AGB_Mg_per_ha,Volume_m3_per_ha');
-    s.rows.forEach(function (r) { lines.push([r.year, num(r.AGB, 1), num(r.Vol, 1)].join(',')); });
+    lines.push('year,AGB_kg_per_m2,Volume_m3_per_ha');
+    s.rows.forEach(function (r) { lines.push([r.year, num(r.AGB, VARS.AGB.digits), num(r.Vol, VARS.Vol.digits)].join(',')); });
     name = 'DigiSylva_point_' + s.point.lat.toFixed(5) + '_' + s.point.lng.toFixed(5) + '.csv';
   } else {
-    const v = VARS[s.variable], u = v.unit.replace('³', '3').replace('/', '_per_'), tu = v.totalUnit.replace('³', '3');
+    const v = VARS[s.variable], u = v.unit.replace('³', '3').replace('²', '2').replace('/', '_per_'), tu = v.totalUnit.replace('³', '3'), d = v.digits;
     lines.push('# Variable: ' + v.label + ' (' + v.unit + '); polygon vertices (lat lon): ' +
       s.latlngs.map(function (p) { return p.lat.toFixed(6) + ' ' + p.lng.toFixed(6); }).join('; '));
     if (s.cell) lines.push('# Computed from ' + s.cell + ' m averages of the maps (the area is too large to read every 15 m pixel); median, std, min and max need the pixels and are left empty');
     lines.push('year,pixels,mapped_area_ha,mean_' + u + ',median_' + u + ',std_' + u + ',min_' + u + ',max_' + u + ',total_' + tu);
     s.rows.forEach(function (r) {
-      lines.push(r.n ? [r.year, r.n, num(r.area, 2), num(r.mean, 2), num(r.median, 1), num(r.std, 2), num(r.min, 1), num(r.max, 1), num(r.total, 1)].join(',') : [r.year, 0, 0, '', '', '', '', '', ''].join(','));
+      lines.push(r.n ? [r.year, r.n, num(r.area, 2), num(r.mean, d + 1), num(r.median, d), num(r.std, d + 1), num(r.min, d), num(r.max, d), num(r.total, 1)].join(',') : [r.year, 0, 0, '', '', '', '', '', ''].join(','));
     });
     name = 'DigiSylva_area_' + s.variable + '_series.csv';
   }
@@ -1915,7 +1917,7 @@ function updateLegend() {
   if (layer) {
     a.href = layer.download;
     a.textContent = 'Download GeoTIFF' + (layer.size ? ' (' + fmtMB(layer.size) + ')' : '');
-    a.title = 'Download ' + layer.name + ' from Zenodo';
+    a.title = 'Download ' + layer.name + ' from Zenodo (values in ' + v.file + ')';
   }
 }
 
@@ -2093,6 +2095,6 @@ document.addEventListener('DOMContentLoaded', init);
 })();
 </script>
 
-<script src="../js/site.js?v=5"></script>
+<script src="../js/site.js?v=6"></script>
 </body>
 </html>

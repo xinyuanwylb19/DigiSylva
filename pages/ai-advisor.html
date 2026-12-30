@@ -105,7 +105,7 @@
 
 <footer class="site-footer">
   <div class="wrap foot-cols">
-    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</div>
+    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/30/2026.</div>
     <div><b>Contact</b><br /><a href="mailto:xinyuan.wei@ag.tamu.edu">xinyuan.wei@ag.tamu.edu</a></div>
     <div><b>About</b><br /><a href="team-info.html">Team Info</a>, <a href="publications.html">Publications</a>, <a href="news.html">News</a></div>
   </div>
@@ -116,11 +116,11 @@
 const KB = {
   "aboveground biomass": `**Aboveground Biomass (AGB)** refers to the total mass of living organic material above the soil surface in a forest ecosystem - including trunks, branches, bark, and foliage, but not roots.
 
-AGB is typically expressed in **Mg ha⁻¹** (megagrams per hectare, equivalent to tonnes/ha) or kg m⁻².
+DigiSylva gives AGB in **kg/m²** (1 kg/m² equals 10 tonnes per hectare).
 
 In DigiSylva, AGB is derived from **airborne laser scanning (ALS)** point cloud data. ALS metrics such as mean canopy height and canopy cover density are used in statistical models trained against field measurements to generate spatially continuous AGB maps.
 
-At Howland, mean AGB values range from approximately 0.6 to 14 (relative units), reflecting the mixed-forest landscape with areas of varying density and age.`,
+At Howland, AGB ranges from about 1 to 29 kg/m², reflecting the mixed-forest landscape with areas of varying density and age.`,
 
   "canopy height model": `A **Canopy Height Model (CHM)** is a raster data product that represents the maximum height of vegetation above ground for each pixel, typically derived from airborne laser scanning data.
 
@@ -319,6 +319,6 @@ document.querySelectorAll('[data-ask]').forEach(b => {
 });
 askQuestion('What is aboveground biomass?');                 // an example, so that the page does not start empty
 </script>
-<script src="../js/site.js?v=5"></script>
+<script src="../js/site.js?v=6"></script>
 </body>
 </html>

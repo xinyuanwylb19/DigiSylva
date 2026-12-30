@@ -133,7 +133,7 @@
           <div class="chart-head">
             <div>
               <h2>Observed and projected values</h2>
-              <p class="result"><span id="pred-result-lbl">Projected mean AGB</span> <b id="pred-result-val">6.72</b> <span id="pred-result-year">in 2027, business as usual</span></p>
+              <p class="result"><span id="pred-result-lbl">Projected mean AGB</span> <b id="pred-result-val">14.27</b> <span id="pred-result-year">kg/m² in 2027, business as usual</span></p>
               <p class="note">Howland Research Forest, 2012-2025 observed, then the projected trend.</p>
             </div>
             <button class="btn" type="button" onclick="downloadChart()">Save chart as PNG</button>
@@ -156,7 +156,7 @@
           <h3 style="margin-bottom:8px;">Observed data</h3>
           <div class="table-scroll">
             <table class="data-table">
-              <thead><tr><th>Year</th><th>Mean AGB</th><th>Std AGB</th><th>Mean CHM (m)</th><th>Std CHM (m)</th><th>Status</th></tr></thead>
+              <thead><tr><th>Year</th><th>Mean AGB (kg/m²)</th><th>Std AGB (kg/m²)</th><th>Mean CHM (m)</th><th>Std CHM (m)</th><th>Status</th></tr></thead>
               <tbody id="data-table-body"></tbody>
             </table>
           </div>
@@ -170,7 +170,7 @@
 
 <footer class="site-footer">
   <div class="wrap foot-cols">
-    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</div>
+    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/30/2026.</div>
     <div><b>Contact</b><br /><a href="mailto:xinyuan.wei@ag.tamu.edu">xinyuan.wei@ag.tamu.edu</a></div>
     <div><b>About</b><br /><a href="team-info.html">Team Info</a>, <a href="publications.html">Publications</a>, <a href="news.html">News</a></div>
   </div>
@@ -193,6 +193,14 @@ const OBS_DATA = {
     max:   [31.21, 34.75, 35.40, 34.24, 49.94, 49.99]
   }
 };
+
+/* TEMPORARY: carbon to biomass. The AGB values above are carbon (kgC/m²), and the website shows biomass
+   (kg/m²): the trees in the field plots of this forest hold 2.058 kg of biomass for each kg of carbon.
+   Delete these lines once the values above are biomass. */
+const BIOMASS_PER_CARBON = 2.058;
+['mean', 'std', 'min', 'max'].forEach(k => {
+  OBS_DATA.AGB[k] = OBS_DATA.AGB[k].map(v => v === null ? null : v * BIOMASS_PER_CARBON);
+});
 
 // Simple linear regression
 function linReg(xs, ys) {
@@ -241,8 +249,8 @@ function updatePrediction() {
   const lastProj = projMeans[projMeans.length - 1] || (ys[ys.length-1] * mult);
   document.getElementById('pred-result-val').textContent = lastProj.toFixed(2);
   const scenLabel = { baseline: 'business as usual', warming: 'climate warming (+2°C)', mgmt: 'active management' }[currentScenario];
-  document.getElementById('pred-result-lbl').textContent = variable === 'AGB' ? 'Projected mean AGB' : 'Projected mean canopy height (m)';
-  document.getElementById('pred-result-year').textContent = `in ${horizon}, ${scenLabel}`;
+  document.getElementById('pred-result-lbl').textContent = variable === 'AGB' ? 'Projected mean AGB' : 'Projected mean canopy height';
+  document.getElementById('pred-result-year').textContent = `${variable === 'AGB' ? 'kg/m²' : 'm'} in ${horizon}, ${scenLabel}`;
 
   rebuildMainChart(variable, obs, xs, ys, projYears, projMeans);
   rebuildBarChart();
@@ -325,7 +333,7 @@ function rebuildMainChart(variable, obs, xs, ys, projYears, projMeans) {
         tooltip: { mode: 'index', intersect: false, filter: item => item.dataset.label !== 'Connect' }
       },
       scales: {
-        y: { title: { display: true, text: variable === 'AGB' ? 'Mean AGB (relative)' : 'Mean CHM (m)' } }
+        y: { title: { display: true, text: variable === 'AGB' ? 'Mean AGB (kg/m²)' : 'Mean CHM (m)' } }
       }
     }
   });
@@ -358,7 +366,7 @@ function rebuildBarChart() {
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { position: 'top', align: 'start', labels: { boxWidth: 12, boxHeight: 12 } } },
-      scales: { x: { grid: { display: false } } }
+      scales: { x: { grid: { display: false } }, y: { title: { display: true, text: 'AGB (kg/m²)' } } }
     }
   });
 }
@@ -402,7 +410,7 @@ function buildTable() {
       const k = d.years.indexOf(y);
       return k >= 0 && d[key][k] !== null ? d[key][k].toFixed(digits) : '-';
     };
-    return `<tr><td>${y}</td><td>${cell(agb, 'mean', 3)}</td><td>${cell(agb, 'std', 3)}</td><td>${cell(chm, 'mean', 2)}</td><td>${cell(chm, 'std', 2)}</td><td>Observed</td></tr>`;
+    return `<tr><td>${y}</td><td>${cell(agb, 'mean', 2)}</td><td>${cell(agb, 'std', 2)}</td><td>${cell(chm, 'mean', 2)}</td><td>${cell(chm, 'std', 2)}</td><td>Observed</td></tr>`;
   }).join('');
 }
 
@@ -419,6 +427,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
-<script src="../js/site.js?v=5"></script>
+<script src="../js/site.js?v=6"></script>
 </body>
 </html>

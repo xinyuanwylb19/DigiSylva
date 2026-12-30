@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Forest Inventory - DigiSylva</title>
-  <meta name="description" content="Explore the DigiSylva forest inventory plots: tree measurements, biomass carbon, stem volume, airborne laser scanning metrics, and per-plot tree maps, from the open dataset on Harvard Dataverse." />
+  <meta name="description" content="Explore the DigiSylva forest inventory plots: tree measurements, aboveground biomass, stem volume, airborne laser scanning metrics, and per-plot tree maps, from the open dataset on Harvard Dataverse." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://digisylva.com/pages/inventory.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DigiSylva" />
   <meta property="og:title" content="Forest Inventory - DigiSylva" />
-  <meta property="og:description" content="Explore the DigiSylva forest inventory plots: tree measurements, biomass carbon, stem volume, airborne laser scanning metrics, and per-plot tree maps, from the open dataset on Harvard Dataverse." />
+  <meta property="og:description" content="Explore the DigiSylva forest inventory plots: tree measurements, aboveground biomass, stem volume, airborne laser scanning metrics, and per-plot tree maps, from the open dataset on Harvard Dataverse." />
   <meta property="og:url" content="https://digisylva.com/pages/inventory.html" />
   <meta property="og:image" content="https://digisylva.com/assets/images/DigiSylva_logo_full.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -45,6 +45,8 @@
     .inv-card > .btn { margin-top: 6px; }
     .inv-load { display: flex; align-items: center; gap: 10px; }
     .inv-text { margin-top: 8px; }
+    .inv-facts { padding-left: 18px; }
+    .inv-facts li { margin-bottom: 3px; }
     .tiles { display: grid; grid-template-columns: repeat(3, auto); gap: 0 16px; border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
     .tile .val { font-size: 25px; font-weight: 600; line-height: 1.25; }
     .tile .note { margin-top: 0; white-space: nowrap; }
@@ -52,9 +54,18 @@
     .kv > div { padding: 5px 0; border-bottom: 1px solid var(--line); }
     .kv .v { text-align: right; }
     .chart-box { position: relative; margin: 8px 0 10px; }
+    .chart-lines { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 26px; }
+    .chart-lines div { display: flex; gap: 14px; }
+    .chart-lines label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .chart-lines label.off { color: var(--soft); cursor: default; opacity: .6; }
+    .chart-lines i { width: 18px; height: 3px; }
+    .chart-lines i.band { height: 11px; }
+    .methods { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 28px; }
     .data-table { font-size: 14.5px; }
     .data-table th, .data-table td { padding-left: 4px; padding-right: 4px; }
     .data-table .l { text-align: left; }
+    .data-table .c { text-align: center; border-bottom: 1px solid var(--line); }
+    .data-table .agb-top + tr th { text-align: right; }
     .data-table tr.inv-year td { background: #f4f3cf; font-weight: 600; }
     .sites-tbl tbody tr { cursor: pointer; }
     .sites-tbl tbody tr:hover td { background: var(--ground); }
@@ -114,7 +125,7 @@
 <div class="page-header">
   <div class="wrap page-header-inner">
     <h1>Forest Inventory</h1>
-    <p>Field plots with accurate locations, tree measurements, and airborne laser scanning metrics</p>
+    <p>Field plot measurement and ALS point cloud</p>
   </div>
 </div>
 
@@ -170,7 +181,7 @@
 <div class="tm-tip" id="tm-tip"></div>
 
 <footer class="site-footer">
-  <div class="wrap">© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/28/2026.</div>
+  <div class="wrap">© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/30/2026.</div>
 </footer>
 
 <script>
@@ -252,7 +263,8 @@ const state = {
   treeError: null,
   sppColor: {},
   site: 'ALL',
-  plot: null
+  plot: null,
+  lines: { agb: true, range: false, vol: true }                            // what the biomass and volume chart shows
 };
 const charts = {};
 let map = null, markers = {}, footprint = null, legendBox = null;
@@ -421,6 +433,52 @@ function readPlots(rows) {
   return { plots: plots, years: years, acqs: acqs, methods: methods };
 }
 
+/* TEMPORARY: carbon to biomass ---------------------------------------------------------------------
+   The dataset stores biomass as carbon: the biomass of a tree times the carbon fraction of its species
+   (Westfall et al. 2024, Table S10a). The website shows biomass, in kg and kg/m². This block divides
+   the biomass columns of every tree by the carbon fraction of its species, and sums the trees of a plot
+   up again for its AGB.
+   When the dataset itself holds biomass, delete this block and the line with carbonToBiomass() in
+   loadTrees(). Until then a corrected tree table does no harm: the red spruces show whether the table
+   holds carbon (about half of the biomass by the equation of Jenkins et al. 2003) or biomass. */
+const CARBON_FRACTION = {
+  ABBA: 0.50552, ACPL: 0.48546, ACRU: 0.48573, ACSA: 0.48546, BEAL: 0.48778, BEPA: 0.51909, BEPO: 0.47725,
+  FAGR: 0.47817, FRAM: 0.47375, FRNI: 0.48000, FRPE: 0.48600, JUVI: 0.52140, OSVI: 0.47095, PIAB: 0.47831,
+  PIBA: 0.47900, PIMA: 0.47970, PIRE: 0.53280, PIRU: 0.48005, PIST: 0.50707, POBA: 0.48215, POGR: 0.48040,
+  POTR: 0.47924, PRSE: 0.47655, QURU: 0.47831, THOC: 0.50074, TSCA: 0.47970, ULAM: 0.47690, UNK: 0.50000
+};
+function carbonToBiomass(rows) {
+  const col = columns(rows, ['Tree_ID', 'Species', 'DBH', 'Biomass_J'], 'tree');
+  const ratios = [];
+  rows.forEach(function (r) {
+    if (r[col.Species] === 'PIRU' && +r[col.DBH] > 0) ratios.push(+r[col.Biomass_J] / Math.exp(-2.0773 + 2.3323 * Math.log(+r[col.DBH])));
+  });
+  ratios.sort(function (a, b) { return a - b; });
+  const carbon = ratios.length > 0 && ratios[ratios.length >> 1] < 0.75;
+
+  const biomass = Object.keys(col).filter(function (name) { return /^Biomass_/.test(name); });
+  const sums = {};                                                       // plot ID -> sum of every biomass column
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i], plot = r[col.Tree_ID].trim().replace(/_[^_]*$/, '');
+    const fraction = carbon ? CARBON_FRACTION[r[col.Species].trim()] || 0.5 : 1;
+    const sum = sums[plot] || (sums[plot] = {});
+    biomass.forEach(function (name) {
+      const v = num(r[col[name]]);
+      if (v === null) return;
+      r[col[name]] = v / fraction;
+      sum[name] = (sum[name] || 0) + v / fraction;
+    });
+  }
+  state.plots.forEach(function (p) {
+    const sum = sums[p.id];
+    if (!sum || !p.area) return;
+    Object.keys(p.agb).forEach(function (k) {
+      p.agb[k] = state.years.map(function (y, i) { const v = sum['Biomass_' + k + '_' + y]; return v === undefined ? p.agb[k][i] : v / p.area; });
+    });
+  });
+}
+/* end of the temporary block ------------------------------------------------------------------- */
+
 function readTrees(rows) {
   const col = columns(rows, ['Tree_ID', 'Species', 'DBH'], 'tree');
   const cell = function (r, name) { return name in col ? num(r[col[name]]) : null; };
@@ -498,7 +556,10 @@ async function loadDataset() {
 
 function loadTrees() {
   state.treeError = null;
-  return loadTable('tree', readTrees).then(function (byPlot) {
+  return loadTable('tree', function (rows) {
+    carbonToBiomass(rows);                                               // TEMPORARY, see carbonToBiomass
+    return readTrees(rows);
+  }).then(function (byPlot) {
     state.trees = byPlot;
     const total = {};
     state.plots.forEach(function (p) {
@@ -797,32 +858,34 @@ function pending() { return state.treeError ? '-' : '...'; }
 function renderSummary(keepScroll) {
   const site = state.site, list = visiblePlots(), s = summarize(list);
   const all = site === 'ALL';
-  let html = '<h2>' + (all ? 'All sites' : dot(site) + esc(siteName(site))) + '</h2>';
-  html += '<div class="inv-sub">' + count(s.plots, 'plot') + ', ' + count(s.trees, 'tree') + ' measured' +
-    (s.years && Object.keys(s.years).length ? ', inventoried in ' + yearSpan(s.years) : '') + '</div>';
+  let html = '';
   if (all) {
     const radius = stat(state.plots.map(function (p) { return p.radius; })), area = stat(state.plots.map(function (p) { return p.area; }));
-    html += '<div class="inv-text">' + (radius && area && radius.min === radius.max && area.min === area.max
-      ? 'Circular plots of ' + fmt(area.min) + ' m² (radius ' + fmt(radius.min, 2) + ' m). ' : '') +
-      'All live and standing dead trees with a diameter at breast height (DBH) of 10 cm or more were measured, and every plot center was surveyed with sub-meter GNSS accuracy. Click a plot on the map for its details.</div>';
+    html += '<ul class="inv-facts"><li>' + count(s.plots, 'plot') + ', ' + count(s.trees, 'tree') + ' measured.</li>' +
+      (radius && area && radius.min === radius.max && area.min === area.max
+        ? '<li>Circular plots of ' + fmt(area.min) + ' m² (radius ' + fmt(radius.min, 2) + ' m).</li>' : '') +
+      '<li>Sub-meter GNSS accuracy for plot center location.</li></ul>';
   } else {
-    html += '<div class="inv-text">Click a plot on the map for its details.</div>';
+    html += '<h2>' + dot(site) + esc(siteName(site)) + '</h2>' +
+      '<div class="inv-sub">' + count(s.plots, 'plot') + ', ' + count(s.trees, 'tree') + ' measured' +
+      (s.years && Object.keys(s.years).length ? ', inventoried in ' + yearSpan(s.years) : '') + '</div>';
   }
+  html += '<div class="inv-text">Click a plot on the map for its details.</div>';
 
   html += '<div class="tiles">' +
-    tile(s.agb ? fmt(s.agb.mean, 2) : pending(), 'AGB, kgC/m²', s.agb ? fmt(s.agb.min, 2) + ' - ' + fmt(s.agb.max, 2) : '') +
+    tile(s.agb ? fmt(s.agb.mean, 2) : pending(), 'AGB, kg/m²', s.agb ? fmt(s.agb.min, 2) + ' - ' + fmt(s.agb.max, 2) : '') +
     tile(s.vol ? fmt(s.vol.mean, 1) : pending(), 'Volume, m³/ha', s.vol ? fmt(s.vol.min, 1) + ' - ' + fmt(s.vol.max, 1) : '') +
     tile(s.tph ? fmt(s.tph.mean, 0) : '-', 'Trees per hectare', s.tph ? fmt(s.tph.min, 0) + ' - ' + fmt(s.tph.max, 0) : '') + '</div>';
   if (!state.trees) html += treeStatus();
 
   if (all) {
-    html += '<h3>Sites</h3><table class="data-table sites-tbl"><thead><tr><th>Site</th><th>Plots</th><th>Trees</th><th title="Mean aboveground biomass of the plots, kgC/m²">AGB</th><th title="Mean stem volume of the plots, m³/ha">Volume</th></tr></thead><tbody>';
+    html += '<h3>Sites</h3><table class="data-table sites-tbl"><thead><tr><th>Site</th><th>Plots</th><th>Trees</th><th title="Mean aboveground biomass of the plots, kg/m²">AGB</th><th title="Mean stem volume of the plots, m³/ha">Volume</th></tr></thead><tbody>';
     siteList().forEach(function (code) {
       const t = summarize(state.plots.filter(function (p) { return p.site === code; }));
       html += '<tr data-site="' + esc(code) + '" title="Show ' + esc(siteName(code)) + '"><td>' + dot(code) + esc(siteName(code)) + '</td>' +
         '<td>' + fmt(t.plots) + '</td><td>' + fmt(t.trees) + '</td><td>' + (t.agb ? fmt(t.agb.mean, 2) : pending()) + '</td><td>' + (t.vol ? fmt(t.vol.mean, 1) : pending()) + '</td></tr>';
     });
-    html += '</tbody></table><div class="note">AGB in kgC/m² and volume in m³/ha. Click a site to show only its plots.</div>';
+    html += '</tbody></table><div class="note">AGB in kg/m² and volume in m³/ha. Click a site to show only its plots.</div>';
   } else if (s.years) {
     const years = Object.keys(s.years).sort();
     html += '<h3>Inventory</h3><div class="kv">' +
@@ -842,6 +905,28 @@ function renderSummary(keepScroll) {
   setCard(html, keepScroll);
 }
 
+/* The chart with its check boxes, and the table by year. AGB and its range (lowest to highest method) belong
+   together: the range can be chosen while AGB is on. */
+function biomassPart(p) {
+  const box = function (key, text, mark) {
+    const off = key === 'range' && !state.lines.agb;
+    return '<label' + (off ? ' class="off"' : '') + '><input type="checkbox" data-line="' + key + '"' + (state.lines[key] ? ' checked' : '') + (off ? ' disabled' : '') + ' />' + mark + text + '</label>';
+  };
+  return '<div class="chart-lines"><div>' +
+      box('agb', 'AGB', '<i style="background:' + CHART_COLORS.green + '"></i>') + box('range', 'Range', '<i class="band" style="background:' + CHART_COLORS.green + '40"></i>') + '</div>' +
+      box('vol', 'Volume', '<i style="background:' + CHART_COLORS.amber + '"></i>') + '</div>' +
+    '<div class="chart-box" style="height:250px;"><canvas id="agb-chart"></canvas></div>' +
+    '<table class="data-table"><thead><tr class="agb-top"><th rowspan="2">Year</th><th class="c" colspan="' + (state.methods.length + 1) + '">AGB (kg/m²)</th><th rowspan="2">Volume<br>(m³/ha)</th></tr><tr>' +
+    state.methods.map(function (k) { return '<th title="' + esc(METHODS[k]) + '">' + k + '</th>'; }).join('') + '<th title="Mean of the methods">Mean</th></tr></thead><tbody>' +
+    state.years.map(function (y, i) {
+      return '<tr' + (p.year === y ? ' class="inv-year" title="Field inventory year"' : '') + '><td>' + y + '</td>' +
+        state.methods.map(function (k) { return '<td>' + fmt(p.agb[k][i], 2) + '</td>'; }).join('') +
+        '<td>' + fmt(p.agb.mean[i], 2) + '</td><td>' + fmt(p.vol[i], 1) + '</td></tr>';
+    }).join('') + '</tbody></table>' +
+    '<div class="note methods">' + state.methods.map(function (k) { return '<span>' + k + ': ' + esc(METHODS[k]) + '</span>'; }).join('') + '</div>' +
+    '<div class="note">Volume in m³/ha (Westfall et al. 2024).' + (p.year !== null ? ' The highlighted row is the field inventory year.' : '') + '</div>';
+}
+
 function renderPlot(p, keepScroll) {
   const trees = state.trees ? (state.trees[p.id] || []) : null;
   const at = atInventory(p);
@@ -854,9 +939,8 @@ function renderPlot(p, keepScroll) {
   html += '<div class="inv-sub">' + esc(siteName(p.site)) + (p.year !== null ? ', inventoried in ' + p.year : '') + '<br>' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + '</div>';
 
   html += '<div class="tiles">' +
-    tile(at ? fmt(at.agb, 2) : pending(), 'AGB, kgC/m²') + tile(at ? fmt(at.vol, 1) : pending(), 'Volume, m³/ha') + tile(fmt(p.tph, 0), 'Trees per hectare') + '</div>';
+    tile(at ? fmt(at.agb, 2) : pending(), 'AGB, kg/m²') + tile(at ? fmt(at.vol, 1) : pending(), 'Volume, m³/ha') + tile(fmt(p.tph, 0), 'Trees per hectare') + '</div>';
   if (noTrees) html += '<div class="note">No trees with a DBH of 10 cm or more were recorded in this plot, so its biomass and volume are zero.</div>';
-  else if (at) html += '<div class="note">Aboveground biomass (AGB) and stem volume ' + (at.year !== null ? 'in the inventory year, ' + at.year : 'of the measured trees') + '. AGB is expressed as carbon and is the mean of four allometric methods.</div>';
   else if (!state.trees) html += treeStatus();
 
   html += '<h3>Plot</h3><div class="kv">' +
@@ -870,21 +954,7 @@ function renderPlot(p, keepScroll) {
     '<div class="k">Coordinate system</div><div class="v">NAD83 / UTM zone ' + DATASET.utmZone + 'N</div></div>';
 
   if (state.years.length) {
-    html += '<h3>Aboveground biomass and volume</h3>' +
-      '<div class="chart-box" style="height:250px;"><canvas id="agb-chart"></canvas></div>' +
-      '<table class="data-table"><thead><tr><th>Year</th>' +
-      state.methods.map(function (k) { return '<th title="AGB, ' + esc(METHODS[k]) + ', kgC/m²">' + k + '</th>'; }).join('') +
-      '<th title="AGB, mean of the methods, kgC/m²">Mean</th><th title="Stem volume, m³/ha">Volume</th></tr></thead><tbody>' +
-      state.years.map(function (y, i) {
-        return '<tr' + (p.year === y ? ' class="inv-year" title="Field inventory year"' : '') + '><td>' + y + '</td>' +
-          state.methods.map(function (k) { return '<td>' + fmt(p.agb[k][i], 2) + '</td>'; }).join('') +
-          '<td>' + fmt(p.agb.mean[i], 2) + '</td><td>' + fmt(p.vol[i], 1) + '</td></tr>';
-      }).join('') + '</tbody></table>' +
-      '<div class="note">AGB in kgC/m² (multiply by 10 for MgC/ha): ' +
-      state.methods.map(function (k) { return k + ' ' + esc(METHODS[k]); }).join(', ') + (state.methods.length ? ', and their mean. ' : '') +
-      'Volume in m³/ha (Westfall et al. 2024). ' +
-      (p.year !== null ? 'The highlighted row is the field inventory year. ' : '') +
-      (noTrees ? '' : 'The other years, those of the laser scanning acquisitions, are reconstructed from the measured trees with a fixed yearly diameter increment per species group, so they are approximate.') + '</div>';
+    html += '<h3>Aboveground biomass and volume</h3>' + (trees === null ? treeStatus() : biomassPart(p));
   }
 
   html += '<h3>Airborne laser scanning</h3>';
@@ -894,7 +964,7 @@ function renderPlot(p, keepScroll) {
       p.als.map(function (a) {
         return '<tr><td>' + esc(acqLabel(a)) + '</td><td>' + fmt(a.density, 2) + '</td><td>' + fmt(a.mean, 2) + '</td><td>' + fmt(a.p50, 2) + '</td><td>' + fmt(a.p90, 2) + '</td><td>' + fmt(a.max, 2) + '</td></tr>';
       }).join('') + '</tbody></table>' +
-      '<div class="note">Heights above ground (m) of the laser returns inside the plot. The acquisitions differ in sensor and point density, so a difference between two of them is not only a change in the forest. The plot table of the dataset holds more height percentiles for each acquisition.</div>';
+      '<div class="note">Heights above ground (m) of the laser returns inside the plot.</div>';
   } else {
     html += '<div class="note">No laser scanning metrics for this plot.</div>';
   }
@@ -927,8 +997,8 @@ function drawAgbChart(p) {
     type: 'line',
     data: { datasets: [
       { label: 'Lowest method', data: points(low), borderWidth: 0, pointRadius: 0, pointHitRadius: 0, fill: false, tension: 0.25, yAxisID: 'y' },
-      { label: 'Range of the methods', data: points(high), borderWidth: 0, pointRadius: 0, pointHitRadius: 0, backgroundColor: green + '30', fill: '-1', tension: 0.25, yAxisID: 'y' },
-      { label: 'AGB (kgC/m²)', data: points(p.agb.mean), borderColor: green, backgroundColor: green, borderWidth: 2, tension: 0.25, fill: false, yAxisID: 'y',
+      { label: 'Range', data: points(high), borderWidth: 0, pointRadius: 0, pointHitRadius: 0, backgroundColor: green + '30', fill: '-1', tension: 0.25, yAxisID: 'y' },
+      { label: 'AGB (kg/m²)', data: points(p.agb.mean), borderColor: green, backgroundColor: green, borderWidth: 2, tension: 0.25, fill: false, yAxisID: 'y',
         pointRadius: years.map(function (y) { return y === p.year ? 6 : 2.5; }),
         pointHoverRadius: years.map(function (y) { return y === p.year ? 7 : 4; }),
         pointBackgroundColor: years.map(function (y) { return y === p.year ? '#ffd000' : green; }),
@@ -939,20 +1009,19 @@ function drawAgbChart(p) {
       responsive: true, maintainAspectRatio: false, animation: false,
       interaction: { mode: 'index', intersect: false },
       plugins: {
-        legend: { labels: { boxWidth: 12, boxHeight: 8, filter: function (item) { return item.datasetIndex !== 0; } } },
+        legend: { display: false },                                       // the check boxes above the chart
         tooltip: {
           filter: function (item) { return item.datasetIndex >= 2; },
           callbacks: {
             title: function (items) { return items.length ? String(items[0].parsed.x) : ''; },
             label: function (item) { return ' ' + item.dataset.label + ': ' + fmt(item.parsed.y, item.datasetIndex === 2 ? 2 : 1); },
             afterBody: function (items) {
-              if (!items.length || !state.methods.length) return [];
+              if (!items.length || !state.lines.range) return [];
               const i = items[0].dataIndex;
-              return low[i] === null ? [] : ['Methods: ' + fmt(low[i], 2) + ' - ' + fmt(high[i], 2) + ' kgC/m²'];
+              return low[i] === null ? [] : ['Range: ' + fmt(low[i], 2) + ' - ' + fmt(high[i], 2) + ' kg/m²'];
             },
             footer: function (items) {
-              if (!items.length || p.year === null) return '';
-              return items[0].parsed.x === p.year ? 'Field inventory year' : 'Reconstructed from the inventory';
+              return items.length && items[0].parsed.x === p.year ? 'Field inventory year' : '';
             }
           }
         }
@@ -961,11 +1030,35 @@ function drawAgbChart(p) {
         x: { type: 'linear', min: years[0] - 0.6, max: years[years.length - 1] + 0.6, grid: { display: false },
              afterBuildTicks: function (axis) { axis.ticks = years.map(function (y) { return { value: y }; }); },
              ticks: { autoSkip: false, minRotation: 90, maxRotation: 90, callback: function (v) { return String(v); } } },
-        y: { position: 'left', beginAtZero: true, title: { display: true, text: 'AGB (kgC/m²)' } },
+        y: { position: 'left', beginAtZero: true, title: { display: true, text: 'AGB (kg/m²)' } },
         y2: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: 'Volume (m³/ha)' } }
       }
     }
   });
+  showLines();
+}
+
+/* Shows the lines that are ticked, and the axis of each. */
+function showLines() {
+  const c = charts.agb, on = state.lines;
+  if (!c) return;
+  [on.agb && on.range, on.agb && on.range, on.agb, on.vol].forEach(function (shown, i) { c.data.datasets[i].hidden = !shown; });
+  c.options.scales.y.display = on.agb;
+  c.options.scales.y2.display = on.vol;
+  c.options.scales.y2.grid.drawOnChartArea = !on.agb;
+  c.options.scales.y2.grace = on.agb ? '35%' : 0;                          // the two lines rise alike: more room above keeps them apart
+  c.update();
+}
+
+/* A check box over the chart. Without AGB there is no range. */
+function chooseLine(input) {
+  state.lines[input.getAttribute('data-line')] = input.checked;
+  if (!state.lines.agb) state.lines.range = false;
+  const range = $('inv-card').querySelector('input[data-line="range"]');
+  range.checked = state.lines.range;
+  range.disabled = !state.lines.agb;
+  range.parentNode.classList.toggle('off', !state.lines.agb);
+  showLines();
 }
 
 function drawAlsChart(p) {
@@ -1037,12 +1130,12 @@ function openTreeMap() {
   }).join('');
 
   const byNumber = all.slice().sort(function (a, b) { return (parseFloat(a.n) || 0) - (parseFloat(b.n) || 0); });
-  $('tm-table').innerHTML = '<table class="data-table"><thead><tr><th>Tree</th><th class="l">Species</th><th>DBH (cm)</th><th>Height (m)</th><th>Biomass (kgC)</th><th>Volume (m³)</th><th>Azimuth (°)</th><th>Distance (m)</th></tr></thead><tbody>' +
+  $('tm-table').innerHTML = '<table class="data-table"><thead><tr><th>Tree</th><th class="l">Species</th><th>DBH (cm)</th><th>Height (m)</th><th>Biomass (kg)</th><th>Volume (m³)</th><th>Azimuth (°)</th><th>Distance (m)</th></tr></thead><tbody>' +
     byNumber.map(function (t) {
       return '<tr><td>' + esc(t.n) + '</td><td class="l">' + esc(sppName(t.sp)) + (t.snag ? ' (snag)' : '') + '</td><td>' + fmt(t.dbh, 1) + '</td><td>' + fmt(t.h, 1) +
         '</td><td>' + fmt(t.bio, 2) + '</td><td>' + fmt(t.vol, 2) + '</td><td>' + fmt(t.az, 0) + '</td><td>' + fmt(t.d, 2) + '</td></tr>';
     }).join('') + '</tbody></table>' +
-    '<div class="note">DBH, azimuth and distance were measured in the field' + (p.year !== null ? ' in ' + p.year : '') + '. Height is estimated from DBH. Biomass is aboveground biomass as carbon, the mean of four allometric methods, and volume is stem volume.</div>';
+    '<div class="note">DBH, azimuth and distance were measured in the field' + (p.year !== null ? ' in ' + p.year : '') + '. Height is estimated from DBH. Biomass is aboveground biomass, the mean of four allometric methods, and volume is stem volume.</div>';
 
   $('tm-overlay').classList.add('on');
 }
@@ -1122,6 +1215,8 @@ function wire() {
     }
   });
 
+  $('inv-card').addEventListener('change', function (e) { if (e.target.hasAttribute('data-line')) chooseLine(e.target); });
+
   $('tm-close').addEventListener('click', closeTreeMap);
   $('tm-overlay').addEventListener('click', function (e) { if (e.target === this) closeTreeMap(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeTreeMap(); });
@@ -1144,6 +1239,6 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 </script>
 
-<script src="../js/site.js?v=5"></script>
+<script src="../js/site.js?v=6"></script>
 </body>
 </html>

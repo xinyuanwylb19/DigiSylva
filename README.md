@@ -8,7 +8,7 @@ It is a static site served by GitHub Pages from the `main` branch of this reposi
 
 | Menu | File | What it shows |
 | --- | --- | --- |
-| Home | `index.html` | Tree cover map on the forest photo, a laser scan of a forest that turns, list of the pages, recent papers, and news |
+| Home | `index.html` | World map of the tree cover loss, year by year, on the forest photo; a laser scan of a forest that turns; list of the pages, recent papers, and news |
 | Forest Explorer | `pages/explorer.html` | NAIP aerial imagery and 3DEP LiDAR, to view and download |
 | Forest Inventory | `pages/inventory.html` | Field inventory plots and tree maps (DigiSylva dataset on Harvard Dataverse) |
 | Forest Map | `pages/map.html` | Forest attribute maps, chosen from a menu: annual biomass and stem volume (read live from Zenodo) |
@@ -30,11 +30,13 @@ pages/                   all other pages
 css/style.css            shared styles of all pages; styles that one page needs are in that page
 js/site.js               shared script: site search, page tabs, and the Menu button on phones
 js/chart-style.js        font and colors of all charts
+js/forest-change.js      draws the loss by year on the world map of the home page
 js/point-cloud.js        draws the turning laser scan on the home page
 assets/fonts/            Source Sans 3, the one font of the site (SIL Open Font License, OFL.txt)
-assets/images/           logos, icons, screenshots, the home page photo, the tree cover map
+assets/images/           logos, icons, screenshots, the home page photo, the world map
 assets/data/inventory/   copy of the inventory tables read by the Forest Inventory page
 assets/data/map-previews/ 240 m preview GeoTIFFs read by the Forest Map page
+assets/data/forest-change/ the tree cover loss by year drawn on the world map
 assets/data/point-cloud/ the laser scan drawn on the home page
 CNAME                    the custom domain (digisylva.com)
 robots.txt, sitemap.xml  for search engines
@@ -49,17 +51,28 @@ robots.txt, sitemap.xml  for search engines
 - Wording: write "airborne laser scanning (ALS)", not "airborne LiDAR", and give the full name of a tree species, not its four-letter code.
 - Colors are the variables at the top of `css/style.css`, and `CHART_COLORS` in `js/chart-style.js` for charts.
 - A page that is mostly a map uses `<body class="map-page">` with `.toolbar`, `.map-layout`, `.sidebar`, and `.map-wrap`.
-- The forest photo is the background of the top strip of the home page, behind the title and the tree cover map. `assets/images/Acadia.jpg` is the original; the page loads smaller copies of it: `Acadia_2000.jpg` and `Acadia_2800.jpg`, and `Acadia_square.jpg`, a square cut for phones. The dark shade over the photo (`.hero::after` in `index.html`) keeps the white text easy to read: check the text again after changing the photo.
+- The forest photo is the background of the top strip of the home page, behind the title and the world map. `assets/images/Acadia.jpg` is the original; the page loads smaller copies of it: `Acadia_2000.jpg` and `Acadia_2800.jpg`, and `Acadia_square.jpg`, a square cut for phones. The dark shade over the photo (`.hero::after` in `index.html`) keeps the white text easy to read: check the text again after changing the photo.
 - A page with tabs uses `.page-tabs` / `.page-tab` buttons with `data-tab="name"` and panels with `id="panel-name"`; `js/site.js` switches them and keeps the open tab in the address (`page.html#name`).
 - The sets of maps offered on the Forest Map page are listed in `MAP_SETS`, near the top of the script in `pages/map.html`. To offer another set, add an entry there (name, citation, Zenodo record, years) and put its previews in a folder of their own.
 - The site is not about one place: the data cover a few locations today, and more will be added. Keep place names out of page titles, descriptions, and the home page. Name a place only where it labels data: an entry in the maps menu, a tab, a site name, or a citation.
-- After a change in `css/style.css` or `js/site.js`, raise the number in `style.css?v=3` / `site.js?v=5` in all pages; browsers otherwise keep the old file for about ten minutes.
+- After a change in `css/style.css` or `js/site.js`, raise the number in `style.css?v=3` / `site.js?v=6` in all pages; browsers otherwise keep the old file for about ten minutes.
+- Aboveground biomass (AGB) is given in kg/m² on the whole site, and the biomass of a tree in kg.
 - Papers have one format everywhere: the title, the authors, and the journal with the DOI; the title and the DOI both open the DOI. To add a paper, put it in `pages/publications.html`, add it to the search list in `js/site.js`, and show the two newest papers under "Recent papers" on the home page.
 - Text files use LF line endings.
 
-## Tree cover map on the home page
+## Aboveground biomass
 
-`assets/images/US_tree_cover_1200.webp` and `US_tree_cover_1840.webp` were made from the ESA WorldCover 2021 v200 land cover map (10 m, CC BY 4.0; Zanaga et al., 2022, <https://doi.org/10.5281/zenodo.7254221>): each pixel is the share of its ground covered by trees (class 10), averaged from the overviews inside the WorldCover files. The pictures are see-through around the country, with a pale border and a soft dark edge, so that the map stands out on the photo. The credit stands in the footer of the home page.
+AGB is given in kg/m² on every page. Two blocks marked `TEMPORARY` adjust the values until the dataset is updated: `carbonToBiomass` in `pages/inventory.html`, with the line in `loadTrees()` that calls it, and the lines after `OBS_DATA` in `pages/prediction.html`. Delete them after the update; the comments there say how.
+
+The files of the Forest Map hold ten times the AGB in Mg/ha (1 kg/m² = 10 Mg/ha). `scale` in `VARS` in `pages/map.html` changes the unit; a downloaded GeoTIFF keeps the values of the file.
+
+## World map on the home page
+
+The picture `assets/images/world_tree_cover_1840.webp` shows the tree cover in 2000, and `js/forest-change.js` draws the loss since then over it, year by year, from `assets/data/forest-change/tree_cover_loss_1840.bin` (both also in a smaller size, `_1200`). The format of the data file is described at the top of the script.
+
+They were made from Global Forest Change v1.13, 2000-2025 (Hansen et al., 2013, <https://doi.org/10.1126/science.1244693>; CC BY 4.0; <https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/download.html>). Every 200th row of the 30 m tiles `treecover2000`, `lossyear`, and `datamask` was read and averaged in cells of 0.1 degree, and the cells were drawn in the Equal Earth projection (84° N to 57° S, centered on 11° E). A pixel changes its color when the share of its land with tree cover loss since 2000 passes 2, 5, 10, 20, and 40%. The loss of 2001-2012 adds up to 237 million hectares in this sample; Hansen et al. (2013) give 230 million. The outlines of Greenland and of the islands north of 80° N come from Natural Earth.
+
+It is the loss of tree cover from any cause, such as clearing, harvest, or fire; trees that grew back are not counted against it. The credit stands in the footer of the home page.
 
 ## Laser scan on the home page
 

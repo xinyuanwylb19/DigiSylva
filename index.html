@@ -24,23 +24,24 @@
     .hero { position: relative; background: var(--deep); color: #fff; overflow: hidden; }
     .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
     .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18, 53, 36, .56) 40%, rgba(18, 53, 36, .42) 70%); }
-    .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px; align-items: center; padding-top: 44px; padding-bottom: 34px; }
+    .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) min(46%, 480px); gap: clamp(36px, 5vw, 80px); align-items: center; padding-top: 36px; padding-bottom: 30px; }
     .hero h1 { color: #fff; font-size: clamp(34px, 2.85vw, 44px); line-height: 1.16; text-wrap: balance; }
     .hero-links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; font-size: 18px; font-weight: 600; }
     .hero-links a { color: #fff; border: 2px solid #fff; padding: 10px 18px; }
     .hero-links a:hover { text-decoration: none; background: #fff; color: var(--deep); }
     .hero-links a:first-child { background: #eef0b4; border-color: #eef0b4; color: var(--deep); }
     .hero-links a:first-child:hover { background: #fff; border-color: #fff; }
-    /* the moving world map: the picture, the canvas with the loss over it, and the year */
-    .world-map { position: relative; }
+    /* the moving world map: the picture, the canvas with the loss over it, and in the ocean the year with the Pause button */
+    .world-map { position: relative; container-type: inline-size; }
     .world-map img { display: block; width: 100%; height: auto; }
     .world-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .6s; }
-    .world-year { position: absolute; left: 8%; bottom: 9%; font-size: clamp(26px, 3.4vw, 52px); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .hero-key { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 24px; width: fit-content; max-width: 100%; margin: 14px 0 0 auto; padding: 5px 14px 6px; background: var(--deep); font-size: 15px; }
+    .world-year { position: absolute; left: 13%; bottom: 13%; color: var(--deep); font-weight: 600; }
+    .world-year b { display: block; font-size: 24px; font-size: clamp(18px, 6.25cqw, 30px); line-height: 1; font-variant-numeric: tabular-nums; }
+    .world-year .close-btn { color: #0b3f86; font-size: 14px; font-weight: 600; padding: 3px 12px 7px 0; }
+    .hero-key { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 18px; width: fit-content; max-width: 100%; margin: 12px auto 0; padding: 4px 12px 5px; background: var(--deep); font-size: 14px; }
     .hero-key span { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-    .hero-key i { width: 90px; height: 12px; border: 1px solid rgba(238, 240, 180, .6); background: linear-gradient(90deg, #1c4231, #2a6a43 35%, #3d8a51 65%, #5fae68); }
-    .hero-key .loss i { background: linear-gradient(90deg, #8a4a34, #c8602f 30%, #f07c30 55%, #ff9a3c 78%, #ffc460); }
-    .hero-key .close-btn { color: var(--link-light); font-size: 15px; font-weight: 600; padding: 0; }
+    .hero-key i { width: 44px; height: 11px; background: linear-gradient(90deg, #dcd98f, #9cc06a 30%, #5a9f55 55%, #36864a 80%, #1f7340); }
+    .hero-key .loss i { background: linear-gradient(90deg, #ffe08a, #ffbe55 25%, #ff8d3a 50%, #f9502b 75%, #cf1a2b); }
     .world:not(.on) .loss, .world:not(.on) .close-btn { display: none; }
 
     .find { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: 36px clamp(40px, 4.8vw, 70px); align-items: center; padding-top: 54px; padding-bottom: 44px; }
@@ -67,6 +68,7 @@
     .more { display: inline-block; margin-top: 6px; font-weight: 600; }
     .credit { display: block; margin-top: 10px; font-size: 14px; }
 
+    @media (min-width: 901px) and (max-width: 1080px), (max-width: 520px) { .hero-key { flex-direction: column; } }
     @media (max-width: 1200px) { .find { grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr); } }
     @media (max-width: 999px) {
       .find { grid-template-columns: minmax(0, 1fr); }
@@ -76,16 +78,13 @@
       .hero-photo { object-position: 50% 50%; }
       .hero::after { background: rgba(18, 53, 36, .56); }
       .hero .wrap { grid-template-columns: minmax(0, 1fr); padding-top: 34px; padding-bottom: 26px; gap: 28px; }
-      .world-map { margin: 0 calc(6px - var(--gut)); }
-      .hero-key { margin-left: 0; }
+      .world { max-width: 480px; }
       .find { padding-top: 36px; }
       .lower .wrap { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 600px) {
       .find-list { grid-template-columns: minmax(0, 1fr); }
-      .world-year { left: 4%; }
-      .hero-key i { width: 64px; }
-      .hero-key .loss { order: 1; }
+      .world-year { bottom: 11%; }
     }
   </style>
 </head>
@@ -123,16 +122,15 @@
       <h1>DigiSylva: A digital forestry platform for forest exploration, data access, and tools.</h1>
       <div class="hero-links"><a href="pages/map.html">Open Forest Maps</a><a href="pages/inventory.html">Browse Inventory Sites</a></div>
     </div>
-    <figure class="world" id="world" data-files="assets/data/forest-change/tree_cover_loss_WIDTH.bin">
+    <figure class="world" id="world" data-file="assets/data/forest-change/tree_cover_loss_robinson.bin">
       <div class="world-map">
-        <img src="assets/images/world_tree_cover_1840.webp" srcset="assets/images/world_tree_cover_1200.webp 1200w, assets/images/world_tree_cover_1840.webp 1840w" sizes="(max-width: 900px) 100vw, (max-width: 1440px) calc(100vw - 524px), 916px" width="1840" height="800" alt="World map of the tree cover in 2000, and of the tree cover lost each year from 2001 to 2025" />
+        <img src="assets/images/world_tree_cover_robinson.webp" width="1200" height="612" alt="World map of the tree cover in 2000, and of the tree cover lost each year from 2001 to 2025" />
         <canvas aria-hidden="true"></canvas>
-        <b class="world-year" aria-hidden="true">2000</b>
+        <div class="world-year"><b aria-hidden="true">2000</b><button class="close-btn" type="button">Pause</button></div>
       </div>
       <figcaption class="hero-key">
         <span>Tree cover in 2000: 0 <i></i> 100%</span>
-        <span class="loss">Loss since 2000: 2% <i></i> 40%+ of the land</span>
-        <button class="close-btn" type="button">Pause</button>
+        <span class="loss">Loss since 2000: 2% <i></i> 40%+</span>
       </figcaption>
     </figure>
   </div>
@@ -190,14 +188,14 @@
 
 <footer class="site-footer">
   <div class="wrap foot-cols">
-    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/30/2026.<br /><span class="credit">World map: Global Forest Change v1.13, 2000-2025. Source: Hansen/UMD/Google/USGS/NASA (<a href="https://doi.org/10.1126/science.1244693" target="_blank" rel="noopener">Hansen et al., 2013</a>), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, averaged and recolored.</span></div>
+    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/30/2026.<br /><span class="credit">World map: Global Forest Change v1.13, 2000-2025. Source: Hansen/UMD/Google/USGS/NASA (<a href="https://doi.org/10.1126/science.1244693" target="_blank" rel="noopener">Hansen et al., 2013</a>), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, averaged and recolored; loss in percent of the land area. Land colors: Natural Earth.</span></div>
     <div><b>Contact</b><br /><a href="mailto:xinyuan.wei@ag.tamu.edu">xinyuan.wei@ag.tamu.edu</a></div>
     <div><b>About</b><br /><a href="pages/team-info.html">Team Info</a>, <a href="pages/publications.html">Publications</a>, <a href="pages/news.html">News</a></div>
   </div>
 </footer>
 
-<script src="js/forest-change.js"></script>
+<script src="js/forest-change.js?v=2"></script>
 <script src="js/point-cloud.js"></script>
-<script src="js/site.js?v=6"></script>
+<script src="js/site.js?v=7"></script>
 </body>
 </html>

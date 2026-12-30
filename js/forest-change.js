@@ -1,6 +1,6 @@
 /* The moving world map on the home page: the picture shows the tree cover in 2000, and this script
    draws the tree cover loss since then over it, year by year.
-   The data file (tree_cover_loss_<width>.bin) starts with its width and height, those of the picture.
+   The data file (tree_cover_loss_robinson.bin) starts with its width and height, those of the picture.
    Then, for every year from 2001 on, it lists the pixels that move up one class: first how many, then
    each pixel as the distance from the one before (from the top left, row by row). The classes are 2, 5,
    10, 20, and 40 percent of the land lost since 2000. A number is stored in groups of 7 bits, the lowest
@@ -10,12 +10,12 @@
 'use strict';
 
 const YEAR_TIME = 520, FIRST_TIME = 1600, LAST_TIME = 5000, FADE_TIME = 700;     // milliseconds
-const COLORS = [[222, 86, 42, 0.38], [238, 100, 42, 0.62], [251, 124, 46, 0.82], [255, 154, 60, 0.95], [255, 196, 96, 1]];
-const NEW = [255, 240, 200, 1];                                   // the loss of the year on show, for one step
+const COLORS = [[255, 224, 138, 0.55], [255, 190, 85, 0.75], [255, 141, 58, 0.9], [249, 80, 43, 1], [207, 26, 43, 1]];
+const NEW = [255, 250, 160, 1];                                   // the loss of the year on show, for one step
 
 const box = document.getElementById('world');
 if (!box || !window.IntersectionObserver) return;
-const picture = box.querySelector('img'), canvas = box.querySelector('canvas'), year = box.querySelector('.world-year'), button = box.querySelector('button');
+const picture = box.querySelector('img'), canvas = box.querySelector('canvas'), year = box.querySelector('.world-year b'), button = box.querySelector('button');
 let years = null, paint = null, image = null, dots = null, level = null;
 let at = 0, phase = 'grow', timer = 0, seen = false;              // at = years drawn so far
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -74,11 +74,10 @@ function label() { button.textContent = playing ? 'Pause' : 'Play'; }
 
 async function load() {
   if (!picture.complete) await new Promise(function (ok, no) { picture.addEventListener('load', ok); picture.addEventListener('error', no); });
-  const width = /_(\d+)\.webp/.exec(picture.currentSrc)[1];
-  const r = await fetch(box.getAttribute('data-files').replace('WIDTH', width));
+  const r = await fetch(box.getAttribute('data-file'));
   if (!r.ok) return;
   const loss = read(new Uint8Array(await r.arrayBuffer()));
-  canvas.width = loss.width;                                      // not picture.naturalWidth: with srcset that is not the width of the file
+  canvas.width = loss.width;
   canvas.height = loss.height;
   paint = canvas.getContext('2d');
   image = paint.createImageData(canvas.width, canvas.height);

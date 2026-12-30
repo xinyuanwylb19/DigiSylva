@@ -141,8 +141,8 @@ const SEARCH_INDEX = [
   {
     title: 'Team - Daniel Hayes',
     url: 'team-info.html',
-    keywords: ['Daniel Hayes', 'team member', 'University of Maine', 'UMaine', 'Center for Research on Sustainable Forests', 'CRSF', 'carbon cycling'],
-    snippet: 'University of Maine and Center for Research on Sustainable Forests.'
+    keywords: ['Daniel Hayes', 'team member', 'University of Maine', 'UMaine', 'carbon cycling'],
+    snippet: 'University of Maine.'
   },
   {
     title: 'Team - Lei Ma',
@@ -159,8 +159,8 @@ const SEARCH_INDEX = [
   {
     title: 'Team - Aaron Weiskittel',
     url: 'team-info.html',
-    keywords: ['Aaron Weiskittel', 'team member', 'University of Maine', 'UMaine', 'Center for Research on Sustainable Forests', 'CRSF', 'forest biometrics', 'growth and yield'],
-    snippet: 'University of Maine and Center for Research on Sustainable Forests.'
+    keywords: ['Aaron Weiskittel', 'team member', 'University of Maine', 'UMaine', 'forest biometrics', 'growth and yield'],
+    snippet: 'University of Maine.'
   },
   {
     title: 'Team - Funding',

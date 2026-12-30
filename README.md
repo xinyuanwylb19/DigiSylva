@@ -55,7 +55,7 @@ robots.txt, sitemap.xml  for search engines
 - A page with tabs uses `.page-tabs` / `.page-tab` buttons with `data-tab="name"` and panels with `id="panel-name"`; `js/site.js` switches them and keeps the open tab in the address (`page.html#name`).
 - The sets of maps offered on the Forest Map page are listed in `MAP_SETS`, near the top of the script in `pages/map.html`. To offer another set, add an entry there (name, citation, Zenodo record, years) and put its previews in a folder of their own.
 - The site is not about one place: the data cover a few locations today, and more will be added. Keep place names out of page titles, descriptions, and the home page. Name a place only where it labels data: an entry in the maps menu, a tab, a site name, or a citation.
-- After a change in `css/style.css` or `js/site.js`, raise the number in `style.css?v=3` / `site.js?v=6` in all pages; browsers otherwise keep the old file for about ten minutes.
+- After a change in `css/style.css` or `js/site.js`, raise the number in `style.css?v=3` / `site.js?v=7` in all pages (and in `forest-change.js?v=2` on the home page after a change of the world map); browsers otherwise keep the old file for about ten minutes.
 - Aboveground biomass (AGB) is given in kg/m² on the whole site, and the biomass of a tree in kg.
 - Papers have one format everywhere: the title, the authors, and the journal with the DOI; the title and the DOI both open the DOI. To add a paper, put it in `pages/publications.html`, add it to the search list in `js/site.js`, and show the two newest papers under "Recent papers" on the home page.
 - Text files use LF line endings.
@@ -68,9 +68,11 @@ The files of the Forest Map hold ten times the AGB in Mg/ha (1 kg/m² = 10 Mg/ha
 
 ## World map on the home page
 
-The picture `assets/images/world_tree_cover_1840.webp` shows the tree cover in 2000, and `js/forest-change.js` draws the loss since then over it, year by year, from `assets/data/forest-change/tree_cover_loss_1840.bin` (both also in a smaller size, `_1200`). The format of the data file is described at the top of the script.
+The picture `assets/images/world_tree_cover_robinson.webp` shows the world in the Robinson projection (centered on 0°) with the tree cover in 2000, and `js/forest-change.js` draws the loss since then over it, year by year, from `assets/data/forest-change/tree_cover_loss_robinson.bin`. The format of the data file is described at the top of the script.
 
-They were made from Global Forest Change v1.13, 2000-2025 (Hansen et al., 2013, <https://doi.org/10.1126/science.1244693>; CC BY 4.0; <https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/download.html>). Every 200th row of the 30 m tiles `treecover2000`, `lossyear`, and `datamask` was read and averaged in cells of 0.1 degree, and the cells were drawn in the Equal Earth projection (84° N to 57° S, centered on 11° E). A pixel changes its color when the share of its land with tree cover loss since 2000 passes 2, 5, 10, 20, and 40%. The loss of 2001-2012 adds up to 237 million hectares in this sample; Hansen et al. (2013) give 230 million. The outlines of Greenland and of the islands north of 80° N come from Natural Earth.
+Tree cover and loss are from Global Forest Change v1.13, 2000-2025 (Hansen et al., 2013, <https://doi.org/10.1126/science.1244693>; CC BY 4.0; <https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/download.html>). Every 200th row of the 30 m tiles `treecover2000`, `lossyear`, and `datamask` was read and averaged in cells of 0.1 degree. A pixel changes its color when the share of its land with tree cover loss since 2000 passes 2, 5, 10, 20, and 40%. The loss of 2001-2012 adds up to 237 million hectares in this sample; Hansen et al. (2013) give 230 million.
+
+The green shows only the tree cover. The other land colors, the relief, and the ice come from Natural Earth (public domain; `NE2_50M_SR`, `SR_50M`, `ne_50m_glaciated_areas`, <https://www.naturalearthdata.com>), as do the outlines of Greenland, Antarctica, and the land north of 70° N. The ocean is `lightskyblue` (#87cefa).
 
 It is the loss of tree cover from any cause, such as clearing, harvest, or fire; trees that grew back are not counted against it. The credit stands in the footer of the home page.
 

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forest Prediction (test page) - DigiSylva</title>
+  <meta name="description" content="Test page of the DigiSylva stand model: simulate the growth of a forest stand month by month, and calibrate and validate the model with your own measurements." />
+  <!-- A test page: not in the menu, not in the site search, not in sitemap.xml, and not for search engines -->
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png" />
+  <link rel="icon" href="../assets/images/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
+  <link rel="preload" href="../assets/fonts/SourceSans3-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="../css/style.css?v=3" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="../js/chart-style.js"></script>
+  <style>
+    .sim-layout { display: grid; grid-template-columns: 460px minmax(0, 1fr); gap: 40px 56px; }
+    .step { border-top: 1px solid var(--line); padding: 18px 0 20px; font-size: 15px; }
+    .step:first-child, .results { border-top: 0; padding-top: 0; }
+    .run-step { position: sticky; bottom: 0; z-index: 5; background: #fff; }      /* the button stays in sight */
+    .run-step .btn { width: 100%; min-height: 40px; font-size: 16px; }
+    .step h2 { font-size: 20px; margin-bottom: 10px; }
+    .step h2 span { color: var(--green); margin-right: 8px; }
+    .step h3 { font-size: 16.5px; margin-bottom: 6px; }
+    .step .note { margin-top: 8px; }
+    .form-input, .form-select { min-height: 34px; padding: 4px 8px; }
+    input[type=number] { font-variant-numeric: tabular-nums; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; }
+    .row > .grow { flex: 1; min-width: 0; }
+    .row > label { flex-shrink: 0; }
+    .row .form-input, .row .form-select { width: auto; }
+    .row .short { width: 78px; }
+    .opt { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; cursor: pointer; }
+    .link-btn { background: none; border: 0; padding: 4px 0; color: var(--link); font-size: 15px; cursor: pointer; }
+    .link-btn:hover { text-decoration: underline; }
+    .file-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .file-btn:focus-within { outline: 3px solid #e2a21b; outline-offset: 2px; }
+
+    #stand-table input { width: 88px; }
+    #stand-table td, #stand-table th { padding-top: 4px; padding-bottom: 4px; }
+    #species-table td:last-child { width: 225px; }
+    #map { height: 230px; margin-top: 10px; border: 1px solid var(--line); background: #87cefa; }
+    .slider { display: grid; grid-template-columns: 96px minmax(0, 1fr) 62px; gap: 10px; align-items: center; margin-top: 8px; }
+    .slider output { text-align: right; font-variant-numeric: tabular-nums; }
+    #event-table { table-layout: fixed; }
+    #event-table th, #event-table td { padding: 4px 8px 4px 0; text-align: left; }
+    #event-table th:nth-child(1) { width: 106px; } #event-table th:nth-child(2) { width: 72px; } #event-table th:nth-child(4) { width: 92px; } #event-table th:nth-child(5) { width: 16px; }
+    #event-table td:last-child { padding-right: 0; }
+    #event-table .amount { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+    #event-table .amount input { width: 62px; }
+    #event-table .link-btn { font-size: 19px; line-height: 1; padding: 4px 2px; }
+
+    .results { min-width: 0; }
+    .results-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; margin-bottom: 8px; }
+    .results-head h2 { margin: 0; }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0 0 14px; list-style: none; }
+    .legend i { display: inline-block; width: 24px; height: 3px; margin-right: 8px; border-radius: 2px; vertical-align: middle; }
+    .legend i.dot { width: 10px; height: 10px; border-radius: 50%; }
+    .chart-box { position: relative; height: 200px; }
+    .chart-box.tall { height: 320px; }
+    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 36px; margin-top: 28px; }
+    .charts > div { min-width: 0; }
+    .table-scroll { overflow-x: auto; }
+    .empty { border: 1px solid var(--line); background: var(--ground); padding: 26px 24px; font-size: 16px; }
+    .bar { flex: 1; min-width: 120px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--green); }
+
+    .par-overlay { display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .par-window { display: flex; flex-direction: column; width: 100%; max-width: 1180px; max-height: 100%; background: #fff; border-radius: 3px; }
+    .par-head, .par-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 24px; }
+    .par-head { justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .par-foot { border-top: 1px solid var(--line); }
+    .par-body { overflow: auto; padding: 0 24px; }
+    .par-table th { position: sticky; top: 0; background: #fff; z-index: 1; }
+    .par-table td, .par-table th { padding: 5px 8px; }
+    .par-table input { width: 84px; text-align: right; }
+    .par-table input.changed { border-color: var(--green); background: var(--pale); font-weight: 600; }
+    .par-table .group td { padding-top: 16px; font-weight: 600; font-size: 16.5px; }
+    .par-table td:last-child, .par-table th:last-child, .par-table td:nth-child(2), .par-table th:nth-child(2) { text-align: left; white-space: nowrap; }
+
+    .about { max-width: 860px; }
+    .about section { padding: 22px 0 6px; border-top: 1px solid var(--line); }
+    .about section:first-child { border-top: 0; padding-top: 0; }
+    .about h2 { font-size: 22px; margin-bottom: 8px; }
+    .about h3 { font-size: 17px; margin: 14px 0 4px; }
+    .about p, .about ul, .about ol { margin-bottom: 10px; }
+    .about ul, .about ol { padding-left: 22px; }
+    .about li { margin-bottom: 4px; }
+    .about .eq { margin: 6px 0 12px 22px; }
+    .about .data-table { margin: 6px 0 14px; }
+    .about .data-table td, .about .data-table th { text-align: left; vertical-align: top; }
+
+    @media (max-width: 1080px) { .sim-layout { grid-template-columns: minmax(0, 1fr); } .run-step { position: static; } }
+    @media (max-width: 700px) { .charts { grid-template-columns: minmax(0, 1fr); } .par-overlay { padding: 0; } .par-head, .par-foot { padding: 12px 16px; } .par-body { padding: 0 16px; } }
+  </style>
+</head>
+<body>
+
+<!-- Menu bar -->
+<nav class="navbar" aria-label="Main menu">
+  <a class="nav-brand" href="../index.html"><img src="../assets/images/DigiSylva_mark_small.png" alt="" width="43" height="40" /><span>DigiSylva</span></a>
+  <button class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="explorer.html">Forest Explorer</a></li>
+    <li><a href="inventory.html">Forest Inventory</a></li>
+    <li><a href="map.html">Forest Map</a></li>
+    <li><a href="prediction.html">Forest Prediction</a></li>
+    <li><a href="risk.html">Forest Risk Monitoring</a></li>
+    <li><a href="tool.html">Tool</a></li>
+    <li><a href="ai-advisor.html">AI Advisor</a></li>
+    <li><a href="publications.html">Publications</a></li>
+    <li><a href="news.html">News</a></li>
+    <li><a href="team-info.html">Team Info</a></li>
+  </ul>
+  <button class="nav-search-btn" type="button" title="Search (Ctrl+K)" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" /><path d="M10.3 10.3 15 15" /></svg><span>Search</span></button>
+</nav>
+
+<div class="page-header">
+  <div class="wrap page-header-inner">
+    <h1>Forest Prediction</h1>
+    <p>Simulate the growth of a forest stand, month by month (test page)</p>
+  </div>
+</div>
+
+<main class="wrap page-body">
+
+  <div class="page-tabs" role="tablist">
+    <button class="page-tab active" type="button" role="tab" data-tab="simulation">Simulation</button>
+    <button class="page-tab" type="button" role="tab" data-tab="calibration">Calibration and validation</button>
+    <button class="page-tab" type="button" role="tab" data-tab="about">About the model</button>
+  </div>
+
+  <!-- ================= Simulation ================= -->
+  <div class="page-panel" id="panel-simulation" role="tabpanel">
+    <div class="sim-layout">
+
+      <div>
+        <section class="step">
+          <h2><span>1</span>Stand</h2>
+          <div id="stand-by-type">
+            <table class="data-table" id="stand-table">
+              <thead><tr><th>Plant functional type</th><th>Trees per<br />hectare</th><th>Mean DBH<br />(cm)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="stand-by-tree" hidden>
+            <p><b id="list-name"></b></p>
+            <div class="row" id="list-area-row"><label for="list-area">Area of the plot (m²)</label><input class="form-input short" type="number" step="any" min="1" id="list-area" /></div>
+            <table class="data-table" id="species-table" style="margin-top:10px;"><thead><tr><th>Species</th><th>Trees</th><th>Plant functional type</th></tr></thead><tbody></tbody></table>
+          </div>
+          <p class="note" id="stand-note" aria-live="polite"></p>
+          <div class="row">
+            <label class="btn file-btn"><input type="file" id="list-file" accept=".csv,.txt,text/csv" />Upload my tree list (CSV)</label>
+            <button class="link-btn" type="button" id="list-template">Empty template</button>
+            <button class="link-btn" type="button" id="list-remove" hidden>Use the table again</button>
+          </div>
+          <p class="note err" id="list-error" role="alert" hidden></p>
+          <p class="note"><a href="#about">Which species belong to which type?</a></p>
+        </section>
+
+        <section class="step">
+          <h2><span>2</span>Climate</h2>
+          <label class="opt"><input type="radio" name="climate" value="nasa" checked />NASA POWER, by month, any place on land, from 1984</label>
+          <label class="opt"><input type="radio" name="climate" value="file" />My own climate file (CSV)</label>
+          <div id="own-climate" hidden>
+            <div class="row">
+              <label class="btn file-btn"><input type="file" id="climate-file" accept=".csv,.txt,text/csv" />Upload my climate (CSV)</label>
+              <button class="link-btn" type="button" id="climate-template">Empty template</button>
+            </div>
+            <p class="note err" id="climate-error" role="alert" hidden></p>
+          </div>
+          <div id="map" role="application" aria-label="Map of the world. Click on the place of the stand."></div>
+          <div class="row">
+            <label for="lat">Latitude</label><input class="form-input grow" type="number" step="any" min="-90" max="90" id="lat" />
+            <label for="lon">Longitude</label><input class="form-input grow" type="number" step="any" min="-180" max="180" id="lon" />
+          </div>
+          <p class="note" id="climate-note" aria-live="polite"></p>
+          <button class="link-btn" type="button" id="climate-save" hidden>Save this climate (CSV)</button>
+          <div class="row">
+            <label for="future">Future</label>
+            <select class="form-select grow" id="future">
+              <option value="">No change: the last 30 years again</option>
+              <option value="ssp126">SSP1-2.6 (low emissions)</option>
+              <option value="ssp245">SSP2-4.5 (middle)</option>
+              <option value="ssp370">SSP3-7.0 (high)</option>
+              <option value="ssp585">SSP5-8.5 (very high)</option>
+            </select>
+          </div>
+          <div class="slider"><label for="dt">Temperature</label><input type="range" id="dt" min="-3" max="6" step="0.5" value="0" /><output id="dt-out"></output></div>
+          <div class="slider"><label for="rain">Rain</label><input type="range" id="rain" min="-50" max="50" step="5" value="0" /><output id="rain-out"></output></div>
+          <p class="note">The two sliders change all years of the simulation.</p>
+        </section>
+
+        <section class="step">
+          <h2><span>3</span>CO2 and events</h2>
+          <div class="row" style="margin-top:0;">
+            <label for="co2">CO2</label>
+            <select class="form-select grow" id="co2"><option value="">Measured, then as in the chosen future</option><option value="fixed">The same in all years</option></select>
+            <span id="co2-row" hidden><input class="form-input short" type="number" step="any" min="150" max="2000" id="co2-value" value="420" aria-label="CO2 in ppm" /> ppm</span>
+          </div>
+          <table class="data-table" id="event-table" style="margin-top:12px;" hidden>
+            <thead><tr><th>Event</th><th>Year</th><th>Type</th><th>Trees</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="row"><button class="btn" type="button" id="event-add">Add event</button><span class="note" style="margin:0;">Harvest, planting, insects, wind, fire</span></div>
+        </section>
+
+        <section class="step">
+          <h2><span>4</span>Parameters</h2>
+          <div class="row" style="margin-top:0;"><span class="grow" id="par-text"></span><button class="btn" type="button" id="par-open">Show and change</button></div>
+        </section>
+
+        <section class="step run-step">
+          <div class="row" style="margin-top:0;">
+            <label for="first">First year</label><input class="form-input short" type="number" step="1" id="first" value="2025" />
+            <label for="years" style="margin-left:16px;">Number of years</label><input class="form-input short" type="number" step="1" min="1" max="300" id="years" value="50" />
+          </div>
+          <div class="row"><button class="btn btn-primary" type="button" id="run">Run simulation</button></div>
+          <p class="note err" id="run-error" role="alert" hidden></p>
+        </section>
+      </div>
+
+      <section class="step results">
+        <div class="results-head">
+          <h2><span>5</span>Results</h2>
+          <div class="row" id="show-row" style="margin:0;" hidden><label for="show">Show</label><select class="form-select" id="show"></select></div>
+        </div>
+        <p class="empty" id="no-results">No results yet. Click on the map to choose the place of the stand, then press Run simulation.</p>
+        <div id="results" hidden>
+          <ul class="legend" id="legend"></ul>
+          <h3 id="t-agb">AGB (kg/m²)</h3>
+          <div class="chart-box tall"><canvas id="c-agb" role="img" aria-labelledby="t-agb"></canvas></div>
+          <p class="note" id="climate-years"></p>
+          <div class="charts">
+            <div><h3 id="t-flux"></h3><div class="chart-box"><canvas id="c-flux" role="img" aria-labelledby="t-flux"></canvas></div></div>
+            <div><h3 id="t-lai">Leaf area index</h3><div class="chart-box"><canvas id="c-lai" role="img" aria-labelledby="t-lai"></canvas></div></div>
+            <div><h3 id="t-dbh">Mean DBH (cm)</h3><div class="chart-box"><canvas id="c-dbh" role="img" aria-labelledby="t-dbh"></canvas></div></div>
+            <div><h3 id="t-height">Mean height (m)</h3><div class="chart-box"><canvas id="c-height" role="img" aria-labelledby="t-height"></canvas></div></div>
+            <div><h3 id="t-trees">Trees per hectare</h3><div class="chart-box"><canvas id="c-trees" role="img" aria-labelledby="t-trees"></canvas></div></div>
+            <div><h3 id="t-ba">Basal area (m²/ha)</h3><div class="chart-box"><canvas id="c-ba" role="img" aria-labelledby="t-ba"></canvas></div></div>
+          </div>
+          <h3 style="margin-top:30px;">All types together</h3>
+          <div class="table-scroll"><table class="data-table" id="summary"></table></div>
+          <div class="row" style="margin-top:22px;">
+            <button class="btn" type="button" id="save-years">Download years (CSV)</button>
+            <button class="btn" type="button" id="save-months">Download months (CSV)</button>
+            <button class="btn" type="button" id="save-climate">Download climate (CSV)</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:14px;">
+          <button class="btn" type="button" id="setup-save">Save my setup</button>
+          <label class="btn file-btn"><input type="file" id="setup-file" accept=".json,application/json" />Open a saved setup</label>
+          <span class="note err" id="setup-error" role="alert" style="margin:0;" hidden></span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ================= Calibration and validation ================= -->
+  <div class="page-panel" id="panel-calibration" role="tabpanel" hidden>
+    <div class="sim-layout">
+
+      <div>
+        <section class="step">
+          <h2><span>1</span>My measurements</h2>
+          <div class="row" style="margin-top:0;">
+            <label class="btn file-btn"><input type="file" id="data-file" accept=".csv,.txt,text/csv" />Upload my data (CSV)</label>
+            <button class="link-btn" type="button" id="data-template">Empty template</button>
+          </div>
+          <p class="note err" id="data-error" role="alert" hidden></p>
+          <p class="note" id="data-note">One row for each year. Columns: AGB, basal area, DBH, height, trees per hectare, LAI, GPP, or NPP. One column is enough. Your data stay on your computer.</p>
+          <p class="note">The simulation uses the stand, the climate, and the events of the tab Simulation, from its first year.</p>
+        </section>
+
+        <section class="step">
+          <h2><span>2</span>Use of the years</h2>
+          <div class="row" style="margin-top:0;"><span style="width:112px;">For calibration</span><input class="form-input short" type="number" step="1" id="cal-from" aria-label="First year for calibration" /><span>to</span><input class="form-input short" type="number" step="1" id="cal-to" aria-label="Last year for calibration" /></div>
+          <div class="row"><span style="width:112px;">For validation</span><input class="form-input short" type="number" step="1" id="val-from" aria-label="First year for validation" /><span>to</span><input class="form-input short" type="number" step="1" id="val-to" aria-label="Last year for validation" /></div>
+          <label class="opt" style="margin-top:8px;"><input type="checkbox" id="val-only" />Validation only, keep the parameters as they are</label>
+        </section>
+
+        <section class="step">
+          <h2><span>3</span>Parameters to calibrate</h2>
+          <div id="cal-parameters"></div>
+          <div class="row"><button class="btn btn-primary" type="button" id="cal-start">Start calibration</button><button class="btn" type="button" id="cal-stop" hidden>Stop</button><span class="bar" id="cal-bar" hidden><i></i></span></div>
+          <p class="note err" id="cal-error" role="alert" hidden></p>
+          <p class="note" id="cal-note" aria-live="polite"></p>
+        </section>
+
+        <section class="step">
+          <h2><span>4</span>My parameters</h2>
+          <p id="cal-par-text"></p>
+          <div class="row">
+            <button class="btn" type="button" id="par-save">Save parameters</button>
+            <label class="btn file-btn"><input type="file" id="par-file" accept=".json,application/json" />Open parameters</label>
+            <button class="btn" type="button" id="par-default">Default values</button>
+          </div>
+          <p class="note err" id="par-error" role="alert" hidden></p>
+        </section>
+      </div>
+
+      <section class="step results">
+        <div class="results-head">
+          <h2><span>5</span>Simulated and measured</h2>
+          <div class="row" id="cal-var-row" style="margin:0;" hidden><label for="cal-var">Show</label><select class="form-select" id="cal-var"></select></div>
+        </div>
+        <p class="empty" id="no-comparison">No comparison yet. Upload your measurements, then start the calibration or the validation.</p>
+        <div id="comparison" hidden>
+          <ul class="legend" id="cal-legend"></ul>
+          <h3 id="t-time"></h3>
+          <div class="chart-box tall"><canvas id="c-time" role="img" aria-labelledby="t-time"></canvas></div>
+          <div class="charts">
+            <div><h3 id="t-one">Simulated against measured</h3><div class="chart-box" style="height:280px;"><canvas id="c-one" role="img" aria-labelledby="t-one"></canvas></div></div>
+            <div>
+              <h3>Errors</h3>
+              <table class="data-table" id="error-table"></table>
+              <div id="cal-values" style="margin-top:26px;" hidden><h3>Parameters after the calibration</h3><table class="data-table" id="tune-table"></table></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ================= About the model ================= -->
+  <div class="page-panel" id="panel-about" role="tabpanel" hidden>
+    <div class="about" id="about-text">
+      <section id="about-types">
+        <h2>Plant functional types</h2>
+        <table class="data-table" id="about-species"></table>
+      </section>
+      <section>
+        <h2>Values for all types</h2>
+        <table class="data-table" id="about-general"></table>
+      </section>
+    </div>
+  </div>
+
+</main>
+
+<!-- Window with all parameters -->
+<div class="overlay par-overlay" id="par-overlay" role="dialog" aria-modal="true" aria-labelledby="par-title" hidden>
+  <div class="par-window">
+    <div class="par-head"><h2 id="par-title" style="font-size:20px;">Parameters of the four types</h2><button class="close-btn" type="button" id="par-close">Close</button></div>
+    <div class="par-body"><table class="data-table par-table" id="par-table"></table></div>
+    <div class="par-foot"><button class="btn" type="button" id="par-reset">Back to the default values</button><span class="note err" id="par-window-error" role="alert"></span></div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap foot-cols">
+    <div><b>DigiSylva</b><br />© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/30/2026.</div>
+    <div><b>Contact</b><br /><a href="mailto:xinyuan.wei@ag.tamu.edu">xinyuan.wei@ag.tamu.edu</a></div>
+    <div><b>About</b><br /><a href="team-info.html">Team Info</a>, <a href="publications.html">Publications</a>, <a href="news.html">News</a></div>
+  </div>
+</footer>
+
+<script src="../js/stand-model/model.js?v=1"></script>
+<script src="../js/stand-model/climate.js?v=1"></script>
+<script src="../js/stand-model/page.js?v=1"></script>
+<script src="../js/site.js?v=7"></script>
+</body>
+</html>

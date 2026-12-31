@@ -34,7 +34,7 @@ js/forest-change.js      draws the loss by year on the world map of the home pag
 js/point-cloud.js        draws the turning laser scan on the home page
 js/stand-model/          the stand model of the Forest Prediction page: the model, its climate data, and the page
 assets/fonts/            Source Sans 3, the one font of the site (SIL Open Font License, OFL.txt)
-assets/images/           logos, icons, screenshots, the home page photo, the world map
+assets/images/           logos, icons, the home page photo, a picture of the laser scan, the world map
 assets/data/inventory/   copy of the inventory tables read by the Forest Inventory page
 assets/data/map-previews/ 240 m preview GeoTIFFs read by the Forest Map page
 assets/data/forest-change/ the tree cover loss by year drawn on the world map
@@ -57,7 +57,7 @@ robots.txt, sitemap.xml  for search engines
 - A page with tabs uses `.page-tabs` / `.page-tab` buttons with `data-tab="name"` and panels with `id="panel-name"`; `js/site.js` switches them and keeps the open tab in the address (`page.html#name`).
 - The sets of maps offered on the Forest Map page are listed in `MAP_SETS`, near the top of the script in `pages/map.html`. To offer another set, add an entry there (name, citation, Zenodo record, years) and put its previews in a folder of their own.
 - The site is not about one place: the data cover a few locations today, and more will be added. Keep place names out of page titles, descriptions, and the home page. Name a place only where it labels data: an entry in the maps menu, a tab, a site name, or a citation.
-- After a change in `css/style.css` or `js/site.js`, raise the number in `style.css?v=3` / `site.js?v=8` in all pages (and in `forest-change.js?v=2` on the home page after a change of the world map); browsers otherwise keep the old file for about ten minutes.
+- After a change in `css/style.css` or `js/site.js`, raise the number in `style.css?v=4` / `site.js?v=8` in all pages (and in `forest-change.js?v=2` on the home page after a change of the world map); browsers otherwise keep the old file for about ten minutes.
 - Aboveground biomass (AGB) is given in kg/m² on the whole site, and the biomass of a tree in kg.
 - Papers have one format everywhere: the title, the authors, and the journal with the DOI; the title and the DOI both open the DOI. To add a paper, put it in `pages/publications.html`, add it to the search list in `js/site.js`, and show the two newest papers under "Recent papers" on the home page.
 - Text files use LF line endings.

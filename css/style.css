@@ -141,8 +141,6 @@ a.btn { border-color: var(--link); color: var(--link); }               /* a butt
 .btn:disabled, .btn-toggle:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
 
-.form-group { margin-bottom: 16px; }
-.form-group label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 5px; }
 .form-select, .form-input {
   width: 100%; min-height: 36px; padding: 5px 10px; border: 1px solid var(--edge); border-radius: 3px;
   background: #fff; color: var(--ink); font-size: 15px;

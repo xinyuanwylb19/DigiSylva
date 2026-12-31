@@ -92,6 +92,8 @@
     .about .eq { margin: 6px 0 12px 22px; }
     .about .data-table { margin: 6px 0 14px; }
     .about .data-table td, .about .data-table th { text-align: left; vertical-align: top; }
+    #about-groups th:not(:first-child), #about-groups td:not(:first-child) { text-align: right; }
+    #about-groups th { vertical-align: bottom; }
 
     @media (max-width: 1080px) { .sim-layout { grid-template-columns: minmax(0, 1fr); } .run-step { position: static; } }
     @media (max-width: 700px) { .charts { grid-template-columns: minmax(0, 1fr); } .par-overlay { padding: 0; } .par-head, .par-foot { padding: 12px 16px; } .par-body { padding: 0 16px; } }
@@ -331,13 +333,136 @@
   <!-- ================= About the model ================= -->
   <div class="page-panel" id="panel-about" role="tabpanel" hidden>
     <div class="about" id="about-text">
+      <section>
+        <h2>The model in short</h2>
+        <p>The model simulates one forest stand, month by month. It follows the carbon from the air into leaves, roots, and wood, and it turns the growth of the wood into DBH, height, and AGB. It is a small model that uses ideas and numbers of larger ones: <a href="https://escomp.github.io/CTSM/release-clm5.0/tech_note/index.html">CLM5</a>, <a href="https://doi.org/10.5194/bg-11-2027-2014">LPJ-GUESS</a>, and <a href="https://pypi.org/project/MOD17/">NASA MOD17</a>. It runs in your browser, and your files stay on your computer.</p>
+        <p>Every month has the same steps:</p>
+        <ol>
+          <li><b>Light.</b> The trees share the light. The tall trees take it first.</li>
+          <li><b>Photosynthesis (GPP).</b> The leaves use the light. Cold, heat, dry air, and missing rain reduce it. More CO2 increases it.</li>
+          <li><b>Respiration.</b> Leaves, roots, and living wood use a part of the carbon. The rest is the NPP.</li>
+          <li><b>Growth.</b> The NPP makes new leaves first, then wood and fine roots. The new wood gives a new DBH, height, and AGB.</li>
+          <li><b>Mortality.</b> Trees die at a base rate, when they have no carbon left, when the stand is too dense, and from events.</li>
+        </ol>
+      </section>
+
       <section id="about-types">
         <h2>Plant functional types</h2>
+        <p>Trees with similar leaves and a similar climate form one type. The names are those of CLM5. For a species that is not in the table, please choose the type with the same kind of leaves and a similar climate.</p>
         <table class="data-table" id="about-species"></table>
       </section>
+
+      <section>
+        <h2>Equations</h2>
+        <p>The numbers of the four types are in the window Parameters (tab Simulation, step 4). The numbers for all types are in a table below.</p>
+
+        <h3>Light</h3>
+        <p>The crown area of a tree is a × D<sup>1.6</sup>, with the DBH D in m, and at most 50 m². When all crowns together need more area than the stand has, the shorter trees go to a lower layer:</p>
+        <p class="eq">share of a group in the upper layer = 1 / (1 + exp((1 − h / z) / 0.1))</p>
+        <p>Here h is the height of the trees, and z is the height at which the crowns of the upper layer cover the stand exactly once. The upper layer takes its light first:</p>
+        <p class="eq">absorbed light = 0.45 × sunlight × crown cover × (1 − exp(−0.5 × leaf area per crown area))</p>
+        <p>The lower layer covers the whole stand, takes its part of the light that is left in the same way, and shares it by leaf area.</p>
+
+        <h3>Photosynthesis</h3>
+        <p class="eq">GPP = light use efficiency × absorbed light × temperature × air × water</p>
+        <ul>
+          <li><b>Temperature</b> is a factor from 0 to 1. It rises from the start to the best temperature, stays at 1, and falls to 0 at the stop temperature. The equation is the one of LPJ-GUESS. It uses the mean temperature of the day: T + 0.45 × (Tmax − T).</li>
+          <li><b>Air</b> is the effect of CO2 and dry air. The stomata set the CO2 inside the leaf, c<sub>i</sub> = CO2 × g1 / (g1 + √VPD), with the VPD in kPa (<a href="https://doi.org/10.1111/j.1365-2486.2010.02375.x">Medlyn et al., 2011</a>). The leaf then uses the light in proportion to (c<sub>i</sub> − Γ) / (c<sub>i</sub> + 2Γ). The factor is 1 for 370 ppm and 0.65 kPa. Γ is 42.75 ppm at 25 °C and changes with the temperature as in CLM5.</li>
+          <li><b>Water</b> = (E / PET) / 0.67, but at most 1. E is the evaporation and PET the potential evaporation, both for the last 12 months: E / PET = 1 + x − (1 + x<sup>2.6</sup>)<sup>1 / 2.6</sup>, with x = rain / PET (<a href="https://doi.org/10.1029/2003WR002710">Zhang et al., 2004</a>). PET in mm per day = 0.0135 × (T + 17.8) × sunlight / 2.45 (Hargreaves).</li>
+        </ul>
+
+        <h3>Respiration</h3>
+        <p class="eq">respiration = f × (leaves × r<sub>leaf</sub> × Q<sub>leaf</sub> + (fine roots × r<sub>root</sub> + living wood × r<sub>wood</sub>) × Q) × A × days</p>
+        <ul>
+          <li>Q = 2<sup>(T − 20) / 10</sup> for roots and wood. Q<sub>leaf</sub> = (3.22 − 0.046 T)<sup>(T − 20) / 10</sup> for leaves (<a href="https://doi.org/10.1046/j.1365-2486.2001.00397.x">Tjoelker et al., 2001</a>).</li>
+          <li>A = exp(−0.024 × (mean temperature of the last 12 months − 10)). Trees adapt: in a warmer climate they respire less at the same temperature.</li>
+          <li>Growth itself needs carbon too: NPP = (GPP − respiration) / 1.25.</li>
+        </ul>
+
+        <h3>Leaves and growth</h3>
+        <ul>
+          <li>The NPP goes into a reserve of the tree. In a month with more respiration than GPP, the tree uses its reserve.</li>
+          <li>Evergreen trees renew their leaves all the time. Deciduous trees open their leaves within 30 days, after the sum of the daily temperatures since the shortest day has reached exp(4.8 + 0.13 × mean temperature of the place). The leaves fall within 15 days when the day is shorter than 10.9 hours.</li>
+          <li>The mass of all leaves of a tree depends on its DBH: share of the AGB = exp(a + b / DBH) (<a href="https://doi.org/10.1093/forestscience/49.1.12">Jenkins et al., 2003</a>). But a tree keeps no leaves so deep in the shade that they cost more carbon than they earn (mean of five years).</li>
+          <li>In months of 5 °C and more, new leaves come first. When the reserve is full, 70% of the other carbon makes wood (stem, branches, and coarse roots) and 30% makes fine roots.</li>
+          <li>The new DBH is the one that fits the new mass of the wood, with ln(AGB) = a + b × ln(DBH). Height = 1.3 + h × (1 − exp(−c × DBH)).</li>
+        </ul>
+
+        <h3>Mortality and events</h3>
+        <ul>
+          <li>2% of the trees die every year, without a special reason (CLM5).</li>
+          <li>Trees without any reserve during a whole year die at a rate of 60%. With a part of the reserve, the rate is lower.</li>
+          <li>The stand has a highest density: the sum of trees per hectare × (DBH / 25.4)<sup>1.605</sup> / highest density of the type is at most 1. When it is higher, trees die at the end of the year, most of them in the lower layer.</li>
+          <li>Harvest takes trees of all sizes, and their wood leaves the stand. Insects kill trees of all sizes. Wind kills more tall trees, fire kills more small trees. Planting adds trees with a DBH of 2 cm.</li>
+        </ul>
+
+        <h3>Start</h3>
+        <p>The leaves, roots, and reserves of a stand are usually not measured. So the model first runs the first year three times with trees of a fixed size, until these parts fit the climate.</p>
+      </section>
+
+      <section id="about-measured">
+        <h2>Default values and measured forests</h2>
+        <p>Most default values are published numbers. The window Parameters shows the source of each one. From our inventory we took the AGB equations (5,913 trees), the highest density, and, with the laser scans of 150 plots, the height equation. Too few plots have boreal broadleaf trees, so this type uses the height of the temperate one.</p>
+        <p>Light use efficiency and the factor f for the respiration cannot be copied from a model with a daily step. We chose them so that the model agrees with the mean of many measured forests (<a href="https://doi.org/10.1111/j.1365-2486.2007.01439.x">Luyssaert et al., 2007</a>). For each group of forests, the model ran in 80 places with the same climate, with the measured height and basal area:</p>
+        <div class="table-scroll">
+          <table class="data-table" id="about-groups">
+            <thead><tr><th rowspan="2">Group of forests</th><th colspan="2">GPP (g C/m² per year)</th><th colspan="2">NPP (g C/m² per year)</th><th colspan="2">Leaf area index</th></tr>
+              <tr><th>Measured</th><th>Model</th><th>Measured</th><th>Model</th><th>Measured</th><th>Model</th></tr></thead>
+            <tbody>
+              <tr><td>Evergreen, temperate humid</td><td>1,762</td><td>1,803</td><td>783</td><td>707</td><td>7.0</td><td>6.5</td></tr>
+              <tr><td>Evergreen, boreal humid</td><td>973</td><td>860</td><td>271</td><td>352</td><td>4.1</td><td>5.1</td></tr>
+              <tr><td>Evergreen, boreal semi-arid</td><td>773</td><td>784</td><td>334</td><td>302</td><td>3.4</td><td>4.2</td></tr>
+              <tr><td>Deciduous, temperate humid</td><td>1,375</td><td>1,418</td><td>738</td><td>621</td><td>6.1</td><td>4.5</td></tr>
+              <tr><td>Deciduous, boreal semi-arid</td><td>1,201</td><td>1,237</td><td>539</td><td>631</td><td>3.5</td><td>4.3</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The single forests of the same study differ much more than these means. For 89 of them, with the temperature and rain of its Figure 3, the correlation between measured and simulated GPP is 0.77, and the RMSE is 353 g C/m² per year. The water limit (0.67) was chosen with these forests. So both comparisons show how well the model can fit, but they are not an independent test. For a test, please use the tab Calibration and validation with your own measurements.</p>
+        <p>These values differ from the published ones:</p>
+        <ul>
+          <li>Light use efficiency: 0.96 and 0.67 for needleleaf, 1.27 and 1.50 for broadleaf. NASA MOD17 has 1.21 and 1.53 g C/MJ.</li>
+          <li>Respiration: the numbers of NASA MOD17 for leaves, fine roots, and living wood, times 1.31 (needleleaf) and 1.49 (broadleaf).</li>
+          <li>Life span of needles: 3 and 4 years, from the leaf area and the leaf growth of the measured forests. LPJ-GUESS has 3 years.</li>
+          <li>Share of the growth for wood: 0.70 for all types. The rule of CLM5 gives 0.55 to 0.72 for the NPP of the measured forests.</li>
+          <li>Reserve: 2 times the leaves for deciduous trees. In a forest with ten species, the stores of deciduous trees could replace all leaves four times (<a href="https://edoc.unibas.ch/8507">Hoch et al., 2003</a>), so this is a careful value.</li>
+        </ul>
+      </section>
+
       <section>
         <h2>Values for all types</h2>
         <table class="data-table" id="about-general"></table>
+      </section>
+
+      <section>
+        <h2>Climate and CO2</h2>
+        <ul>
+          <li><b>Measured climate.</b> <a href="https://power.larc.nasa.gov/docs/services/aws/">NASA POWER</a>, by month, from 1984 to the last complete year. Temperature, dew point, and rain have a grid of about 50 km, the sunlight about 100 km. In mountains and near the coast, the climate of your stand can be different. Then please use your own climate file.</li>
+          <li><b>Future.</b> After the last measured year, the last 30 years are repeated. With a scenario, the change of temperature, rain, and humidity is added for every month. The change is the mean of eight CMIP6 models (CESM2, GFDL-ESM4, MRI-ESM2-0, MIROC6, MPI-ESM1-2-LR, ACCESS-ESM1-5, NorESM2-MM, CMCC-ESM2) on a grid of 2.5 degrees. The sunlight does not change.</li>
+          <li><b>CO2.</b> Measured until 2014, then the numbers of the scenario (<a href="https://doi.org/10.5194/gmd-13-3571-2020">Meinshausen et al., 2020</a>). Without a scenario, the CO2 stays at 429 ppm after 2025. The numbers for 2015 to 2025 can differ from the measured ones by a few ppm.</li>
+        </ul>
+        <p>The CMIP6 data have the license <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The same license applies to <a href="../assets/data/stand-model/climate_change.json">our file</a> with the mean change of the climate.</p>
+      </section>
+
+      <section>
+        <h2>Calibration and validation</h2>
+        <ul>
+          <li>The calibration changes the chosen parameters of all types in the stand by the same factor, and the best temperature by the same number of degrees. It looks for the smallest error in the calibration years. Every variable, for example AGB or DBH, counts the same.</li>
+          <li>With few measurements, the parameters stay near their default values.</li>
+          <li>RMSE is the mean size of the error. Bias is the mean of simulated minus measured. R² = 1 − sum of the squared errors / variation of the measured values. It can be below 0 when the model is worse than the mean of the measurements.</li>
+          <li>Please keep some years for the validation only. A good result in the calibration years alone does not show that the model works.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Limits of this version</h2>
+        <ul>
+          <li>No soil, no nutrients, no dead wood. The water limit uses only rain and climate, so it does not see a dry season in a wet year, or a dry soil in a wet climate.</li>
+          <li>No natural new trees. An old stand gets thinner and thinner, so please do not use the model for more than about 100 years without planting.</li>
+          <li>All species of a type are the same, and the shade tolerance is not included.</li>
+          <li>The default values are means of many forests. One forest can be very different, so please calibrate the model before you use the numbers for a decision.</li>
+          <li>The effect of CO2 may be too low. For 550 ppm instead of 376 ppm, the NPP of the model is about 10 to 15% higher at most places. Four experiments with trees found 23% (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1312431/">Norby et al., 2005</a>).</li>
+          <li>The four types are made for temperate and boreal forests, not for the tropics.</li>
+        </ul>
       </section>
     </div>
   </div>

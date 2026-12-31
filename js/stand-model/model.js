@@ -28,21 +28,22 @@ const TYPES = [
 
 /* Parameters of the types. key: [name, unit, values in the order of TYPES, lowest and highest value that the page accepts, source] */
 const PARAMETERS = {
-  lue:       ['Light use efficiency, highest', 'g C/MJ', [1.211, 1.211, 1.526, 1.526], 0.05, 6, 'mod17'],
+  lue:       ['Light use efficiency, highest', 'g C/MJ', [0.96, 0.67, 1.27, 1.5], 0.05, 6, 'fit'],
   tStart:    ['Day temperature at which photosynthesis starts', '\u00b0C', [-2, -4, -2, -4], -30, 20, 'lpj'],
   tLow:      ['Best day temperature, from', '\u00b0C', [15, 10, 15, 10], -10, 40, 'lpj'],
   tHigh:     ['Best day temperature, to', '\u00b0C', [25, 25, 25, 25], 0, 45, 'lpj'],
   tStop:     ['Day temperature at which photosynthesis stops', '\u00b0C', [38, 38, 38, 38], 10, 60, 'lpj'],
-  vpdLow:    ['Dry air (VPD) that starts to limit photosynthesis', 'Pa', [650, 650, 650, 650], 0, 5000, 'mod17'],
-  vpdHigh:   ['Dry air (VPD) that stops photosynthesis', 'Pa', [3000, 3000, 2900, 2900], 500, 10000, 'mod17'],
+  g1:        ['Stomata: g1 of the Medlyn equation (a low value: the stomata close early in dry air)', 'kPa^0.5', [2.35, 2.35, 4.45, 4.45], 0.2, 20, 'clm'],
+  waterLow:  ['Water limits photosynthesis when evaporation is below this share of the potential evaporation', '', [0.67, 0.67, 0.67, 0.67], 0.05, 1, 'fit'],
   rLeaf:     ['Respiration of leaves at 20 \u00b0C', 'g C per kg C and day', [6.04, 6.04, 7.78, 7.78], 0, 50, 'mod17'],
   rRoot:     ['Respiration of fine roots at 20 \u00b0C', 'g C per kg C and day', [5.19, 5.19, 5.19, 5.19], 0, 50, 'mod17'],
   rWood:     ['Respiration of living wood at 20 \u00b0C', 'g C per kg C and day', [3.97, 3.97, 3.71, 3.71], 0, 50, 'mod17'],
   liveWood:  ['Living wood, compared with the leaves', 'kg C per kg C', [0.182, 0.182, 0.203, 0.203], 0, 5, 'mod17'],
-  resp:      ['Factor for all respiration of living parts', '', [1, 1, 1, 1], 0, 10, 'set'],
+  resp:      ['Factor for all respiration of living parts', '', [1.31, 1.31, 1.49, 1.49], 0, 10, 'fit'],
   sla:       ['Leaf area per carbon in the leaves', 'm\u00b2/kg C', [15, 15, 24.7, 24.7], 2, 100, 'mod17'],
-  leafLife:  ['Life span of leaves', 'years', [3, 5, 1, 1], 0.5, 20, 'clm'],
-  woodShare: ['Share of the growth for wood (the rest: fine roots)', '', [0.656, 0.656, 0.656, 0.656], 0, 0.98, 'clm'],
+  leafLife:  ['Life span of leaves', 'years', [3, 4, 1, 1], 0.5, 20, 'fit'],
+  reserve:   ['Carbon reserve of a healthy tree, compared with its leaves', 'kg C per kg C', [1.2, 1.2, 2, 2], 0.3, 10, 'set'],
+  woodShare: ['Share of the growth for wood (the rest: fine roots)', '', [0.7, 0.7, 0.7, 0.7], 0, 0.98, 'clm'],
   mort:      ['Trees that die every year without a special reason', '%', [2, 2, 2, 2], 0, 50, 'clm'],
   sdiMax:    ['Highest density (trees with a DBH of 25.4 cm)', 'trees/ha', [1230, 1120, 700, 700], 100, 5000, 'inventory'],
   agbA:      ['AGB of a tree: a in ln(AGB) = a + b ln(DBH)', '', [-2.3541, -2.1884, -2.0807, -2.2311], -6, 2, 'inventory'],
@@ -50,7 +51,7 @@ const PARAMETERS = {
   hMax:      ['Tree height: h in 1.3 + h (1 \u2212 exp(\u2212c DBH))', 'm', [36.1, 33.8, 31.3, 31.3], 3, 120, 'laser'],
   hB:        ['Tree height: c', '1/cm', [0.0253, 0.0253, 0.0253, 0.0253], 0.002, 0.3, 'laser'],
   crownA:    ['Crown area: a in a (DBH in m)^1.6', '', [150, 150, 250, 250], 10, 2000, 'lpj'],
-  crownMax:  ['Crown area, largest', 'm\u00b2', [40, 40, 50, 50], 2, 500, 'lpj'],
+  crownMax:  ['Crown area, largest', 'm\u00b2', [50, 50, 50, 50], 2, 500, 'lpj'],
   leafA:     ['Leaves, share of the AGB: a in exp(a + b / DBH)', '', [-2.9584, -2.9584, -4.0813, -4.0813], -10, 0, 'jenkins'],
   leafB:     ['Leaves, share of the AGB: b', '', [4.4766, 4.4766, 5.8816, 5.8816], -5, 30, 'jenkins'],
   crootA:    ['Coarse roots, compared with the AGB: a in exp(a + b / DBH)', '', [-1.5619, -1.5619, -1.6911, -1.6911], -10, 1, 'jenkins'],
@@ -62,21 +63,20 @@ const PARAMETERS = {
 const GENERAL_VALUES = {
   parShare:   [0.45, 'Share of the sunlight that plants can use', '', 'mod17'],
   k:          [0.5, 'Extinction of light in the crowns', '', 'mod17'],
-  kn:         [0.3, 'Decrease of leaf respiration from the top of the canopy downward', '', 'clm'],
+  kn:         [0.3, 'Leaves in the shade are thinner: decrease of their mass per area', '', 'clm'],
   crownB:     [1.6, 'Crown area: power of the DBH', '', 'lpj'],
   spread:     [0.1, 'Differences in height between the trees of one group', '', 'set'],
   growthResp: [0.25, 'Respiration for growth, share of the NPP', '', 'mod17'],
   q10:        [2, 'Increase of the respiration of roots and wood for 10 \u00b0C', '', 'mod17'],
-  acclim:     [0.00794, 'Adaptation of respiration to the mean temperature', '1/\u00b0C', 'clm'],
+  acclim:     [0.024, 'Adaptation of respiration to the mean temperature of the year', '1/\u00b0C', 'clm'],
   acclimT:    [10, 'Mean temperature without this adaptation', '\u00b0C', 'set'],
-  rootLife:   [1, 'Life span of fine roots', 'years', 'clm'],
-  reserve:    [1.2, 'Carbon reserve of a healthy tree, compared with its leaves', '', 'fates'],
-  starve:     [0.6, 'Mortality in one year of trees without any reserve', '', 'fates'],
+  rootLife:   [1.43, 'Life span of fine roots', 'years', 'lpj'],
+  starve:     [0.6, 'Mortality in one year of trees without any reserve', '', 'set'],
   growT:      [5, 'Months colder than this have no growth', '\u00b0C', 'set'],
   sdiB:       [1.605, 'Power of the DBH in the density of a stand', '', 'reineke'],
-  ciCa:       [0.7, 'CO2 inside the leaf, compared with the air', '', 'clm'],
   co2Ref:     [370, 'CO2 for which the light use efficiency is valid', 'ppm', 'set'],
-  omega:      [2.84, 'Fu\u2019s equation of evaporation, forest', '', 'fu'],
+  vpdRef:     [0.65, 'Dry air (VPD) for which the light use efficiency is valid', 'kPa', 'mod17'],
+  omega:      [2.6, 'Fu\u2019s equation of evaporation: this number gives the curve of Budyko', '', 'fu'],
   plantDbh:   [2, 'DBH of planted trees', 'cm', 'set']
 };
 
@@ -128,11 +128,12 @@ function tempLimit(t, a, b, c, d) {
   return Math.max(0, low * high);
 }
 
-/* Effect of CO2 on the light use efficiency, compared with the reference CO2 */
-function co2Effect(ca, t, g) {
+/* Effect of CO2 (ppm) and dry air (VPD in kPa) on the light use efficiency, compared with the reference values.
+   The stomata (g1) set the CO2 inside the leaf, and this CO2 sets how well the leaf uses the light. */
+function airEffect(ca, vpd, t, g1, g) {
   const gamma = 42.75 * Math.exp(37830 * (t - 25) / (298.15 * 8.314 * (t + 273.15)));
-  const m = c => Math.max(0, g.ciCa * c - gamma) / (g.ciCa * c + 2 * gamma);
-  return m(ca) / m(g.co2Ref);
+  const use = function (c, d) { const ci = c * g1 / (g1 + Math.sqrt(Math.max(0.05, d))); return Math.max(0, ci - gamma) / (ci + 2 * gamma); };
+  return use(ca, vpd) / use(g.co2Ref, g.vpdRef);
 }
 
 /* Share of the leaves of a deciduous tree that are present, mean of each month.
@@ -167,23 +168,22 @@ function leafSeason(c, meanT) {
    The first `lead` months are only used for the running means. */
 function prepareClimate(c, g) {
   const n = c.t.length, F = () => new Float64Array(n);
-  const o = { n: n, lead: c.lead || 0, lat: c.lat, year: c.year, month: c.month, t: c.t, days: F(), tDay: F(), vpd: F(), par: F(), pet: F(), rain: c.rain, water: F(), co2: F(), qLeaf: F(), qRoot: F(), co2ppm: c.co2, solar: c.solar };
+  const o = { n: n, lead: c.lead || 0, lat: c.lat, year: c.year, month: c.month, t: c.t, days: F(), tDay: F(), vpd: F(), par: F(), pet: F(), rain: c.rain, water: F(), qLeaf: F(), qRoot: F(), co2: c.co2, solar: c.solar };
   let mean = 0;
   for (let i = 0; i < n; i++) {
     const d = o.days[i] = daysIn(c.year[i], c.month[i]), t = c.t[i];
     o.tDay[i] = t + 0.45 * (c.tx[i] - t);
-    o.vpd[i] = Math.max(0, satPressure(o.tDay[i]) - satPressure(Math.min(c.td[i], t)));
+    o.vpd[i] = Math.max(0, satPressure(o.tDay[i]) - satPressure(Math.min(c.td[i], t))) / 1000;     // kPa
     o.par[i] = g.parShare * c.solar[i] * d;
     o.pet[i] = Math.max(0, 0.0135 * (t + 17.8) * c.solar[i] / 2.45) * d;               // Hargreaves
-    o.co2[i] = co2Effect(c.co2[i], o.tDay[i], g);
     mean += t / n;
   }
   for (let i = 0; i < n; i++) {
     const a = Math.max(0, i - 11), b = Math.max(i, Math.min(n - 1, 11)); let r = 0, e = 0, m = 0;
     for (let j = a; j <= b; j++) { r += c.rain[j]; e += o.pet[j]; m += c.t[j]; }
-    const x = r / Math.max(1, e), et = 1 + x - Math.pow(1 + Math.pow(x, g.omega), 1 / g.omega);   // Fu: evaporation / potential evaporation
-    o.water[i] = 0.5 + 0.5 * et;
-    const adapt = Math.pow(10, -g.acclim * (m / (b - a + 1) - g.acclimT)), z = (c.t[i] - 20) / 10;
+    const x = r / Math.max(1, e);
+    o.water[i] = 1 + x - Math.pow(1 + Math.pow(x, g.omega), 1 / g.omega);                          // Fu: evaporation / potential evaporation
+    const adapt = Math.exp(-g.acclim * (m / (b - a + 1) - g.acclimT)), z = (c.t[i] - 20) / 10;
     o.qLeaf[i] = Math.pow(3.22 - 0.046 * c.t[i], z) * adapt * o.days[i];
     o.qRoot[i] = Math.pow(g.q10, z) * adapt * o.days[i];
   }
@@ -195,16 +195,15 @@ function prepareClimate(c, g) {
 function efficiency(b, params) {
   return params.types.map(function (p) {
     const e = new Float64Array(b.n);
-    for (let i = 0; i < b.n; i++) {
-      const dry = Math.max(0, Math.min(1, (p.vpdHigh - b.vpd[i]) / (p.vpdHigh - p.vpdLow)));
-      e[i] = p.lue * tempLimit(b.tDay[i], p.tStart, p.tLow, p.tHigh, p.tStop) * Math.min(dry, b.water[i]) * b.co2[i];
-    }
+    for (let i = 0; i < b.n; i++) e[i] = p.lue * tempLimit(b.tDay[i], p.tStart, p.tLow, p.tHigh, p.tStop) * airEffect(b.co2[i], b.vpd[i], b.tDay[i], p.g1, params.general) * Math.min(1, b.water[i] / p.waterLow);
     return e;
   });
 }
 
 /* The leaf area (m2 per m2) at which one more leaf costs as much carbon as it earns, for each type and year.
-   Mean of the last five years. Leaves deeper in the canopy than this do not pay for themselves. */
+   Mean of the last five years. Leaves deeper in the canopy than this do not pay for themselves.
+   Leaves in the shade are thinner: their mass per area decreases downward (kn). `thin` is the mass per area of
+   the lowest leaves, compared with the mean of all leaves above and with them. */
 function leafLimit(b, params, eff) {
   const g = params.general, years = Math.floor(b.n / 12);
   return params.types.map(function (p, j) {
@@ -216,7 +215,8 @@ function leafLimit(b, params, eff) {
     for (let y = 0; y < years; y++) {
       const a = Math.max(0, y - 4), n = y - a + 1; let up = 0, down = 0;
       for (let q = a; q <= y; q++) { up += gain[q] / n; down += cost[q] / n; }
-      const net = x => (g.k * up * Math.exp(-g.k * x) - down * Math.exp(-g.kn * x)) / (1 + g.growthResp) - 1000 / (p.sla * p.leafLife);
+      const thin = x => { const z = g.kn * x; return z < 1e-6 ? 1 : z / (Math.exp(z) - 1); };
+      const net = x => g.k * up * Math.exp(-g.k * x) - thin(x) * (down + (1 + g.growthResp) * 1000 / (p.sla * p.leafLife));
       let lo = 0, hi = 15;
       if (net(0) <= 0) { out[y] = 0; continue; }
       for (let k = 0; k < 40; k++) { const x = (lo + hi) / 2; if (net(x) > 0) lo = x; else hi = x; }
@@ -243,8 +243,8 @@ function simulate(s) {
 
   function newTree(type, trees, dbh) {
     const p = P[type], lt = leafTarget(p, dbh);
-    return { type: type, n: trees, d: dbh, h: treeHeight(p, dbh), wood: woodCarbon(p, dbh), lt: lt, leaf: lt, act: p.evergreen ? lt : 0, on: 0, root: 0.5 * lt, store: G.reserve * lt,
-      best: G.reserve * lt, full: lt, top: lt, ca: 0, u: 1, la: 0, fa: 0, ne: 0, gpp: 0, npp: 0 };
+    return { type: type, n: trees, d: dbh, h: treeHeight(p, dbh), wood: woodCarbon(p, dbh), lt: lt, leaf: lt, act: p.evergreen ? lt : 0, on: 0, root: 0.5 * lt, store: p.reserve * lt,
+      best: p.reserve * lt, full: lt, top: lt, ca: 0, u: 1, la: 0, fa: 0, gpp: 0, npp: 0 };
   }
   const treeCarbon = c => c.wood + c.act + c.root + c.store;
   const stock = () => co.reduce((a, c) => a + c.n * treeCarbon(c), 0);
@@ -278,19 +278,17 @@ function simulate(s) {
     }
   }
 
-  /* Light of one month. fa: share of the light above the forest that a group absorbs;
-     ne: its leaf area, weighted by the decrease of respiration with depth */
+  /* Light of one month. fa: share of the light above the forest that a group absorbs */
   function shareLight() {
-    let light = 1, nitro = 1, low = 0;
+    let light = 1, low = 0;
     for (const c of co) {
-      c.la = c.n * c.act * P[c.type].sla / HA; c.fa = 0; c.ne = 0;
+      c.la = c.n * c.act * P[c.type].sla / HA; c.fa = 0;
       if (!(c.la > 0)) continue;
-      const x = c.la / c.ca, a = c.u * c.ca, t = Math.exp(-G.k * x), q = Math.exp(-G.kn * x);
-      c.fa = a * (1 - t); c.ne = a * (1 - q) / G.kn; light -= a * (1 - t); nitro -= a * (1 - q); low += (1 - c.u) * c.la;
+      c.fa = c.u * c.ca * (1 - Math.exp(-G.k * c.la / c.ca)); light -= c.fa; low += (1 - c.u) * c.la;
     }
     if (low > 1e-9) {
-      const take = light * (1 - Math.exp(-G.k * low)) / low, resp = nitro * (1 - Math.exp(-G.kn * low)) / (G.kn * low);
-      for (const c of co) { const x = (1 - c.u) * c.la; c.fa += take * x; c.ne += resp * x; }
+      const take = light * (1 - Math.exp(-G.k * low)) / low;
+      for (const c of co) c.fa += take * (1 - c.u) * c.la;
     }
   }
 
@@ -313,7 +311,7 @@ function simulate(s) {
     for (const c of co) {
       const p = P[c.type], perTree = c.n > 0 ? 1 / c.n : 0;
       const gpp = eff[c.type][i] * B.par[i] * c.fa * 10;                               // kg C per hectare (1 g/m2 = 10 kg/ha)
-      let resp = p.resp * (p.rLeaf * c.ne / p.sla * HA * B.qLeaf[i] + (p.rRoot * c.n * c.root + p.rWood * p.liveWood * c.n * c.leaf) * B.qRoot[i]) / 1000;
+      let resp = p.resp * c.n * (p.rLeaf * c.act * B.qLeaf[i] + (p.rRoot * c.root + p.rWood * p.liveWood * c.leaf) * B.qRoot[i]) / 1000;
       let net = gpp - resp;
       const have = c.n * c.store;
       if (have + net < 0) { net = -have; resp = gpp + have; }                          // a tree cannot use more carbon than it has
@@ -331,7 +329,7 @@ function simulate(s) {
           if (add > 0) { c.act += add; c.store -= add; }
           c.leaf = c.act;
         }
-        const extra = c.store - G.reserve * c.lt;
+        const extra = c.store - p.reserve * c.lt;
         if (extra > 0) {                                                               // then wood and fine roots
           c.store -= extra;
           c.root += (1 - p.woodShare) * extra;
@@ -475,7 +473,7 @@ function errors(pairs) {
    sd: how uncertain the default value is, before any measurement (0.3 = about 30%) */
 const TUNE = {
   lue: { lo: 0.4, hi: 2.5, sd: 0.3 }, resp: { lo: 0.3, hi: 3, sd: 0.4 }, woodShare: { lo: 0.5, hi: 1.5, sd: 0.15 }, mort: { lo: 0.1, hi: 6, sd: 0.7 },
-  temp: { lo: -8, hi: 8, sd: 3, shift: true }, vpdHigh: { lo: 0.5, hi: 2.5, sd: 0.3 }
+  temp: { lo: -8, hi: 8, sd: 3, shift: true }, g1: { lo: 0.4, hi: 2.5, sd: 0.3 }
 };
 
 /* Parameters after the calibration. tune: {lue: 1.1, temp: -2, ...}; types: the types that change */
@@ -487,7 +485,7 @@ function applyTuning(params, tune, types) {
       if (key === 'temp') ['tStart', 'tLow', 'tHigh', 'tStop'].forEach(function (k) { q[k] = p[k] + tune.temp; });
       else q[key] = p[key] * tune[key];
     }
-    q.woodShare = Math.min(0.98, q.woodShare); q.vpdHigh = Math.max(q.vpdLow + 50, q.vpdHigh); q.mort = Math.min(50, q.mort);
+    q.woodShare = Math.min(0.98, q.woodShare); q.mort = Math.min(50, q.mort);
     return q;
   }) };
 }
@@ -539,7 +537,7 @@ function calibrate(job, report) {
 root.StandModel = {
   TYPES: TYPES, PARAMETERS: PARAMETERS, GENERAL_VALUES: GENERAL_VALUES, VARS: VARS, TUNE: TUNE, defaultParams: defaultParams,
   treeAgb: treeAgb, treeHeight: treeHeight, leafTarget: leafTarget, woodCarbon: woodCarbon, basalArea: basalArea, growDbh: growDbh, crownArea: crownArea,
-  satPressure: satPressure, tempLimit: tempLimit, co2Effect: co2Effect, leafSeason: leafSeason,
+  satPressure: satPressure, tempLimit: tempLimit, airEffect: airEffect, leafSeason: leafSeason,
   buildClimate: buildClimate, prepareClimate: prepareClimate, efficiency: efficiency, leafLimit: leafLimit,
   simulate: simulate, errors: errors, applyTuning: applyTuning, calibrate: calibrate
 };

@@ -111,12 +111,17 @@ async function climateChange(lat, lon) {
   };
 }
 
-/* CO2 of a year (ppm): measured, then the scenario; without a scenario the last measured value stays */
+/* CO2 of a year (ppm): measured until 2014, then the numbers of the scenario.
+   Without a scenario: SSP2-4.5 until NOW, which is close to the measured CO2 of these years, then no change. */
+const NOW = 2025;
 async function co2Table() {
   const c = (await getTable()).co2, last = c.first + c.history.length - 1;
-  return { last: last, at: function (scenario) {
-    return year => (year <= last ? c.history[Math.max(0, year - c.first)] : scenario ? c[scenario][Math.min(year, 2100) - last - 1] : c.history[c.history.length - 1]);
-  } };
+  return function (scenario) {
+    return function (year) {
+      const y = Math.min(year, scenario ? 2100 : NOW);
+      return y <= last ? c.history[Math.max(0, y - c.first)] : c[scenario || 'ssp245'][y - last - 1];
+    };
+  };
 }
 
 /* ---------- 3. Climate file of the user ---------- */

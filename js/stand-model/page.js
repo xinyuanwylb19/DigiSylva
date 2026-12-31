@@ -279,25 +279,33 @@ let base = M.defaultParams(), tune = null;
 const params = () => (tune ? M.applyTuning(base, tune.factors, tune.types) : base);
 
 const GROUPS = [
-  ['Photosynthesis', ['lue', 'tStart', 'tLow', 'tHigh', 'tStop', 'vpdLow', 'vpdHigh']],
+  ['Photosynthesis', ['lue', 'tStart', 'tLow', 'tHigh', 'tStop', 'g1', 'waterLow']],
   ['Respiration', ['rLeaf', 'rRoot', 'rWood', 'liveWood', 'resp']],
-  ['Leaves and growth', ['sla', 'leafLife', 'woodShare']],
+  ['Leaves and growth', ['sla', 'leafLife', 'reserve', 'woodShare']],
   ['Mortality and density', ['mort', 'sdiMax']],
   ['Size of a tree (DBH in cm, AGB in kg)', ['agbA', 'agbB', 'hMax', 'hB', 'crownA', 'crownMax', 'leafA', 'leafB', 'crootA', 'crootB', 'carbon']]
 ];
 const SOURCES = {
-  mod17: ['NASA MOD17', 'https://lpdaac.usgs.gov/documents/926/MOD17_User_Guide_V61.pdf'], lpj: ['LPJ-GUESS', 'https://doi.org/10.5194/bg-11-2027-2014'], clm: ['CLM5', 'https://doi.org/10.1029/2018MS001583'],
-  inventory: ['Our inventory', 'inventory.html'], laser: ['Laser scans of our plots', 'inventory.html'], jenkins: ['Jenkins et al., 2003', 'https://doi.org/10.1093/forestscience/49.1.12'],
-  usfs: ['US Forest Service', ''], fates: ['FATES', ''], reineke: ['Reineke, 1933', ''], fu: ['Zhang et al., 2004', 'https://doi.org/10.1029/2003WR002710'], set: ['Set by us', '']
+  fit: ['Set with measured forests', '#about'], mod17: ['NASA MOD17', 'https://pypi.org/project/MOD17/'], lpj: ['LPJ-GUESS', 'https://doi.org/10.5194/bg-11-2027-2014'],
+  clm: ['CLM5', 'https://escomp.github.io/CTSM/release-clm5.0/tech_note/index.html'], jenkins: ['Jenkins et al., 2003', 'https://doi.org/10.1093/forestscience/49.1.12'],
+  fu: ['Zhang et al., 2004', 'https://doi.org/10.1029/2003WR002710'], reineke: ['Reineke, 1933', ''], usfs: ['US Forest Service', ''],
+  inventory: ['Our inventory', 'inventory.html'], laser: ['Laser scans of our plots', 'inventory.html'], set: ['Set by us', '']
 };
-const source = key => (SOURCES[key][1] ? make('a', { href: SOURCES[key][1] }, SOURCES[key][0]) : SOURCES[key][0]);
+function source(key) {
+  const s = SOURCES[key], a = s[1] ? make('a', { href: s[1] }, s[0]) : s[0];
+  if (s[1] === '#about') toAbout(a, 'about-measured');
+  return a;
+}
+/* A link to one part of the tab "About the model": closes the window of the parameters. The page goes to the part when the tab opens. */
+let part = '';
+function toAbout(a, id) { a.addEventListener('click', function () { if (!$('par-overlay').hidden) openWindow(false); part = id; }); }
+document.addEventListener('pagetab', function (e) { if (e.detail.tab === 'about' && part) { $(part).scrollIntoView(); part = ''; } });
 
 const changed = () => { const p = params(); let n = 0; for (const k in M.PARAMETERS) p.types.forEach((t, i) => { if (Math.abs(t[k] - DEFAULT.types[i][k]) > 1e-9) n++; }); return n; };
 function wrongOrder(p) {
   for (let i = 0; i < p.types.length; i++) {
     const t = p.types[i];
     if (!(t.tStart < t.tLow && t.tLow <= t.tHigh && t.tHigh < t.tStop)) return NAMES[i] + ': the four temperatures must rise from the start to the stop of photosynthesis.';
-    if (!(t.vpdLow < t.vpdHigh)) return NAMES[i] + ': the VPD that stops photosynthesis must be higher than the VPD that starts to limit it.';
   }
   return '';
 }
@@ -382,7 +390,7 @@ async function readSetup(lastYear) {
     change = near(scenario);
   }
   const dt = Number($('dt').value), rain = Number($('rain').value);
-  const climate = M.buildClimate(measured, { first: first, years: years, change: change, dt: dt, rain: 1 + rain / 100, co2: fixed ? () => fixed : co2.at(scenario) });
+  const climate = M.buildClimate(measured, { first: first, years: years, change: change, dt: dt, rain: 1 + rain / 100, co2: fixed ? () => fixed : co2(scenario) });
   const loop = Math.min(30, measured.last - measured.first + 1), from = fromFile() ? own.name : 'NASA POWER';
   let text = 'Climate: ' + from + (end <= measured.last ? '.' : (first <= measured.last ? ' until ' + measured.last + '. After that' : '.') + (first <= measured.last ? ' the' : ' The') + ' years ' + (measured.last - loop + 1) + ' to ' + measured.last + ' are repeated' + (scenario ? ', with the change of ' + $('future').selectedOptions[0].textContent.split(' ')[0] : '') + '.');
   if (dt || rain) text += ' All years: temperature ' + $('dt-out').textContent + ', rain ' + $('rain-out').textContent + '.';
@@ -515,7 +523,7 @@ onFile('par-file', 'par-error', function (t) { base = unpackParams(readSaved(t).
 
 /* ---------- 9. Calibration and validation ---------- */
 
-const TUNABLE = [['lue', 'Light use efficiency', true], ['resp', 'Respiration', true], ['woodShare', 'Share of growth for wood', true], ['mort', 'Mortality', true], ['temp', 'Best temperature for growth', false], ['vpdHigh', 'Limit of dry air (VPD)', false]];
+const TUNABLE = [['lue', 'Light use efficiency', true], ['resp', 'Respiration', true], ['woodShare', 'Share of growth for wood', true], ['mort', 'Mortality', true], ['temp', 'Best temperature for growth', false], ['g1', 'Stomata in dry air (g1)', false]];
 TUNABLE.forEach(t => $('cal-parameters').append(make('label', { className: 'opt' }, make('input', { type: 'checkbox', value: t[0], checked: t[2] }), t[1])));
 
 let data = null, worker = null, compared = null;                            // data: [{ v, year, value }], measurements of the user
@@ -655,7 +663,7 @@ function aboutTables() {
   if (t) t.append(make('thead', {}, row('th', ['Plant functional type', 'Species in our inventory'])), make('tbody', {}, ...M.TYPES.map((x, i) => row('td', [x.name, SPECIES.filter(s => s[0] === i).map((s, k) => (k ? s[1][0].toLowerCase() + s[1].slice(1) : s[1])).join(', ').replace(/american|norway/g, w => w[0].toUpperCase() + w.slice(1))]))));
   if (g) g.append(make('thead', {}, row('th', ['Value for all types', 'Number', 'Source'])), make('tbody', {}, ...Object.keys(M.GENERAL_VALUES).map(function (k) { const v = M.GENERAL_VALUES[k]; return row('td', [v[1], v[0] + (v[2] ? ' ' + v[2] : ''), source(v[3])]); })));
 }
-document.querySelector('#stand-note ~ p a[href="#about"]').addEventListener('click', function () { setTimeout(() => $('about-types').scrollIntoView(), 0); });
+toAbout(document.querySelector('#stand-note ~ p a[href="#about"]'), 'about-types');
 
 aboutTables(); sliders(); showList(); parText(); climateNote(); calNote();
 document.addEventListener('pagetab', function (e) { if (e.detail.tab === 'simulation') startMap(); });       // the map needs a visible box; js/site.js sends the first event

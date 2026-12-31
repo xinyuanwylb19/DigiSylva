@@ -61,10 +61,10 @@ const SEARCH_INDEX = [
     snippet: 'Annual 15 m maps of forest aboveground biomass (AGB) and stem volume, read live from Zenodo, with point and area analysis.'
   },
   {
-    title: 'Forest Prediction - Biomass and Canopy Forecasting',
+    title: 'Forest Prediction - Growth of a Forest Stand',
     url: 'prediction.html',
-    keywords: ['prediction', 'forecast', 'scenario', 'biomass projection', 'climate', 'management', 'regression', 'model', 'future', 'warming'],
-    snippet: 'Machine learning models for projecting future forest biomass and canopy dynamics under baseline, warming, and active management scenarios.'
+    keywords: ['prediction', 'forecast', 'projection', 'future', 'simulation', 'simulate', 'process-based model', 'stand model', 'plant functional type', 'PFT', 'biomass', 'AGB', 'GPP', 'NPP', 'leaf area index', 'climate change', 'warming', 'scenario', 'SSP', 'CMIP6', 'NASA POWER', 'CO2', 'management', 'harvest', 'planting', 'insects', 'wind', 'fire', 'parameters', 'calibration', 'validation'],
+    snippet: 'Simulate the growth of a forest stand month by month under the climate you choose, and calibrate and validate the model with your own measurements.'
   },
   {
     title: 'Forest Risk Monitoring - Insects, Drought, and Wildfire',
@@ -104,9 +104,9 @@ const SEARCH_INDEX = [
   },
   {
     title: 'Howland Research Forest',
-    url: 'prediction.html#howland',
-    keywords: ['Howland', 'AmeriFlux', 'US-Ho1', 'Penobscot', 'carbon flux', 'LiDAR monitoring', 'Maine', 'spruce', 'fir', 'hardwood'],
-    snippet: 'Howland Research Forest, Howland ME - AmeriFlux eddy covariance site US-Ho1. Primary LiDAR monitoring site for DigiSylva (2012-2025).'
+    url: 'inventory.html#HL',
+    keywords: ['Howland', 'AmeriFlux', 'US-Ho1', 'Penobscot', 'carbon flux', 'field plots', 'LiDAR', 'Maine', 'spruce', 'fir', 'hardwood'],
+    snippet: 'Howland Research Forest, Howland ME - AmeriFlux eddy covariance site US-Ho1. Field plots with tree measurements and airborne laser scanning metrics.'
   },
   {
     title: 'Forest Risk Monitoring - Maine Insect',

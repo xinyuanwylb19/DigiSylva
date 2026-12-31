@@ -12,15 +12,13 @@ It is a static site served by GitHub Pages from the `main` branch of this reposi
 | Forest Explorer | `pages/explorer.html` | NAIP aerial imagery and 3DEP LiDAR, to view and download |
 | Forest Inventory | `pages/inventory.html` | Field inventory plots and tree maps (DigiSylva dataset on Harvard Dataverse) |
 | Forest Map | `pages/map.html` | Forest attribute maps, chosen from a menu: annual biomass and stem volume (read live from Zenodo) |
-| Forest Prediction | `pages/prediction.html` | Biomass and canopy forecasts |
+| Forest Prediction | `pages/prediction.html` | Simulation of the growth of a forest stand, month by month, with calibration and validation (see "Stand model" below) |
 | Forest Risk Monitoring | `pages/risk.html` | Insect, drought, and wildfire risk (illustrative data) |
 | Tool | `pages/tool.html` | Cards for the Wood Products Carbon Tracker, PyFIA, and FIALab |
 | AI Advisor | `pages/ai-advisor.html` | Questions and answers on forest science |
 | Publications | `pages/publications.html` | Papers from the team, by year and topic |
 | News | `pages/news.html` | News and the newsletter sign-up |
 | Team Info | `pages/team-info.html` | Team members, collaborators, students, and funding |
-
-`pages/prediction-test.html` is a test page and not in the menu: see "Stand model" below.
 
 `404.html` is shown for any address that does not exist; it also forwards the old page addresses (for example `pages/forest-map.html` and `pages/team.html`) to the new ones. The menu names and the file names differ: the Forest Map, for example, is `pages/map.html`.
 
@@ -34,7 +32,7 @@ js/site.js               shared script: site search, page tabs, and the Menu but
 js/chart-style.js        font and colors of all charts
 js/forest-change.js      draws the loss by year on the world map of the home page
 js/point-cloud.js        draws the turning laser scan on the home page
-js/stand-model/          the stand model of the test page: the model, its climate data, and the page
+js/stand-model/          the stand model of the Forest Prediction page: the model, its climate data, and the page
 assets/fonts/            Source Sans 3, the one font of the site (SIL Open Font License, OFL.txt)
 assets/images/           logos, icons, screenshots, the home page photo, the world map
 assets/data/inventory/   copy of the inventory tables read by the Forest Inventory page
@@ -59,14 +57,14 @@ robots.txt, sitemap.xml  for search engines
 - A page with tabs uses `.page-tabs` / `.page-tab` buttons with `data-tab="name"` and panels with `id="panel-name"`; `js/site.js` switches them and keeps the open tab in the address (`page.html#name`).
 - The sets of maps offered on the Forest Map page are listed in `MAP_SETS`, near the top of the script in `pages/map.html`. To offer another set, add an entry there (name, citation, Zenodo record, years) and put its previews in a folder of their own.
 - The site is not about one place: the data cover a few locations today, and more will be added. Keep place names out of page titles, descriptions, and the home page. Name a place only where it labels data: an entry in the maps menu, a tab, a site name, or a citation.
-- After a change in `css/style.css` or `js/site.js`, raise the number in `style.css?v=3` / `site.js?v=7` in all pages (and in `forest-change.js?v=2` on the home page after a change of the world map); browsers otherwise keep the old file for about ten minutes.
+- After a change in `css/style.css` or `js/site.js`, raise the number in `style.css?v=3` / `site.js?v=8` in all pages (and in `forest-change.js?v=2` on the home page after a change of the world map); browsers otherwise keep the old file for about ten minutes.
 - Aboveground biomass (AGB) is given in kg/m² on the whole site, and the biomass of a tree in kg.
 - Papers have one format everywhere: the title, the authors, and the journal with the DOI; the title and the DOI both open the DOI. To add a paper, put it in `pages/publications.html`, add it to the search list in `js/site.js`, and show the two newest papers under "Recent papers" on the home page.
 - Text files use LF line endings.
 
 ## Aboveground biomass
 
-AGB is given in kg/m² on every page. Two blocks marked `TEMPORARY` adjust the values until the dataset is updated: `carbonToBiomass` in `pages/inventory.html`, with the line in `loadTrees()` that calls it, and the lines after `OBS_DATA` in `pages/prediction.html`. Delete them after the update; the comments there say how. The equations of the stand model (`agbA` and `agbB` in `js/stand-model/model.js`) already belong to the adjusted values and stay as they are.
+AGB is given in kg/m² on every page. A block marked `TEMPORARY` adjusts the values until the dataset is updated: `carbonToBiomass` in `pages/inventory.html`, with the line in `loadTrees()` that calls it. Delete both after the update; the comment there says how. The equations of the stand model (`agbA` and `agbB` in `js/stand-model/model.js`) already belong to the adjusted values and stay as they are.
 
 The files of the Forest Map hold ten times the AGB in Mg/ha (1 kg/m² = 10 Mg/ha). `scale` in `VARS` in `pages/map.html` changes the unit; a downloaded GeoTIFF keeps the values of the file.
 
@@ -88,7 +86,7 @@ Each return is one 32-bit number (little endian): bits 0-9 east and bits 10-19 n
 
 ## Stand model
 
-`pages/prediction-test.html` simulates the growth of one forest stand, month by month. It is a test page: it is not in the menu, the site search, or `sitemap.xml`, and `noindex` keeps it out of search engines. When it is ready, it replaces the page Forest Prediction: put it in the place of `pages/prediction.html`, without the `noindex` line and without "(test page)" in the title and the subtitle, and correct the entries of Forest Prediction in `js/site.js`.
+`pages/prediction.html` simulates the growth of one forest stand, month by month. The earlier page, with the trend of the values observed at the Howland Research Forest, is in the repository history (commit `8eb0c8a`).
 
 The tab "About the model" of the page holds the equations, the default values with their sources, the comparison with measured forests, and the limits. Keep it in step with the code. The files are in `js/stand-model/`:
 
@@ -106,7 +104,7 @@ Data:
 - `assets/data/stand-model/climate_change.bin` and `climate_change.json`: change of temperature, rain, and relative humidity by month for SSP1-2.6, SSP2-4.5, SSP3-7.0, and SSP5-8.5, compared with 1995-2014, on a grid of 2.5 degrees. It is the mean of eight CMIP6 models (CESM2, GFDL-ESM4, MRI-ESM2-0, MIROC6, MPI-ESM1-2-LR, ACCESS-ESM1-5, NorESM2-MM, CMCC-ESM2), read from the public CMIP6 files on Amazon S3 (<https://registry.opendata.aws/cmip6/>). License of these two files: CC BY-SA 4.0. The format is described in `climate.js`.
 - CO2 by year, also in `climate_change.json`: Meinshausen et al. (2020), <https://doi.org/10.5194/gmd-13-3571-2020>.
 
-After a change in one of the scripts, raise the number of all three in the page (`model.js?v=1`, `climate.js?v=1`, `page.js?v=1`): the calibration loads the model with the number of `page.js`.
+After a change in one of the scripts, raise the number of all three in the page (`model.js?v=2`, `climate.js?v=2`, `page.js?v=2`): the calibration loads the model with the number of `page.js`.
 
 ## Helper scripts
 

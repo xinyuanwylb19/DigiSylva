@@ -181,7 +181,7 @@
 <div class="tm-tip" id="tm-tip"></div>
 
 <footer class="site-footer">
-  <div class="wrap">© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/30/2026.</div>
+  <div class="wrap">© 2026 DigiSylva. Released on 12/03/2025. Updated on 12/31/2026.</div>
 </footer>
 
 <script>
@@ -1171,7 +1171,12 @@ async function start() {
     return;
   }
   drawPlots();
-  // the address may name a plot (#HL_008) or a site (#HL)
+  openAddress(true);
+  loadTrees();
+}
+
+/* The address may name a plot (#HL_008) or a site (#HL). */
+function openAddress(instant) {
   let wanted = '';
   try { wanted = decodeURIComponent(location.hash.slice(1)); } catch (e) { wanted = ''; }
   const plot = findPlot(wanted);
@@ -1180,13 +1185,13 @@ async function start() {
     map.setView([state.byId[plot].lat, state.byId[plot].lon], 15, { animate: false });
     selectPlot(plot, false);
   } else {
-    showSite(siteList().indexOf(wanted.toUpperCase()) >= 0 ? wanted.toUpperCase() : 'ALL', false, true);
+    showSite(siteList().indexOf(wanted.toUpperCase()) >= 0 ? wanted.toUpperCase() : 'ALL', false, instant);
   }
-  loadTrees();
 }
 
 function wire() {
   $('site-select').addEventListener('change', function () { showSite(this.value); });
+  window.addEventListener('hashchange', function () { if (state.plots.length) openAddress(false); });   // a result of the site search on this page
   $('base-select').addEventListener('change', function () {
     const name = this.value;
     Object.keys(baseLayers).forEach(function (k) { if (map.hasLayer(baseLayers[k])) map.removeLayer(baseLayers[k]); });
@@ -1239,6 +1244,6 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 </script>
 
-<script src="../js/site.js?v=7"></script>
+<script src="../js/site.js?v=8"></script>
 </body>
 </html>

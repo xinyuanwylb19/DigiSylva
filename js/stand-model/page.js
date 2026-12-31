@@ -1,5 +1,5 @@
 /* ============================================================
-   DigiSylva - page of the stand model (pages/prediction-test.html)
+   DigiSylva - page of the stand model (pages/prediction.html)
    1. Helpers      2. Stand        3. Climate and place    4. Events
    5. Parameters   6. Simulation   7. Results              8. Saved setups
    9. Calibration and validation   10. Tables of the tab "About the model"

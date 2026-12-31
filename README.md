@@ -20,6 +20,8 @@ It is a static site served by GitHub Pages from the `main` branch of this reposi
 | News | `pages/news.html` | News and the newsletter sign-up |
 | Team Info | `pages/team-info.html` | Team members, collaborators, students, and funding |
 
+`pages/prediction-test.html` is a test page and not in the menu: see "Stand model" below.
+
 `404.html` is shown for any address that does not exist; it also forwards the old page addresses (for example `pages/forest-map.html` and `pages/team.html`) to the new ones. The menu names and the file names differ: the Forest Map, for example, is `pages/map.html`.
 
 ## Folders
@@ -32,12 +34,14 @@ js/site.js               shared script: site search, page tabs, and the Menu but
 js/chart-style.js        font and colors of all charts
 js/forest-change.js      draws the loss by year on the world map of the home page
 js/point-cloud.js        draws the turning laser scan on the home page
+js/stand-model/          the stand model of the test page: the model, its climate data, and the page
 assets/fonts/            Source Sans 3, the one font of the site (SIL Open Font License, OFL.txt)
 assets/images/           logos, icons, screenshots, the home page photo, the world map
 assets/data/inventory/   copy of the inventory tables read by the Forest Inventory page
 assets/data/map-previews/ 240 m preview GeoTIFFs read by the Forest Map page
 assets/data/forest-change/ the tree cover loss by year drawn on the world map
 assets/data/point-cloud/ the laser scan drawn on the home page
+assets/data/stand-model/ change of the climate and CO2 for the stand model
 CNAME                    the custom domain (digisylva.com)
 robots.txt, sitemap.xml  for search engines
 ```
@@ -62,7 +66,7 @@ robots.txt, sitemap.xml  for search engines
 
 ## Aboveground biomass
 
-AGB is given in kg/m² on every page. Two blocks marked `TEMPORARY` adjust the values until the dataset is updated: `carbonToBiomass` in `pages/inventory.html`, with the line in `loadTrees()` that calls it, and the lines after `OBS_DATA` in `pages/prediction.html`. Delete them after the update; the comments there say how.
+AGB is given in kg/m² on every page. Two blocks marked `TEMPORARY` adjust the values until the dataset is updated: `carbonToBiomass` in `pages/inventory.html`, with the line in `loadTrees()` that calls it, and the lines after `OBS_DATA` in `pages/prediction.html`. Delete them after the update; the comments there say how. The equations of the stand model (`agbA` and `agbB` in `js/stand-model/model.js`) already belong to the adjusted values and stay as they are.
 
 The files of the Forest Map hold ten times the AGB in Mg/ha (1 kg/m² = 10 Mg/ha). `scale` in `VARS` in `pages/map.html` changes the unit; a downloaded GeoTIFF keeps the values of the file.
 
@@ -81,6 +85,28 @@ It is the loss of tree cover from any cause, such as clearing, harvest, or fire;
 `assets/data/point-cloud/forest_50m.bin` holds 105,725 laser returns: a square of 50 m by 50 m around plot PN_002, from the 2023 USGS 3DEP scan (project `ME_MidCentral_1_B23`, public domain, read from the USGS point clouds on Amazon S3, <https://registry.opendata.aws/usgs-lidar/>). The `2023_3DEP` point clouds of the DigiSylva dataset come from the same scan: inside the plot, the number of returns, the maximum height, and the height percentiles agree with the plot table. Returns that USGS marked as noise are left out.
 
 Each return is one 32-bit number (little endian): bits 0-9 east and bits 10-19 north (0-1023 = 0-50 m), bits 20-29 height above the ground (0-1023 = 0-32 m), bit 30 = a return from the ground. To show another forest, replace the file with one in the same format, and the still picture `assets/images/forest_point_cloud.webp` (shown until the scan is read, or if the browser cannot draw it) with its first view.
+
+## Stand model
+
+`pages/prediction-test.html` simulates the growth of one forest stand, month by month. It is a test page: it is not in the menu, the site search, or `sitemap.xml`, and `noindex` keeps it out of search engines. When it is ready, it replaces the page Forest Prediction: put it in the place of `pages/prediction.html`, without the `noindex` line and without "(test page)" in the title and the subtitle, and correct the entries of Forest Prediction in `js/site.js`.
+
+The tab "About the model" of the page holds the equations, the default values with their sources, the comparison with measured forests, and the limits. Keep it in step with the code. The files are in `js/stand-model/`:
+
+- `model.js` is the model alone, without page code; it also runs in Node. The parameters of the four plant functional types are in `PARAMETERS`, the values for all types in `GENERAL_VALUES`. The page shows a change there by itself.
+- `climate.js` reads the climate of a place, the change of the climate, the CO2, and the CSV files of the users.
+- `page.js` is everything on the page. The species of each type are in `SPECIES`, the sources of the default values in `SOURCES`.
+- `worker.js` runs the calibration in the background.
+- `numcodecs/` unpacks the NASA files (numcodecs 0.3.2, MIT license).
+
+Files that a user opens on the page (tree list, climate, measurements) stay in the browser.
+
+Data:
+
+- Climate by month since 1984: NASA POWER, read from its public files on Amazon S3 when a user chooses a place (<https://power.larc.nasa.gov/docs/services/aws/>). Nothing is stored here.
+- `assets/data/stand-model/climate_change.bin` and `climate_change.json`: change of temperature, rain, and relative humidity by month for SSP1-2.6, SSP2-4.5, SSP3-7.0, and SSP5-8.5, compared with 1995-2014, on a grid of 2.5 degrees. It is the mean of eight CMIP6 models (CESM2, GFDL-ESM4, MRI-ESM2-0, MIROC6, MPI-ESM1-2-LR, ACCESS-ESM1-5, NorESM2-MM, CMCC-ESM2), read from the public CMIP6 files on Amazon S3 (<https://registry.opendata.aws/cmip6/>). License of these two files: CC BY-SA 4.0. The format is described in `climate.js`.
+- CO2 by year, also in `climate_change.json`: Meinshausen et al. (2020), <https://doi.org/10.5194/gmd-13-3571-2020>.
+
+After a change in one of the scripts, raise the number of all three in the page (`model.js?v=1`, `climate.js?v=1`, `page.js?v=1`): the calibration loads the model with the number of `page.js`.
 
 ## Helper scripts
 

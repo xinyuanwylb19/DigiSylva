@@ -33,7 +33,7 @@ const PARAMETERS = {
   tLow:      ['Best day temperature, from', '\u00b0C', [15, 10, 15, 10], -10, 40, 'lpj'],
   tHigh:     ['Best day temperature, to', '\u00b0C', [25, 25, 25, 25], 0, 45, 'lpj'],
   tStop:     ['Day temperature at which photosynthesis stops', '\u00b0C', [38, 38, 38, 38], 10, 60, 'lpj'],
-  g1:        ['Stomata: g1 of the Medlyn equation (a low value: the stomata close early in dry air)', 'kPa^0.5', [2.35, 2.35, 4.45, 4.45], 0.2, 20, 'clm'],
+  g1:        ['Stomata: g1 of the Medlyn equation (a low value: the stomata close early in dry air)', '\u221akPa', [2.35, 2.35, 4.45, 4.45], 0.2, 20, 'clm'],
   waterLow:  ['Water limits photosynthesis when evaporation is below this share of the potential evaporation', '', [0.67, 0.67, 0.67, 0.67], 0.05, 1, 'fit'],
   rLeaf:     ['Respiration of leaves at 20 \u00b0C', 'g C per kg C and day', [6.04, 6.04, 7.78, 7.78], 0, 50, 'mod17'],
   rRoot:     ['Respiration of fine roots at 20 \u00b0C', 'g C per kg C and day', [5.19, 5.19, 5.19, 5.19], 0, 50, 'mod17'],
@@ -231,7 +231,7 @@ function leafLimit(b, params, eff) {
 const VARS = ['agb', 'lai', 'dbh', 'height', 'trees', 'ba', 'gpp', 'npp'];
 
 /* s: { cohorts: [{type, trees, dbh}], climate: result of prepareClimate, params, events: [{kind, year, type, amount}], years, monthly }
-   type is 0-3; in an event, type -1 means all types; amount is a percentage of the trees, or trees per hectare for planting. */
+   type is 0-3; in an event, type -1 means all types; amount is a percentage of the trees (wind: of the basal area), or trees per hectare for planting. */
 function simulate(s) {
   const P = s.params.types, G = s.params.general, B = s.climate, lead = B.lead, years = s.years, nt = P.length;
   const eff = efficiency(B, s.params), limit = leafLimit(B, s.params, eff), growthShare = G.growthResp / (1 + G.growthResp), firstYear = B.year[lead];
@@ -371,8 +371,9 @@ function simulate(s) {
     const hit = co.filter(c => e.type < 0 || c.type === e.type), share = Math.max(0, Math.min(100, e.amount)) / 100;
     if (!hit.length || !share) return;
     const tall = Math.max.apply(null, hit.map(c => c.h));
-    const w = hit.map(c => (e.kind === 'wind' ? Math.pow(c.h / tall, 2) : e.kind === 'fire' ? 1 / c.d : 1)), all = hit.reduce((a, c) => a + c.n, 0);
-    const killed = q => hit.reduce((a, c, j) => a + c.n * Math.min(1, q * w[j]), 0);
+    const w = hit.map(c => (e.kind === 'wind' ? Math.pow(c.h / tall, 2) : e.kind === 'fire' ? 1 / c.d : 1));
+    const size = hit.map(c => c.n * (e.kind === 'wind' ? basalArea(c.d) : 1)), all = size.reduce((a, x) => a + x, 0);
+    const killed = q => size.reduce((a, x, j) => a + x * Math.min(1, q * w[j]), 0);
     let lo = 0, hi = 1 / Math.min.apply(null, w);
     for (let k = 0; k < 60; k++) { const q = (lo + hi) / 2; if (killed(q) < share * all) lo = q; else hi = q; }
     hit.forEach((c, j) => kill(c, Math.min(1, hi * w[j]), e.kind === 'harvest'));

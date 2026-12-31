@@ -244,29 +244,35 @@ $('co2').addEventListener('change', function () { $('co2-row').hidden = !this.va
 /* ---------- 4. Events ---------- */
 
 const KINDS = [['harvest', 'Harvest'], ['planting', 'Planting'], ['insects', 'Insects'], ['wind', 'Wind'], ['fire', 'Fire']];
-const TYPE_LIST = [[-1, 'All types']].concat(M.TYPES.map((t, i) => [i, t.name]));
+const TYPE_LIST = [[-1, 'All types']].concat(M.TYPES.map((t, i) => [i, t.name.replace(/ evergreen| deciduous/, '')]));       // short names, there is little room
 
 function addEvent(e) {
   const pick = (list, chosen, name) => make.apply(null, ['select', { className: 'form-select', 'aria-label': name }].concat(options(list, chosen)));
   const kind = pick(KINDS, e.kind, 'Event'), year = make('input', { className: 'form-input', type: 'number', step: '1', value: String(e.year), 'aria-label': 'Year of the event' }), type = pick(TYPE_LIST, e.type, 'Type');
   const amount = make('input', { className: 'form-input', type: 'number', step: 'any', min: '0', value: String(e.amount) }), unit = make('span', {});
   const tr = row('td', [kind, year, type, make('span', { className: 'amount' }, amount, unit), make('button', { className: 'link-btn', type: 'button', title: 'Remove this event', 'aria-label': 'Remove this event' }, '\u00d7')]);
-  function units() { const p = kind.value === 'planting'; unit.textContent = p ? '/ha' : '%'; amount.setAttribute('aria-label', p ? 'Trees per hectare' : 'Percent of the trees'); type.options[0].disabled = p; }
+  function units() { const p = kind.value === 'planting'; unit.textContent = p ? '/ha' : '%'; amount.setAttribute('aria-label', p ? 'Trees per hectare' : kind.value === 'wind' ? 'Percent of the basal area' : 'Percent of the trees'); type.options[0].disabled = p; }
   kind.addEventListener('change', function () {
     const p = this.value === 'planting';
     if (p && type.value === '-1') type.value = '0';
     if (p !== (unit.textContent === '/ha')) amount.value = p ? '2000' : '30';
     units();
   });
-  tr.lastChild.firstChild.addEventListener('click', function () { tr.remove(); $('event-table').hidden = !$('event-table').tBodies[0].rows.length; });
-  units(); $('event-table').tBodies[0].append(tr); $('event-table').hidden = false;
+  tr.lastChild.firstChild.addEventListener('click', function () { tr.remove(); eventNote(); });
+  units(); $('event-table').tBodies[0].append(tr); eventNote();
 }
+function eventNote() {
+  const none = !$('event-table').tBodies[0].rows.length;
+  $('event-table').hidden = none;
+  $('event-note').textContent = none ? 'Harvest, planting, insects, wind, fire' : '%: percent of the trees, for wind percent of the basal area';
+}
+eventNote();
 $('event-add').addEventListener('click', () => addEvent({ kind: 'harvest', year: (Number($('first').value) || 2025) + 10, type: -1, amount: 30 }));
 
 function readEvents(first, last) {
   return Array.from($('event-table').tBodies[0].rows).map(function (tr) {
     const box = tr.querySelectorAll('select, input'), kind = box[0].value, name = KINDS.find(k => k[0] === kind)[1];
-    return { kind: kind, year: num(box[1], 'Year of the event ' + name, first, last, true), type: Number(box[2].value), amount: num(box[3], name + (kind === 'planting' ? ', trees per hectare' : ', trees in percent'), 0, kind === 'planting' ? 50000 : 100) };
+    return { kind: kind, year: num(box[1], 'Year of the event ' + name, first, last, true), type: Number(box[2].value), amount: num(box[3], name + (kind === 'planting' ? ', trees per hectare' : ', percent'), 0, kind === 'planting' ? 50000 : 100) };
   }).sort((a, b) => a.year - b.year);
 }
 
@@ -428,13 +434,20 @@ const eventLines = { id: 'eventLines', afterDatasetsDraw: function (chart) {
   });
   g.restore();
 } };
+/* Years on the axis in steps of 1, 2, 5, 10 ..., as many as there is room for */
+function yearTicks(axis) {
+  const l = axis.chart.data.labels, first = Number(l[0]);
+  if (!first || l.length < 6) return;
+  const room = Math.max(2, Math.floor(axis.width / 58)), step = [1, 2, 5, 10, 20, 50, 100].find(s => l.length / s <= room) || 200;
+  axis.ticks = axis.ticks.filter(t => (first + t.value) % step === 0);
+}
 function lines(id, labels, sets, digits, marks) {
   if (!window.Chart) return;
   const data = { labels: labels, datasets: sets.map(s => ({ label: s.name, data: s.data, borderColor: s.color, backgroundColor: s.color, borderWidth: s.color === INK ? 2.5 : 2, borderDash: s.dash || [], pointRadius: labels.length < 3 ? 3 : 0, pointHoverRadius: 4 })) };
   if (!charts[id]) charts[id] = new Chart($(id), { type: 'line', data: { labels: [], datasets: [] }, plugins: [eventLines], options: {
     animation: false, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
     plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + c.dataset.label + ': ' + fmt(c.parsed.y, c.chart.$digits) } } },
-    scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 18 } }, y: { beginAtZero: true, grid: { color: K.grid }, border: { display: false }, ticks: { maxTicksLimit: 6 } } }
+    scales: { x: { grid: { display: false }, afterBuildTicks: yearTicks, ticks: { maxRotation: 0, autoSkipPadding: 12 } }, y: { beginAtZero: true, grid: { color: K.grid }, border: { display: false }, ticks: { maxTicksLimit: 6 } } }
   } });
   const c = charts[id]; c.$digits = digits; c.$marks = marks || []; c.data = data; c.update();
 }
@@ -512,7 +525,7 @@ function openSetup(o) {
   document.querySelector('input[name=climate][value=' + (o.climate.source === 'file' ? 'file' : 'nasa') + ']').checked = true; $('own-climate').hidden = !fromFile();
   put('lat', o.climate.latitude); put('lon', o.climate.longitude); put('future', o.climate.future); put('dt', o.climate.temperature); put('rain', o.climate.rain);
   put('co2', o.co2.choice); put('co2-value', o.co2.ppm); $('co2-row').hidden = !$('co2').value;
-  $('event-table').tBodies[0].textContent = ''; $('event-table').hidden = true;
+  $('event-table').tBodies[0].textContent = ''; eventNote();
   o.events.forEach(e => { if (Array.isArray(e) && KINDS.some(k => k[0] === e[0])) addEvent({ kind: e[0], year: text(e[1]), type: TYPE_LIST.some(t => String(t[0]) === e[2]) ? Number(e[2]) : -1, amount: text(e[3]) }); });
   put('first', o.first_year); put('years', o.years);
   base = p; tune = null; sliders(); showList(); parText(); setMarker(true); climateNote();

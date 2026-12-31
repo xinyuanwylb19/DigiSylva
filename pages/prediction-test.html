@@ -33,6 +33,7 @@
     .row > label { flex-shrink: 0; }
     .row .form-input, .row .form-select { width: auto; }
     .row .short { width: 78px; }
+    .pair { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
     .opt { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; cursor: pointer; }
     .link-btn { background: none; border: 0; padding: 4px 0; color: var(--link); font-size: 15px; cursor: pointer; }
     .link-btn:hover { text-decoration: underline; }
@@ -47,7 +48,8 @@
     .slider output { text-align: right; font-variant-numeric: tabular-nums; }
     #event-table { table-layout: fixed; }
     #event-table th, #event-table td { padding: 4px 8px 4px 0; text-align: left; }
-    #event-table th:nth-child(1) { width: 106px; } #event-table th:nth-child(2) { width: 72px; } #event-table th:nth-child(4) { width: 92px; } #event-table th:nth-child(5) { width: 16px; }
+    #event-table th:nth-child(1) { width: 102px; } #event-table th:nth-child(2) { width: 68px; } #event-table th:nth-child(4) { width: 90px; } #event-table th:nth-child(5) { width: 14px; }
+    #event-table .form-input, #event-table .form-select { padding-left: 6px; padding-right: 2px; }
     #event-table td:last-child { padding-right: 0; }
     #event-table .amount { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
     #event-table .amount input { width: 62px; }
@@ -92,11 +94,22 @@
     .about .eq { margin: 6px 0 12px 22px; }
     .about .data-table { margin: 6px 0 14px; }
     .about .data-table td, .about .data-table th { text-align: left; vertical-align: top; }
-    #about-groups th:not(:first-child), #about-groups td:not(:first-child) { text-align: right; }
+    #about-groups th:not([rowspan]), #about-groups td:not(:first-child) { text-align: right; }
+    #about-groups tr + tr th { padding-left: 6px; }
     #about-groups th { vertical-align: bottom; }
 
     @media (max-width: 1080px) { .sim-layout { grid-template-columns: minmax(0, 1fr); } .run-step { position: static; } }
-    @media (max-width: 700px) { .charts { grid-template-columns: minmax(0, 1fr); } .par-overlay { padding: 0; } .par-head, .par-foot { padding: 12px 16px; } .par-body { padding: 0 16px; } }
+    @media (max-width: 700px) {
+      .charts { grid-template-columns: minmax(0, 1fr); }
+      .par-overlay { padding: 0; } .par-head, .par-foot { padding: 12px 16px; } .par-body { padding: 0 16px; }
+      .par-table td:nth-child(2), .par-table th:nth-child(2) { white-space: normal; }
+    }
+    @media (max-width: 480px) {                                                   /* an event takes two lines */
+      #event-table thead { display: none; }
+      #event-table tr { display: grid; grid-template-columns: 1fr 80px 104px 22px; border-bottom: 1px solid var(--line); padding: 4px 0; }
+      #event-table td { border: 0; }
+      #event-table td:nth-child(3) { grid-area: 2 / 1 / 3 / 4; }
+    }
   </style>
 </head>
 <body>
@@ -205,10 +218,10 @@
             <span id="co2-row" hidden><input class="form-input short" type="number" step="any" min="150" max="2000" id="co2-value" value="420" aria-label="CO2 in ppm" /> ppm</span>
           </div>
           <table class="data-table" id="event-table" style="margin-top:12px;" hidden>
-            <thead><tr><th>Event</th><th>Year</th><th>Type</th><th>Trees</th><th></th></tr></thead>
+            <thead><tr><th>Event</th><th>Year</th><th>Type</th><th>Amount</th><th></th></tr></thead>
             <tbody></tbody>
           </table>
-          <div class="row"><button class="btn" type="button" id="event-add">Add event</button><span class="note" style="margin:0;">Harvest, planting, insects, wind, fire</span></div>
+          <div class="row"><button class="btn" type="button" id="event-add">Add event</button><span class="note grow" id="event-note" style="margin:0;"></span></div>
         </section>
 
         <section class="step">
@@ -218,8 +231,8 @@
 
         <section class="step run-step">
           <div class="row" style="margin-top:0;">
-            <label for="first">First year</label><input class="form-input short" type="number" step="1" id="first" value="2025" />
-            <label for="years" style="margin-left:16px;">Number of years</label><input class="form-input short" type="number" step="1" min="1" max="300" id="years" value="50" />
+            <span class="pair" style="margin-right:16px;"><label for="first">First year</label><input class="form-input short" type="number" step="1" id="first" value="2025" /></span>
+            <span class="pair"><label for="years">Number of years</label><input class="form-input short" type="number" step="1" min="1" max="300" id="years" value="50" /></span>
           </div>
           <div class="row"><button class="btn btn-primary" type="button" id="run">Run simulation</button></div>
           <p class="note err" id="run-error" role="alert" hidden></p>
@@ -357,7 +370,7 @@
         <p>The numbers of the four types are in the window Parameters (tab Simulation, step 4). The numbers for all types are in a table below.</p>
 
         <h3>Light</h3>
-        <p>The crown area of a tree is a × D<sup>1.6</sup>, with the DBH D in m, and at most 50 m². When all crowns together need more area than the stand has, the shorter trees go to a lower layer:</p>
+        <p>The crown area of a tree is a × D<sup>1.6</sup>, with the DBH D in m, and at most 50 m². When all crowns together need more area than the stand has, the shorter trees go to a lower layer (once a year, in January):</p>
         <p class="eq">share of a group in the upper layer = 1 / (1 + exp((1 − h / z) / 0.1))</p>
         <p>Here h is the height of the trees, and z is the height at which the crowns of the upper layer cover the stand exactly once. The upper layer takes its light first:</p>
         <p class="eq">absorbed light = 0.45 × sunlight × crown cover × (1 − exp(−0.5 × leaf area per crown area))</p>
@@ -367,7 +380,7 @@
         <p class="eq">GPP = light use efficiency × absorbed light × temperature × air × water</p>
         <ul>
           <li><b>Temperature</b> is a factor from 0 to 1. It rises from the start to the best temperature, stays at 1, and falls to 0 at the stop temperature. The equation is the one of LPJ-GUESS. It uses the mean temperature of the day: T + 0.45 × (Tmax − T).</li>
-          <li><b>Air</b> is the effect of CO2 and dry air. The stomata set the CO2 inside the leaf, c<sub>i</sub> = CO2 × g1 / (g1 + √VPD), with the VPD in kPa (<a href="https://doi.org/10.1111/j.1365-2486.2010.02375.x">Medlyn et al., 2011</a>). The leaf then uses the light in proportion to (c<sub>i</sub> − Γ) / (c<sub>i</sub> + 2Γ). The factor is 1 for 370 ppm and 0.65 kPa. Γ is 42.75 ppm at 25 °C and changes with the temperature as in CLM5.</li>
+          <li><b>Air</b> is the effect of CO2 and dry air. The stomata set the CO2 inside the leaf, c<sub>i</sub> = CO2 × g1 / (g1 + √VPD), with the VPD in kPa and at least 0.05 (<a href="https://doi.org/10.1111/j.1365-2486.2010.02375.x">Medlyn et al., 2011</a>). VPD = saturation pressure at the mean temperature of the day − saturation pressure at the dew point. The leaf then uses the light in proportion to (c<sub>i</sub> − Γ) / (c<sub>i</sub> + 2Γ). The factor is 1 for 370 ppm and 0.65 kPa. Γ is 42.75 ppm at 25 °C and changes with the temperature as in CLM5.</li>
           <li><b>Water</b> = (E / PET) / 0.67, but at most 1. E is the evaporation and PET the potential evaporation, both for the last 12 months: E / PET = 1 + x − (1 + x<sup>2.6</sup>)<sup>1 / 2.6</sup>, with x = rain / PET (<a href="https://doi.org/10.1029/2003WR002710">Zhang et al., 2004</a>). PET in mm per day = 0.0135 × (T + 17.8) × sunlight / 2.45 (Hargreaves).</li>
         </ul>
 
@@ -376,16 +389,17 @@
         <ul>
           <li>Q = 2<sup>(T − 20) / 10</sup> for roots and wood. Q<sub>leaf</sub> = (3.22 − 0.046 T)<sup>(T − 20) / 10</sup> for leaves (<a href="https://doi.org/10.1046/j.1365-2486.2001.00397.x">Tjoelker et al., 2001</a>).</li>
           <li>A = exp(−0.024 × (mean temperature of the last 12 months − 10)). Trees adapt: in a warmer climate they respire less at the same temperature.</li>
-          <li>Growth itself needs carbon too: NPP = (GPP − respiration) / 1.25.</li>
+          <li>Living wood = the leaves × a number from the window Parameters. The leaves are the leaves of the summer.</li>
+          <li>Growth itself needs carbon too: NPP = (GPP − respiration) / 1.25. In a month with more respiration than GPP there is no growth, and NPP = GPP − respiration.</li>
         </ul>
 
         <h3>Leaves and growth</h3>
         <ul>
           <li>The NPP goes into a reserve of the tree. In a month with more respiration than GPP, the tree uses its reserve.</li>
-          <li>Evergreen trees renew their leaves all the time. Deciduous trees open their leaves within 30 days, after the sum of the daily temperatures since the shortest day has reached exp(4.8 + 0.13 × mean temperature of the place). The leaves fall within 15 days when the day is shorter than 10.9 hours.</li>
-          <li>The mass of all leaves of a tree depends on its DBH: share of the AGB = exp(a + b / DBH) (<a href="https://doi.org/10.1093/forestscience/49.1.12">Jenkins et al., 2003</a>). But a tree keeps no leaves so deep in the shade that they cost more carbon than they earn (mean of five years).</li>
-          <li>In months of 5 °C and more, new leaves come first. When the reserve is full, 70% of the other carbon makes wood (stem, branches, and coarse roots) and 30% makes fine roots.</li>
-          <li>The new DBH is the one that fits the new mass of the wood, with ln(AGB) = a + b × ln(DBH). Height = 1.3 + h × (1 − exp(−c × DBH)).</li>
+          <li>Evergreen trees lose 1 / (12 × life span) of their leaves every month, and all trees lose fine roots in the same way. Deciduous trees make their new leaves from the reserve, within 30 days, after the sum of the daily temperatures above 0 °C since the shortest day has reached exp(4.8 + 0.13 × mean temperature of the place). The daily temperatures lie between the monthly means. The leaves fall within 15 days when the day is shorter than 10.9 hours.</li>
+          <li>The mass of all leaves of a tree depends on its DBH: share of the AGB = exp(a + b / DBH) (<a href="https://doi.org/10.1093/forestscience/49.1.12">Jenkins et al., 2003</a>). But a tree keeps no leaves so deep in the shade that they cost more carbon than they earn (mean of five years). Every tree keeps at least 10% of its leaves.</li>
+          <li>In months of 5 °C and more, new leaves come first, as long as the reserve is above 0.3 times the leaves. When the reserve is full, 70% of the other carbon makes wood (stem, branches, and coarse roots) and 30% makes fine roots.</li>
+          <li>The new DBH is the one that fits the new mass of the wood. ln(AGB) = a + b × ln(DBH). Wood = AGB − leaves + coarse roots, with coarse roots / AGB = exp(a + b / DBH) (<a href="https://doi.org/10.1093/forestscience/49.1.12">Jenkins et al., 2003</a>). Height = 1.3 + h × (1 − exp(−c × DBH)).</li>
         </ul>
 
         <h3>Mortality and events</h3>
@@ -393,7 +407,7 @@
           <li>2% of the trees die every year, without a special reason (CLM5).</li>
           <li>Trees without any reserve during a whole year die at a rate of 60%. With a part of the reserve, the rate is lower.</li>
           <li>The stand has a highest density: the sum of trees per hectare × (DBH / 25.4)<sup>1.605</sup> / highest density of the type is at most 1. When it is higher, trees die at the end of the year, most of them in the lower layer.</li>
-          <li>Harvest takes trees of all sizes, and their wood leaves the stand. Insects kill trees of all sizes. Wind kills more tall trees, fire kills more small trees. Planting adds trees with a DBH of 2 cm.</li>
+          <li>Events happen at the start of their year. Harvest takes trees of all sizes, and their wood leaves the stand. Insects kill trees of all sizes. Wind kills more tall trees (in proportion to height²), fire kills more small trees (in proportion to 1 / DBH). Planting adds trees with a DBH of 2 cm. The percentage of an event is a part of the trees, and for wind a part of the basal area.</li>
         </ul>
 
         <h3>Start</h3>
@@ -437,7 +451,7 @@
         <h2>Climate and CO2</h2>
         <ul>
           <li><b>Measured climate.</b> <a href="https://power.larc.nasa.gov/docs/services/aws/">NASA POWER</a>, by month, from 1984 to the last complete year. Temperature, dew point, and rain have a grid of about 50 km, the sunlight about 100 km. In mountains and near the coast, the climate of your stand can be different. Then please use your own climate file.</li>
-          <li><b>Future.</b> After the last measured year, the last 30 years are repeated. With a scenario, the change of temperature, rain, and humidity is added for every month. The change is the mean of eight CMIP6 models (CESM2, GFDL-ESM4, MRI-ESM2-0, MIROC6, MPI-ESM1-2-LR, ACCESS-ESM1-5, NorESM2-MM, CMCC-ESM2) on a grid of 2.5 degrees. The sunlight does not change.</li>
+          <li><b>Future.</b> After the last measured year, the last 30 years are repeated. With a scenario, the change of the climate is used for every month: temperature and humidity are added, and rain is multiplied. The change is the mean of eight CMIP6 models (CESM2, GFDL-ESM4, MRI-ESM2-0, MIROC6, MPI-ESM1-2-LR, ACCESS-ESM1-5, NorESM2-MM, CMCC-ESM2) on a grid of 2.5 degrees. The sunlight does not change.</li>
           <li><b>CO2.</b> Measured until 2014, then the numbers of the scenario (<a href="https://doi.org/10.5194/gmd-13-3571-2020">Meinshausen et al., 2020</a>). Without a scenario, the CO2 stays at 429 ppm after 2025. The numbers for 2015 to 2025 can differ from the measured ones by a few ppm.</li>
         </ul>
         <p>The CMIP6 data have the license <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The same license applies to <a href="../assets/data/stand-model/climate_change.json">our file</a> with the mean change of the climate.</p>
